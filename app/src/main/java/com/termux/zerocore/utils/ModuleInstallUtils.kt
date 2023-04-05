@@ -39,6 +39,7 @@ object ModuleInstallUtils {
             LogUtils.d(TAG, "installModule INSTALL is not find")
             stringBuilder.append(UUtils.getString(R.string.install_module_msg5))
             mInstallModuleMsg?.msg(stringBuilder.toString(), true, null)
+            clearData(stringBuilder)
             return
         }
         val lines: List<String> = mFile.readLines()
@@ -50,6 +51,7 @@ object ModuleInstallUtils {
             LogUtils.d(TAG, "installModule it: $it")
             if (Thread.interrupted()) {
                 LogUtils.d(TAG, "installModule thread stop!")
+                clearData(stringBuilder)
                 return@forEach
             }
             if (it.startsWith("#") || it.trim().isEmpty()) {
@@ -66,6 +68,7 @@ object ModuleInstallUtils {
                     if (split.size != 3) {
                         mInstallModuleMsg?.msg("${UUtils.getString(R.string.install_module_msg6)}->[$it]", true, null)
                         LogUtils.d(TAG, "installModule split.size error < 3, return")
+                        clearData(stringBuilder)
                         return
                     }
                     val tempModuleFile = File(FileUrl.mainHomeUrl, "/tempmodule/${split[0]}")
@@ -119,6 +122,7 @@ object ModuleInstallUtils {
                     e.printStackTrace()
                     LogUtils.d(TAG, "installModule  error:$e")
                     stringBuilder.append("\n").append("${UUtils.getString(R.string.错误)}->[$it], $e").append("\n")
+                    clearData(stringBuilder)
                     mInstallModuleMsg?.msg(stringBuilder.toString(), true, e)
                     return
                 }
@@ -126,7 +130,13 @@ object ModuleInstallUtils {
             }
 
         }
+        clearData(stringBuilder)
+        stringBuilder.append(UUtils.getString(R.string.install_module_msg10)).append("\n")
+        mInstallModuleMsg?.msg(stringBuilder.toString(), true, null)
 
+    }
+
+    public fun clearData(stringBuilder: StringBuilder): StringBuilder {
         try {
             FileUtils.cleanDirectory(File(FileUrl.mainHomeUrl, "/tempmodule"))
         } catch (e: Exception) {
@@ -135,9 +145,7 @@ object ModuleInstallUtils {
             stringBuilder.append("\n").append(UUtils.getString(R.string.install_module_clear_tempmodule))
             mInstallModuleMsg?.msg(stringBuilder.toString(), false, null)
         }
-        stringBuilder.append(UUtils.getString(R.string.install_module_msg10)).append("\n")
-        mInstallModuleMsg?.msg(stringBuilder.toString(), true, null)
-
+        return stringBuilder
     }
 
     public fun setInstallModuleMsg(mInstallModuleMsg: InstallModuleMsg) {
