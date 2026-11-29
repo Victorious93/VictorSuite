@@ -14,6 +14,10 @@ data class VerifiedReleaseAsset(
 object CompanionReleasePolicy {
     const val MAX_APK_SIZE: Long = 512L * 1024 * 1024
 
+    /** Drafts are never downloadable; prereleases need explicit opt-in. */
+    fun includesRelease(draft: Boolean, prerelease: Boolean, includePrereleases: Boolean): Boolean =
+        !draft && (includePrereleases || !prerelease)
+
     fun validatedAsset(
         spec: CompanionSpec,
         name: String,
