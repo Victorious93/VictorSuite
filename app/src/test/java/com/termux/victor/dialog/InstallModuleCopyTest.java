@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Guards against the user-visible ZeroTermux install-module copy creeping back.
- * Paths under /sdcard/xinhao/module stay on purpose for existing user data.
+ * Paths under /sdcard/VictorSuite/module are the shared-storage module folder (migrated from /sdcard/xinhao).
  */
 public class InstallModuleCopyTest {
 
@@ -23,9 +23,9 @@ public class InstallModuleCopyTest {
         File root = new File("..").getCanonicalFile();
         String en = read(new File(root, "app/src/main/res/values/strings.xml"));
         assertTrue(en.contains("Install Module (Download)"));
-        assertTrue(en.contains("No modules in /sdcard/xinhao/module"));
+        assertTrue(en.contains("No modules in /sdcard/VictorSuite/module"));
         assertFalse("old DownLoad Module title returned", en.contains("DownLoad Module"));
-        assertFalse("old comma-no-data empty copy returned", en.contains("sdcard/xinhao/module,no data"));
+        assertFalse("old comma-no-data empty copy returned", en.contains("sdcard/VictorSuite/module,no data"));
     }
 
     @Test

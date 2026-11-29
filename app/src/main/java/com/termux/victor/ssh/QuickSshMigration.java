@@ -10,7 +10,7 @@ import java.security.GeneralSecurityException;
 
 /**
  * One-time, idempotent migration of the stored quick-SSH device list
- * ({@code SharedPreferences("xinhao")}, key {@code ssh_device_list}).
+ * ({@code SharedPreferences("victorsuite")}, key {@code ssh_device_list}).
  *
  * <ul>
  *     <li>A plaintext {@code password} is encrypted into {@code passwordEnc} and removed. The

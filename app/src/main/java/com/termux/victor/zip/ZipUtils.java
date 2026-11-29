@@ -96,7 +96,7 @@ public class ZipUtils {
                 ZipEntry entry = (ZipEntry) entries.nextElement();
                 try {
 
-                    Log.e("XINHAO_HAN", "Extract" + entry.getName());
+                    Log.e("VS_LOG", "Extract" + entry.getName());
                     sizeC++;
                     zipNameListener.progress(size, sizeC);
                     zipNameListener.zip(entry.getName(), size, sizeC);
@@ -118,7 +118,7 @@ public class ZipUtils {
                         if (targetFile.isDirectory()) {
                             boolean mkdirs = targetFile.mkdirs();
                             if (!mkdirs) {
-                                Log.e("XINHAO_HAN_ERROR", "Failed to create folder! " + mTempFile.getAbsolutePath());
+                                Log.e("VS_LOG_ERROR", "Failed to create folder! " + mTempFile.getAbsolutePath());
                             }
                         }
                         targetFile.createNewFile();
@@ -156,7 +156,7 @@ public class ZipUtils {
                 } catch (Exception e) {
 
 
-                    Log.e("XINHAO_HAN", "Failed file [ " + entry.getName() + "]: " + e.toString());
+                    Log.e("VS_LOG", "Failed file [ " + entry.getName() + "]: " + e.toString());
                 }
 
             }
@@ -170,7 +170,7 @@ public class ZipUtils {
             zipNameListener.complete();
         } catch (Exception e) {
 
-            Log.e("XINHAO_HAN_ERROR", "unZip: " + e.toString());
+            Log.e("VS_LOG_ERROR", "unZip: " + e.toString());
 
         } finally {
 
@@ -209,8 +209,8 @@ public class ZipUtils {
     public static void start7Z(Context context, File srcFile, String destDirPath, ZipNameListener zipNameListener) {
 
 
-        Log.e("XINHAO_HAN", "srcFile: " + srcFile.getAbsolutePath());
-        Log.e("XINHAO_HAN", "destDirPath: " + destDirPath);
+        Log.e("VS_LOG", "srcFile: " + srcFile.getAbsolutePath());
+        Log.e("VS_LOG", "destDirPath: " + destDirPath);
 
 
         new Thread(new Runnable() {
@@ -285,7 +285,7 @@ public class ZipUtils {
 
 
                     if ("mysqld".equals(name)) {
-                        Log.e("XINHAO_HAN", "onProgress: " + name);
+                        Log.e("VS_LOG", "onProgress: " + name);
                     }
 
                 } catch (IOException e) {
@@ -355,7 +355,7 @@ public class ZipUtils {
                 // 判断是否为 文件
             } else if (f.isFile()) {
 
-                Log.e("XINHAO_HAN", "recursiveFiles: " + f.getAbsolutePath());
+                Log.e("VS_LOG", "recursiveFiles: " + f.getAbsolutePath());
                 size++;
                 fileSize += f.length();
                 zipNameListener.zip("Get file [" + size + "]：" + f.getAbsolutePath(), 0, 0);
@@ -494,7 +494,7 @@ public class ZipUtils {
                 recursiveFiles(f.getAbsolutePath(), zipNameListener);
                 // 判断是否为 文件
             } else if (f.isFile()) {
-                Log.e("XINHAO_HAN", "recursiveFiles: " + f.getAbsolutePath());
+                Log.e("VS_LOG", "recursiveFiles: " + f.getAbsolutePath());
                 size++;
                 fileSize += f.length();
                 zipNameListener.zip("Get file [" + size + "]：" + f.getAbsolutePath(), 0, 0);

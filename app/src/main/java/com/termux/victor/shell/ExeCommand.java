@@ -146,20 +146,20 @@ public class ExeCommand {
 
                             writeLock.lock();
                             result.append(line);
-                            Log.e("XINHAO_HANERROR", "run: " + line );
+                            Log.e("VS_LOGERROR", "run: " + line );
                             writeLock.unlock();
                         }
-                        Log.e("XINHAO_HANERROR", line );
+                        Log.e("VS_LOGERROR", line );
                     } catch (Exception e) {
-                        Log.e("XINHAO_HANERROR", "read InputStream exception:" + e.toString());
+                        Log.e("VS_LOGERROR", "read InputStream exception:" + e.toString());
 //                        throw new RuntimeException(e);
                     } finally {
                         try {
                             successResult.close();
-                            Log.e("XINHAO_HANERROR", "read InputStream over");
+                            Log.e("VS_LOGERROR", "read InputStream over");
 
                         } catch (Exception e) {
-                            Log.e("XINHAO_HANERROR", "close InputStream exception:" + e.toString());
+                            Log.e("VS_LOGERROR", "close InputStream exception:" + e.toString());
   //                          throw new RuntimeException(e);
                         }
                     }

@@ -726,7 +726,7 @@ public class ZFileUUtils {
             }
             bufferedReader.close();
 
-           // Log.e("XINHAO_HAN", "onCreate: " + txt);
+           // Log.e("VS_LOG", "onCreate: " + txt);
 
 
             return txt;
@@ -763,7 +763,7 @@ public class ZFileUUtils {
             }
             bufferedReader.close();
 
-            // Log.e("XINHAO_HAN", "onCreate: " + txt);
+            // Log.e("VS_LOG", "onCreate: " + txt);
 
 
             return txt;

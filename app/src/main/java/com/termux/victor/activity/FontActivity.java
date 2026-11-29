@@ -64,7 +64,7 @@ public class FontActivity extends BaseThemeActivity {
             file1.mkdirs();
         }
 
-        fontFile = new File(Environment.getExternalStorageDirectory(),"/xinhao/font/");
+        fontFile = new File(Environment.getExternalStorageDirectory(),"/VictorSuite/font/");
         arrayList = new ArrayList<>();
         if(!(fontFile.exists())){
             boolean mkdirs = fontFile.mkdirs();
@@ -74,12 +74,12 @@ public class FontActivity extends BaseThemeActivity {
             }
         }
 
-        if(!(new File(Environment.getExternalStorageDirectory(),"/xinhao/font/termux_def.ttf").exists())){
+        if(!(new File(Environment.getExternalStorageDirectory(),"/VictorSuite/font/termux_def.ttf").exists())){
 
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    writerFile("font/font_termux.ttf",new File(Environment.getExternalStorageDirectory(),"/xinhao/font/termux_def.ttf"));
+                    writerFile("font/font_termux.ttf",new File(Environment.getExternalStorageDirectory(),"/VictorSuite/font/termux_def.ttf"));
                 }
             }).start();
 
