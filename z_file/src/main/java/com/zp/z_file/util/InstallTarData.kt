@@ -194,7 +194,7 @@ object InstallTarData {
         }
     }
     private fun getShellRestore(command: String, tarFle: File, createFile: File): String {
-        return  "cd ~ && cd ~ && tar -v -${command} ./storage/shared/xinhao/data/" + tarFle.getName().replace(" ","") + "  -C ../../" + createFile.getName() + " && mv ../../" + createFile.getName() + "/data/data/com.termux/files/home ../../" + createFile.getName() +" && "+ "mv ../../" + createFile.getName() + "/data/data/com.termux/files/usr ../../" + createFile.getName()+" && rm -rf ../../"+createFile.getName()+"/data && echo \"${ZFileUUtils.getString(R.string.system_restore_success)}\" \n"
+        return  "cd ~ && cd ~ && tar -v -${command} ./storage/shared/VictorSuite/data/" + tarFle.getName().replace(" ","") + "  -C ../../" + createFile.getName() + " && mv ../../" + createFile.getName() + "/data/data/com.termux/files/home ../../" + createFile.getName() +" && "+ "mv ../../" + createFile.getName() + "/data/data/com.termux/files/usr ../../" + createFile.getName()+" && rm -rf ../../"+createFile.getName()+"/data && echo \"${ZFileUUtils.getString(R.string.system_restore_success)}\" \n"
     }
 
 }

@@ -9,7 +9,7 @@ package com.termux.victor.data
  * separator are rejected by [isSafeFileName] before anything is built.
  */
 object RestoreShell {
-    const val BACKUP_DIR = "./storage/shared/xinhao/data/"
+    const val BACKUP_DIR = "./storage/shared/VictorSuite/data/"
 
     // tar flags per archive type (same values as before).
     const val TAR_RESTORE_GZ = "xzvf"

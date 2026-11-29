@@ -353,18 +353,18 @@
     <string name="vs_need_your_internal_storage_permissions_t">
         需要您的内部存储权限!\n
         需要在您的手机创建以下目录:\n
-        [内部存储/xinhao/data/]备份包 \n
-        [内部存储/xinhao/apk/]临时APK \n
-        [内部存储/xinhao/windows/]qemu目录 \n
-        [内部存储/xinhao/command/]命令目录 \n
-        [内部存储/xinhao/font/]字体目录 \n
-        [内部存储/xinhao/iso/]镜像目录 \n
-        [内部存储/xinhao/mysql/]mysql临时文件 \n
-        [内部存储/xinhao/online_system/]离线termux包 \n
-        [内部存储/xinhao/qemu/]qemu目录 \n
-        [内部存储/xinhao/server/]server目录 \n
-        [内部存储/xinhao/share/]分享目录 \n
-        [内部存储/xinhao/web_config/]web临时目录 \n
+        [内部存储/VictorSuite/data/]备份包 \n
+        [内部存储/VictorSuite/apk/]临时APK \n
+        [内部存储/VictorSuite/windows/]qemu目录 \n
+        [内部存储/VictorSuite/command/]命令目录 \n
+        [内部存储/VictorSuite/font/]字体目录 \n
+        [内部存储/VictorSuite/iso/]镜像目录 \n
+        [内部存储/VictorSuite/mysql/]mysql临时文件 \n
+        [内部存储/VictorSuite/online_system/]离线termux包 \n
+        [内部存储/VictorSuite/qemu/]qemu目录 \n
+        [内部存储/VictorSuite/server/]server目录 \n
+        [内部存储/VictorSuite/share/]分享目录 \n
+        [内部存储/VictorSuite/web_config/]web临时目录 \n
 
     </string>
     <string name="vs_version">版本</string>
@@ -382,7 +382,7 @@
     <string name="vs_loading_please_wait">正在载入中,请稍后。</string>
     <string name="vs_font_selection">字体选择</string>
     <string name="vs_all_the_fonts_you_choose_come_from_the_i">您一切选择的字体来源于互联网</string>
-    <string name="vs_no_font_files_were_found_in_internal_sto">没有在[内部存储/xinhao/font]找到任何字体文件</string>
+    <string name="vs_no_font_files_were_found_in_internal_sto">没有在[内部存储/VictorSuite/font]找到任何字体文件</string>
     <string name="vs_victorsuite_default_font_utermux">VictorSuite默认字体</string>
     <string name="vs_victorsuite_english_fonts_utermux">VictorSuite中文字体</string>
     <string name="vs_error_creating_file">创建文件错误</string>
@@ -485,8 +485,8 @@
     <string name="vs_disagree">不同意</string>
     <string name="vs_agree">同意</string>
     <string name="vs_please_read_the_license_agreement_and_th">请认真阅读许可协议以及责任划分</string>
-    <string name="vs_unable_to_create_the_internal_storage_xi">无法创建(内部存储/xinhao/data)文件夹,请手动创建!</string>
-    <string name="vs_unable_to_create_internal_storage_xinhao_1">无法创建(内部存储/xinhao/apk)文件夹,请手动创建!</string>
+    <string name="vs_unable_to_create_the_internal_storage_xi">无法创建(内部存储/VictorSuite/data)文件夹,请手动创建!</string>
+    <string name="vs_unable_to_create_internal_storage_xinhao_1">无法创建(内部存储/VictorSuite/apk)文件夹,请手动创建!</string>
     <string name="vs_started_to_print_app_real_time_log_appdelog">已开始打印APP实时log</string>
     <string name="vs_not_yet_available_for_download">暂未开放下载</string>
     <string name="vs_snowflake_off">雪花(关)</string>
@@ -573,13 +573,13 @@
         可能会影响性能,或进入不了系统!!\n
         可能会影响性能,或进入不了系统!\n
         如果开启慢，请删除掉\n
-        -drive file=fat:rw:/home/storage/shared/xinhao/share\n
-        与虚拟机交互文件放入【内部存储/xinhao/share】目录下\n
+        -drive file=fat:rw:/home/storage/shared/VictorSuite/share\n
+        与虚拟机交互文件放入【内部存储/VictorSuite/share】目录下\n
         复制新的文件必须重启虚拟机才能看见文件!!\n
         复制新的文件必须重启虚拟机才能看见文件!!\n
         提示:如需要共享文件(虚拟机交互文件)默认已加入\n
         请在 -vnc前边加入:\n
-        -drive file=fat:rw:/sdcard/xinhao/share\n
+        -drive file=fat:rw:/sdcard/VictorSuite/share\n
         命令,长按可复制该指令
     </string>
     <string name="vs_is_dredging_the_required_environment">正在疏通所需要的环境</string>
@@ -643,7 +643,7 @@
     <string name="vs_without_memory_permissions_the_download">没有内存权限,下载站无法打开!</string>
 
     <string name="vs_the_otg_device_may_be_detected_but_the_r">可能检测到OTG设备,但是读取失败,请拔插设备再试,或者给予读取OTG权限!</string>
-    <string name="vs_the_otg_device_is_detected_and_the_otg_m">检测到OTG设备,即将创建OTG映射目录\n~/home/xinhaoLink/</string>
+    <string name="vs_the_otg_device_is_detected_and_the_otg_m">检测到OTG设备,即将创建OTG映射目录\n~/home/VictorSuiteLink/</string>
     <string name="vs_remind_me_next_time">下次提示</string>
     <string name="vs_next_time_prompt_otg">如果下次想继续使用OTG设备,请退出APP重新进入,该提示会再次出现</string>
     <string name="vs_otg_device_abnormal_unable_to_read_the_u">
@@ -805,9 +805,9 @@
 
     <string name="storage_error">"~/storage"目录在操作过程中目录丢失，请手动termux-setup-storage创建或重新打开"容器管理"让程序自动创建</string>
 
-    <string name="backup_success">备份完成，备份文件在->内部存储/xinhao/data/|目录下</string>
+    <string name="backup_success">备份完成，备份文件在->内部存储/VictorSuite/data/|目录下</string>
 
-    <string name="backup_msg_dialog">开始备份当前容器,系统需要新建一个会话来进行备份操作,点击确定继续 警告：备份是未加密的 tar 压缩包，保存在共享存储（内部存储/xinhao/data）中。它包含主目录中的所有内容，例如 SSH 私钥、API 令牌和命令历史。任何拥有存储权限的应用都可以读取它；请妥善保管，不再需要时请删除。</string>
+    <string name="backup_msg_dialog">开始备份当前容器,系统需要新建一个会话来进行备份操作,点击确定继续 警告：备份是未加密的 tar 压缩包，保存在共享存储（内部存储/VictorSuite/data）中。它包含主目录中的所有内容，例如 SSH 私钥、API 令牌和命令历史。任何拥有存储权限的应用都可以读取它；请妥善保管，不再需要时请删除。</string>
 
     <string name="delete_restore_data">删除此数据包</string>
 
@@ -826,10 +826,10 @@
     <string name="system_create_container_fail">系统创建失败!请重试</string>
     <string name="system_restore_success">系统恢复完成,请在切换系统，切换您的系统</string>
     <string name="unrecognized_compression_format">不能识别的数据包!</string>
-    <string name="create_xinhao_path_fail">创建~/xinhaoLink文件夹失败，请手动创建!</string>
+    <string name="create_xinhao_path_fail">创建~/VictorSuiteLink文件夹失败，请手动创建!</string>
     <string name="commonly_used_soft_links">常用快捷方式</string>
-    <string name="create_soft_links">将创建以下快捷方式:\n内部存储 微信、QQ、下载目录\n内部链接:~/xinhaoLink,由于Android 11+ 限制/内部存储/Android/data/ 目录访问将不能创建 /内部存储/Android/data/ 目录,但是程序还是会强制创建</string>
-    <string name="create_soft_links_fail">创建失败,请重新尝试一下也可以手动创建 ~/xinhaoLink</string>
+    <string name="create_soft_links">将创建以下快捷方式:\n内部存储 微信、QQ、下载目录\n内部链接:~/VictorSuiteLink,由于Android 11+ 限制/内部存储/Android/data/ 目录访问将不能创建 /内部存储/Android/data/ 目录,但是程序还是会强制创建</string>
+    <string name="create_soft_links_fail">创建失败,请重新尝试一下也可以手动创建 ~/VictorSuiteLink</string>
     <string name="my_commonly_used_soft_links">自定快捷方式</string>
     <string name="my_commonly_used_soft_links_path">输入要链接的目录</string>
     <string name="my_commonly_used_soft_links_repeat">输入的目录不存在!</string>
@@ -842,7 +842,7 @@
     <string name="install_module">安装模块</string>
     <string name="install_module_download">安装模块（下载）</string>
     <string name="install_module_message">注意:安装后不能卸载,只对当前容器生效(如果路径已经放入模块包但是不显示，请检查SD卡权限)</string>
-    <string name="install_empty">/sdcard/xinhao/module 中没有模块包</string>
+    <string name="install_empty">/sdcard/VictorSuite/module 中没有模块包</string>
     <string name="install_message">控制台:\n开始安装模块</string>
     <string name="delete_module_data">删除此模块包</string>
     <string name="data_module_name">模块包名称:</string>
@@ -966,7 +966,7 @@
     <string name="bottom_keyboard_settings">设置键盘规则</string>
     <string name="bottom_keyboard_settings_note">输入个性化的键盘规则,提高输入效率</string>
     <string name="log_output">输出LOG到存储卡</string>
-    <string name="log_output_note">输出LOG文件到\n【/xinhao/VictorSuiteLog/VictorSuite.log】\n可能影响性能请谨慎开启!!!!</string>
+    <string name="log_output_note">输出LOG文件到\n【/VictorSuite/VictorSuiteLog/VictorSuite.log】\n可能影响性能请谨慎开启!!!!</string>
     <string name="vs_about">关于VictorSuite</string>
     <string name="vs_about_victorsuite">VictorSuite GITHUB</string>
     <string name="vs_about_victorsuite_note">跳转到VictorSuite GITHUB页面</string>

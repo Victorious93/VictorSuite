@@ -81,7 +81,7 @@ public class FileListConfigDialog extends BaseDialogCentre {
 
     @Override
     void initViewDialog(View mView) {
-        file =  new File(Environment.getExternalStorageDirectory(),"/xinhao/command/");
+        file =  new File(Environment.getExternalStorageDirectory(),"/VictorSuite/command/");
         list_view = mView.findViewById(R.id.list_view);
         title = mView.findViewById(R.id.title);
         tv_empty = mView.findViewById(R.id.tv_empty);

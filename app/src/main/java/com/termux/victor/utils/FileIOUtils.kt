@@ -35,7 +35,7 @@ object FileIOUtils {
     public const val TERMUX_WGET = "/data/data/com.termux/files/usr/bin/wget"
     public const val TERMUX_QEMU = "/data/data/com.termux/files/usr/bin/qemu-system-x86_64"
 
-    public  val TERMUX_XINHAO_CONFIG = Environment.getExternalStorageDirectory().absolutePath + "/xinhao/config/"
+    public  val TERMUX_XINHAO_CONFIG = Environment.getExternalStorageDirectory().absolutePath + "/VictorSuite/config/"
     //ROM信息文件地址
     public const val MAIN_MENU_XML_PATH = "/ZtInfo/main_menu_path.xml"
     public const val MAIN_MENU_EDIT_MENU_ICON_PATH = "/ZtInfo/edit_menu.png"
@@ -43,7 +43,7 @@ object FileIOUtils {
     public const val DATA_MESSAGE_PATH_FOLDER = "/ZtInfo"
     //网站默认地址
     public const val HTML_PATH = "/ztlink/html"
-    public const val XINHAO_PATH = "/ztlink/xinhao"
+    public const val XINHAO_PATH = "/ztlink/VictorSuite"
     public const val HTML_VS_LINK_PATH = "/ztlink"
 
 
@@ -271,7 +271,7 @@ object FileIOUtils {
     }
 
     public fun getXinHaoDataPathFile(): File {
-        return File(getSdcardPath(), "/xinhao/data/")
+        return File(getSdcardPath(), "/VictorSuite/data/")
     }
 
     public fun getSdcardPath(): String {
@@ -394,7 +394,7 @@ object FileIOUtils {
     }
 
     public fun getXinhaoLinkPath(mContext: Context): String {
-        return mContext.filesDir.absolutePath + "/home/xinhaoLink"
+        return mContext.filesDir.absolutePath + "/home/VictorSuiteLink"
     }
 
     public fun createXinhaoPath(mContext: Context): Boolean {
@@ -415,7 +415,7 @@ object FileIOUtils {
     }
 
     public fun getLogPath(): String {
-        return getSdcardPath() + "/xinhao/VictorSuiteLog"
+        return getSdcardPath() + "/VictorSuite/VictorSuiteLog"
     }
 
     public fun isLogPath(): Boolean {

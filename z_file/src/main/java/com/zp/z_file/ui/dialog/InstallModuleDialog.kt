@@ -79,7 +79,7 @@ class InstallModuleDialog: BaseDialogCentre {
                 dismiss()
             }
         }
-        vsModule = File(Environment.getExternalStorageDirectory(), "/xinhao/module")
+        vsModule = File(Environment.getExternalStorageDirectory(), "/VictorSuite/module")
         initDataAndAdapter()
 
     }

@@ -22,39 +22,57 @@ object FileUrl {
     public val mainConfigImg = TermuxConstants.TERMUX_FILES_DIR_PATH + "/home/.img/"
 
 
+    // Shared-storage folder name. Older builds used "xinhao".
+    private const val LEGACY_HOME_NAME = "xinhao"
+
+    /**
+     * One-time move of the old shared-storage folder to the VictorSuite folder so existing
+     * backups, VM images and fonts are kept. Does nothing if the old folder is absent or the
+     * new one already exists. Needs storage permission; returns true only if it renamed.
+     */
+    @JvmStatic
+    fun migrateLegacyHome(): Boolean {
+        return try {
+            val legacy = File(Environment.getExternalStorageDirectory(), LEGACY_HOME_NAME)
+            legacy.isDirectory && !victorSuiteHome.exists() && legacy.renameTo(victorSuiteHome)
+        } catch (e: SecurityException) {
+            false
+        }
+    }
+
     //主目录
-    public val victorSuiteHome = File(Environment.getExternalStorageDirectory(), "/xinhao/")
+    public val victorSuiteHome = File(Environment.getExternalStorageDirectory(), "/VictorSuite/")
     //恢复目录
-    public val victorSuiteData = File(Environment.getExternalStorageDirectory(), "/xinhao/data/")
+    public val victorSuiteData = File(Environment.getExternalStorageDirectory(), "/VictorSuite/data/")
     //APK目录
-    public val victorSuiteApk = File(Environment.getExternalStorageDirectory(), "/xinhao/apk/")
+    public val victorSuiteApk = File(Environment.getExternalStorageDirectory(), "/VictorSuite/apk/")
     //windows目录
-    public val victorSuiteWindows = File(Environment.getExternalStorageDirectory(), "/xinhao/windows/")
+    public val victorSuiteWindows = File(Environment.getExternalStorageDirectory(), "/VictorSuite/windows/")
    //命令目录
-    public val victorSuiteCommand = File(Environment.getExternalStorageDirectory(), "/xinhao/command/")
+    public val victorSuiteCommand = File(Environment.getExternalStorageDirectory(), "/VictorSuite/command/")
    //字体目录
-    public val victorSuiteFont = File(Environment.getExternalStorageDirectory(), "/xinhao/font")
+    public val victorSuiteFont = File(Environment.getExternalStorageDirectory(), "/VictorSuite/font")
    //iso目录
-    public val victorSuiteIso = File(Environment.getExternalStorageDirectory(), "/xinhao/iso")
+    public val victorSuiteIso = File(Environment.getExternalStorageDirectory(), "/VictorSuite/iso")
    //mysql目录
-    public val victorSuiteMysql = File(Environment.getExternalStorageDirectory(), "/xinhao/mysql")
+    public val victorSuiteMysql = File(Environment.getExternalStorageDirectory(), "/VictorSuite/mysql")
     //online_system 目录
-    public val victorSuiteOnlineSystem = File(Environment.getExternalStorageDirectory(), "/xinhao/online_system")
+    public val victorSuiteOnlineSystem = File(Environment.getExternalStorageDirectory(), "/VictorSuite/online_system")
    //qemu目录
-    public val victorSuiteQemu = File(Environment.getExternalStorageDirectory(), "/xinhao/qemu")
+    public val victorSuiteQemu = File(Environment.getExternalStorageDirectory(), "/VictorSuite/qemu")
    //插件安装目录 (see com.termux.victor.plugin) - each plugin gets a subdirectory named by its id
-    public val victorSuitePlugins = File(Environment.getExternalStorageDirectory(), "/xinhao/plugins")
+    public val victorSuitePlugins = File(Environment.getExternalStorageDirectory(), "/VictorSuite/plugins")
    //server目录
-    public val victorSuiteServer = File(Environment.getExternalStorageDirectory(), "/xinhao/server")
+    public val victorSuiteServer = File(Environment.getExternalStorageDirectory(), "/VictorSuite/server")
    //share目录
-    public val victorSuiteShare = File(Environment.getExternalStorageDirectory(), "/xinhao/share")
+    public val victorSuiteShare = File(Environment.getExternalStorageDirectory(), "/VictorSuite/share")
     //system目录
-    public val victorSuiteSystem = File(Environment.getExternalStorageDirectory(), "/xinhao/system")
+    public val victorSuiteSystem = File(Environment.getExternalStorageDirectory(), "/VictorSuite/system")
     //web_config
-    public val victorSuiteWebConfig = File(Environment.getExternalStorageDirectory(), "/xinhao/web_config")
+    public val victorSuiteWebConfig = File(Environment.getExternalStorageDirectory(), "/VictorSuite/web_config")
     //模块包目录
-    public val victorSuiteModule = File(Environment.getExternalStorageDirectory(), "/xinhao/module")
-     val victorSuiteWindowsConfig = File(Environment.getExternalStorageDirectory(), "/xinhao/windows_config/")
+    public val victorSuiteModule = File(Environment.getExternalStorageDirectory(), "/VictorSuite/module")
+     val victorSuiteWindowsConfig = File(Environment.getExternalStorageDirectory(), "/VictorSuite/windows_config/")
 
     //官方 sources 路径[源路径]
     public val sourcesUrl = "${TermuxConstants.TERMUX_FILES_DIR_PATH}/usr/etc/apt/sources.list"
