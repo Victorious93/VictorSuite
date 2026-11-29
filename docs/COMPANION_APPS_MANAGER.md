@@ -4,6 +4,7 @@ The left drawer's **Companion Apps** entry opens the owner-release manager. The 
 
 ## Current implementation
 - Queries GitHub published releases only for the owner's exact Victorious93 repositories.
+- Defaults to stable (non-draft, non-prerelease) GitHub releases; the explicit **Include prereleases and nightly builds** checkbox opts into prereleases. Changing it invalidates previous selections and prompts a fresh release check.
 - The **Check all companion releases** action queues the existing per-companion checks; it never downloads or installs anything automatically.
 - Rejects assets without GitHub SHA-256 digest, valid HTTPS release URL, declared byte count, and compatible APK ABI.
 - Downloads off the UI thread and verifies SHA-256, byte count, package ID, and signer. Existing app updates must preserve the installed certificate; shared-user plugins must match VictorSuite signing.

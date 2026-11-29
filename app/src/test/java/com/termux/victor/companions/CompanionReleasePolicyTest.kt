@@ -6,6 +6,15 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class CompanionReleasePolicyTest {
+    @Test fun stableOnlyByDefaultAndPrereleasesRequireOptIn() {
+        val policy = CompanionReleasePolicy
+        org.junit.Assert.assertTrue(policy.includesRelease(false, false, false))
+        org.junit.Assert.assertFalse(policy.includesRelease(true, false, false))
+        org.junit.Assert.assertFalse(policy.includesRelease(false, true, false))
+        org.junit.Assert.assertTrue(policy.includesRelease(false, true, true))
+        org.junit.Assert.assertFalse(policy.includesRelease(true, true, true))
+    }
+
     private val spec = CompanionCatalog.byId("x11")!!
     private val sha = "sha256:" + "a".repeat(64)
     private val url = "https://github.com/Victorious93/VictorX11/releases/download/v1/app-arm64-v8a.apk"
