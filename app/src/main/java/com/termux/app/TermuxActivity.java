@@ -120,6 +120,8 @@ import com.termux.victor.broadcast.LocalReceiver;
 import com.termux.victor.code.CodeString;
 import com.termux.victor.config.VsLinks;
 import com.termux.victor.config.mainmenu.MainMenuConfig;
+import com.termux.victor.config.mainmenu.config.CompanionAppsClickConfig;
+import com.termux.victor.config.mainmenu.config.MainMenuClickConfig;
 import com.termux.victor.config.mainmenu.XMLMainMenuConfig;
 import com.termux.victor.config.mainmenu.data.MainMenuCategoryData;
 import com.termux.victor.config.mainmenu.view.adapter.MainMenuAdapter;
@@ -2199,6 +2201,25 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     }
  // @}
     private void initListMenu(ArrayList<MainMenuCategoryData> mainMenuCategoryDatas) {
+        // VictorSuite: make this core entry available in both the built-in menu and
+        // the on-disk, user-edited XML menu. Do not overwrite the user's menu file.
+        boolean hasCompanionApps = false;
+        for (MainMenuCategoryData category : mainMenuCategoryDatas) {
+            if (category.mClickArrayList == null) continue;
+            for (MainMenuClickConfig item : category.mClickArrayList) {
+                if (item instanceof CompanionAppsClickConfig) {
+                    hasCompanionApps = true;
+                    break;
+                }
+            }
+            if (hasCompanionApps) break;
+        }
+        if (!hasCompanionApps) {
+            ArrayList<MainMenuClickConfig> companionClicks = new ArrayList<>();
+            companionClicks.add(new CompanionAppsClickConfig());
+            mainMenuCategoryDatas.add(0, new MainMenuCategoryData(
+                "Companion Apps", MainMenuConfig.CODE_COMMON_FUNCTIONS, companionClicks));
+        }
         mMainMenuAdapter = new MainMenuAdapter(this, mainMenuCategoryDatas);
         mMainMenuList.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
         mMainMenuList.setAdapter(mMainMenuAdapter);
