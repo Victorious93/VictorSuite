@@ -5,6 +5,7 @@ import android.content.Context;
 import com.termux.R;
 import com.termux.victor.config.BaseConfig;
 import com.termux.victor.config.mainmenu.config.PluginManagerClickConfig;
+import com.termux.victor.config.mainmenu.config.CompanionAppsClickConfig;
 import com.termux.victor.config.mainmenu.config.Hak5CompanionClickConfig;
 import com.termux.victor.config.mainmenu.config.AdbShellRunClickConfig;
 import com.termux.victor.config.mainmenu.config.AiAgentsPackClickConfig;
@@ -105,6 +106,7 @@ public class MainMenuConfig implements BaseConfig {
         commonClicks.add(new ReleaseLinuxVersionClickConfig());
         commonClicks.add(new QEMUClickConfig());
         commonClicks.add(new PluginManagerClickConfig());
+        commonClicks.add(new CompanionAppsClickConfig());
         commonClicks.add(new Hak5CompanionClickConfig());
         commonClicks.add(new VsSettingsClickConfig());
         MAIN_MENU_CATEGORY_DATAS.add(new MainMenuCategoryData(context.getString(R.string.common_functions), CODE_COMMON_FUNCTIONS, commonClicks));
