@@ -1,6 +1,6 @@
 # VictorSuite Companion Apps manager
 
-The left drawer's **Companion Apps** entry opens the owner-release manager. It lists seven proposed independent forks and a DroidCommand-AI shortcut for VictorTasker.
+The left drawer's **Companion Apps** entry opens the owner-release manager. The entry is injected into the actual drawer list regardless of whether VictorSuite uses the built-in Java menu or a persisted, user-edited XML menu; the XML file is never overwritten. It lists seven proposed independent forks and a DroidCommand-AI shortcut for VictorTasker.
 
 ## Current implementation
 - Queries GitHub published releases only for the owner's exact Victorious93 repositories.
