@@ -31,6 +31,15 @@
         <package android:name="com.victorious.victordrax" />
         <!-- RustDeskV: application ID differs from its Kotlin service namespace. -->
         <package android:name="com.victorious.rustdeskv" />
+        <!-- Companion detection, including on newer Android targets. -->
+        <package android:name="com.termux.x11" />
+        <package android:name="com.termux.gui" />
+        <package android:name="com.termux.window" />
+        <package android:name="com.termux.widget" />
+        <package android:name="com.termux.boot" />
+        <package android:name="com.termux.styling" />
+        <package android:name="com.termux.api" />
+        <package android:name="ai.droidcommand.app" />
     </queries>
     <!-- @} -->
 
@@ -81,6 +90,19 @@
         android:theme="@style/Theme.TermuxApp.DayNight.DarkActionBar"
         android:usesCleartextTraffic="true"
         tools:targetApi="m">
+        <activity
+            android:name=".victor.companions.CompanionAppsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.DayNight.DarkActionBar" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.victor.companions.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/companion_apk_paths" />
+        </provider>
         <service
             android:name=".victor.settings.services.TimerExeService"
             android:enabled="true"
