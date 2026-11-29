@@ -28,10 +28,13 @@ class ShellBrokerService : Service() {
         override fun apiVersion() = BrokerApi.VERSION
 
         override fun capabilities(): Bundle {
-            val c = BrokerHolder.get(applicationContext).capabilities()
+            val c = BrokerHolder.get(applicationContext).callerCapabilities(Binder.getCallingUid())
             return Bundle().apply {
                 putInt("api_version", c["api_version"] as Int); putBoolean("enabled", c["enabled"] as Boolean)
                 putBoolean("root_allowed", c["root_allowed"] as Boolean); putBoolean("root_available", c["root_available"] as Boolean)
+                putBoolean("terminal_authorized", c["terminal_authorized"] as Boolean)
+                putBoolean("oneshot_authorized", c["oneshot_authorized"] as Boolean)
+                putBoolean("root_authorized", c["root_authorized"] as Boolean)
                 putString("implementation", "victorsuite-shell-broker")
             }
         }
