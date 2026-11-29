@@ -56,7 +56,10 @@ class CompanionAppsActivity : AppCompatActivity() {
         tasker.addView(text("Automation lives inside DroidCommand-AI; there is no separate VictorTasker APK.", 13f, muted))
         tasker.addView(button("Open DroidCommand-AI") {
             val launch = packageManager.getLaunchIntentForPackage("ai.droidcommand.app")
-            if (launch != null) startActivity(launch)
+            if (launch != null) {
+                launch.action = "ai.droidcommand.app.action.OPEN_AUTOMATION"
+                startActivity(launch)
+            }
             else showMessage("DroidCommand-AI is not installed. Install it from your verified Victorious release.")
         })
     }
