@@ -95,7 +95,7 @@
             android:exported="false"
             android:theme="@style/Theme.AppCompat.DayNight.DarkActionBar" />
         <provider
-            android:name="androidx.core.content.FileProvider"
+            android:name=".victor.companions.CompanionApkFileProvider"
             android:authorities="${applicationId}.victor.companions.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
