@@ -29,6 +29,7 @@ import java.util.concurrent.Executors
  */
 class CompanionAppsActivity : AppCompatActivity() {
     private val worker = Executors.newSingleThreadExecutor()
+    private var returningFromInstaller = false
     private val white = Color.rgb(238, 242, 249)
     private val muted = Color.rgb(170, 184, 203)
     private val panel = Color.rgb(26, 35, 51)
@@ -71,6 +72,13 @@ class CompanionAppsActivity : AppCompatActivity() {
             CompanionState.INSTALLED_STANDALONE -> current.versionName ?: "Yes"
             CompanionState.SIGNATURE_MISMATCH -> "Incompatible signing certificate"
         }, 12f, if (current.state == CompanionState.SIGNATURE_MISMATCH) Color.RED else muted))
+        if (current.state == CompanionState.READY || current.state == CompanionState.INSTALLED_STANDALONE) {
+            val packageId = current.packageId
+            val launcher = packageId?.let { packageManager.getLaunchIntentForPackage(it) }
+            if (launcher != null) {
+                card.addView(button("Open installed app") { startActivity(launcher) })
+            }
+        }
 
         val status = text("Release not checked", 12f, muted)
         card.addView(status)
@@ -236,8 +244,10 @@ class CompanionAppsActivity : AppCompatActivity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try {
+            returningFromInstaller = true
             startActivity(intent)
         } catch (e: Exception) {
+            returningFromInstaller = false
             showMessage("Android could not open the installer: " + (e.message ?: "no supported installer"))
         }
     }
@@ -279,6 +289,14 @@ class CompanionAppsActivity : AppCompatActivity() {
 
     private fun showMessage(message: String) {
         AlertDialog.Builder(this).setMessage(message).setPositiveButton(android.R.string.ok, null).show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (returningFromInstaller) {
+            returningFromInstaller = false
+            recreate()
+        }
     }
 
     override fun onSupportNavigateUp(): Boolean {
