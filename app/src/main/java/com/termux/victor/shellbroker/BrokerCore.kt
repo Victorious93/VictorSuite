@@ -85,6 +85,24 @@ class ShellBroker(
         "root_available" to (settings.rootAllowed() && processes.rootAvailable()),
     )
 
+    /**
+     * Return capability availability for the actual Binder caller, not for any
+     * installed app. A package with an untrusted certificate or absent scope
+     * must not be advertised as ready to the VictorLinux coordinator.
+     */
+    fun callerCapabilities(callerUid: Int): Map<String, Any> {
+        val enabled = settings.enabled()
+        val terminal = enabled && verifier.verify(callerUid, Scope.TERMINAL) is Verification.Ok
+        val oneShot = enabled && verifier.verify(callerUid, Scope.ONESHOT) is Verification.Ok
+        val privilege = enabled && settings.rootAllowed() && processes.rootAvailable() &&
+            verifier.verify(callerUid, Scope.PRIVILEGED) is Verification.Ok
+        return capabilities() + mapOf(
+            "terminal_authorized" to terminal,
+            "oneshot_authorized" to oneShot,
+            "root_authorized" to (privilege && terminal && oneShot),
+        )
+    }
+
     private fun ev(kind: String, s: Session?, detail: String? = null) =
         audit.record(AuditEvent(clock(), kind, s?.req?.sessionId, s?.caller?.packageName, s?.req?.mode, s?.req?.privilege, detail))
 

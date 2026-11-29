@@ -93,6 +93,31 @@ class ShellBrokerTest {
         assertEquals(RejectCode.DISABLED, (a as OpenAck.Rejected).code); assertTrue(r.gate.prompts.isEmpty())
     }
 
+    @Test fun callerCapabilityProbeUsesBinderIdentityAndExactScopes() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL, Scope.ONESHOT, Scope.PRIVILEGED), root = true, rootProc = true)
+        val ok = r.broker.callerCapabilities(10001)
+        assertEquals(true, ok["terminal_authorized"])
+        assertEquals(true, ok["oneshot_authorized"])
+        assertEquals(true, ok["root_authorized"])
+        for (badUid in listOf(10002, 10003, 99999)) {
+            val untrusted = r.broker.callerCapabilities(badUid)
+            assertEquals(false, untrusted["terminal_authorized"])
+            assertEquals(false, untrusted["oneshot_authorized"])
+            assertEquals(false, untrusted["root_authorized"])
+        }
+    }
+
+    @Test fun callerCapabilityProbeDoesNotInferScopesOrIgnoreRevocation() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL), root = true, rootProc = true)
+        assertEquals(true, r.broker.callerCapabilities(10001)["terminal_authorized"])
+        assertEquals(false, r.broker.callerCapabilities(10001)["oneshot_authorized"])
+        assertEquals(false, r.broker.callerCapabilities(10001)["root_authorized"])
+        r.trust.remove("ai.droidcommand.app")
+        assertEquals(false, r.broker.callerCapabilities(10001)["terminal_authorized"])
+        r.settings.enabledFlag = false
+        assertEquals(false, r.broker.callerCapabilities(10001)["terminal_authorized"])
+    }
+
     @Test fun unknownWrongCertAmbiguousAndMissingScopeAreRefusedBeforeAsking() {
         val r = Rig(CERT, setOf(Scope.TERMINAL))
         assertEquals(RejectCode.UNKNOWN_CALLER, (r.broker.open(99999, req(), Sink()) as OpenAck.Rejected).code)
