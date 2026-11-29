@@ -1731,6 +1731,11 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     //创建目录
     private void createFiles() {
 
+        // VictorSuite add {@
+        // Move the old /sdcard/xinhao folder to /sdcard/VictorSuite (keeps user data).
+        FileUrl.migrateLegacyHome();
+        // @}
+
         if (!FileUrl.INSTANCE.getVictorSuiteHome().exists()) {
             /**
              *

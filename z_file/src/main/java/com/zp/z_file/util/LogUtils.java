@@ -41,7 +41,7 @@ public class LogUtils {
 
     public static void createLogFile(String msg) {
         try {
-            String absolutePath = Environment.getExternalStorageDirectory().getAbsolutePath() + "/xinhao/VictorSuiteLog";
+            String absolutePath = Environment.getExternalStorageDirectory().getAbsolutePath() + "/VictorSuite/VictorSuiteLog";
             File logPath = new File(absolutePath);
             if (!logPath.exists()) {
                 logPath.mkdirs();

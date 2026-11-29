@@ -107,7 +107,7 @@ Not callable remotely. No Settings button yet.
 ## Container backup and restore
 
 The backup panel (Backup / Restore in the side menu) writes the whole Termux
-`files` directory (`home` and `usr`) to `internal storage/xinhao/data/` as a
+`files` directory (`home` and `usr`) to `internal storage/VictorSuite/data/` as a
 `.tar.gz`, `.tar.bz2`, `.tar.xz` or `.tar.Z` archive. Restore accepts the same
 four formats and unpacks the archive into a new container (`filesN`).
 

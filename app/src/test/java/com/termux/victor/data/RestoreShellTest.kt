@@ -52,7 +52,7 @@ class RestoreShellTest {
     fun restoreCommandKeepsSpacesAndQuotesName() {
         val cmd = RestoreShell.buildRestore(RestoreShell.TAR_RESTORE_GZ, "my backup.tar.gz", "files2", "done")
         assertEquals(
-            "cd ~ && cd ~ && tar -v -xzvf './storage/shared/xinhao/data/my backup.tar.gz' -C ../../'files2'" +
+            "cd ~ && cd ~ && tar -v -xzvf './storage/shared/VictorSuite/data/my backup.tar.gz' -C ../../'files2'" +
                 " && mv ../../'files2'/data/data/com.termux/files/home ../../'files2'" +
                 " && mv ../../'files2'/data/data/com.termux/files/usr ../../'files2'" +
                 " && rm -rf ../../'files2'/data && echo 'done' \n",
@@ -128,7 +128,7 @@ class RestoreShellTest {
     @Test
     fun backupCommandQuotesPathAndMessage() {
         assertEquals(
-            "cd ~ && cd ~ && tar -Zcvf './storage/shared/xinhao/data/2026_10_27_10_00_00.tar.Z' /data/data/com.termux/files" +
+            "cd ~ && cd ~ && tar -Zcvf './storage/shared/VictorSuite/data/2026_10_27_10_00_00.tar.Z' /data/data/com.termux/files" +
                 " && echo 'done -> it'\\''s |here' \n",
             RestoreShell.buildBackup("Zcvf", "2026_10_27_10_00_00.tar.Z", "done -> it's |here"),
         )

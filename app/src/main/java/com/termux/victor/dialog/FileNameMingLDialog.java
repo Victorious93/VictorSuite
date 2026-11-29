@@ -19,7 +19,7 @@ import java.io.File;
  * @create By ZEL on 2020/10/20 14:23
  **/
 public class FileNameMingLDialog extends BaseDialogCentre {
-    private File mWinConfig = new File(Environment.getExternalStorageDirectory(),"/xinhao/command/");
+    private File mWinConfig = new File(Environment.getExternalStorageDirectory(),"/VictorSuite/command/");
     private EditText edit_text;
     private TextView commit;
     private TextView cancel;

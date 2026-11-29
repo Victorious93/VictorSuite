@@ -20,7 +20,7 @@ import java.io.File;
  * @create By ZEL on 2020/10/20 14:23
  **/
 public class FileNameDialog extends BaseDialogCentre {
-    private File mWinConfig = new File(Environment.getExternalStorageDirectory(),"/xinhao/windows_config/");
+    private File mWinConfig = new File(Environment.getExternalStorageDirectory(),"/VictorSuite/windows_config/");
     private EditText edit_text;
     private TextView commit;
     private TextView cancel;

@@ -50,8 +50,8 @@ public class BackupFragment extends BaseFragment implements View.OnClickListener
     private File mFileHomeStatic = new File("/data/data/com.termux/busybox_static");
     private File mFileSupport = new File("/data/data/com.termux/files/support");
     private File mFileSupportSh = new File("/data/data/com.termux/files/support/extractFilesystem.sh");
-    private File mFileHomeFilesGz = new File(Environment.getExternalStorageDirectory() + "/xinhao/data/");
-    private File mFileHomeFilesGzHome = new File(Environment.getExternalStorageDirectory() + "/xinhao/data/");
+    private File mFileHomeFilesGz = new File(Environment.getExternalStorageDirectory() + "/VictorSuite/data/");
+    private File mFileHomeFilesGzHome = new File(Environment.getExternalStorageDirectory() + "/VictorSuite/data/");
 
     private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss");
 

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 cd
+# VictorSuite: move scripts saved by older builds
+[ -d "${HOME}/xinhao" ] && [ ! -e "${HOME}/victorsuite_qemu" ] && mv "${HOME}/xinhao" "${HOME}/victorsuite_qemu"
 ####################
 #sync && echo 3 >/proc/sys/vm/drop_caches
 #am start -n x.org.server/x.org.server.MainActivity
@@ -306,7 +308,7 @@ ARCH_CHECK() {
 	if grep -q 'STORAGE' ${HOME}/.utqemu_ 2>/dev/null ; then
 	source ${HOME}/.utqemu_ 2>/dev/null
 	else
-		STORAGE=/xinhao/windows/
+		STORAGE=/VictorSuite/windows/
 	fi
 }
 ####################
@@ -917,8 +919,8 @@ PA() {
 	if [ ! -e "${DIRECT}${STORAGE}" ]; then
 		mkdir -p ${DIRECT}${STORAGE}
 	fi
-	if [ ! -e "${DIRECT}/xinhao/share/" ]; then
-		mkdir -p ${DIRECT}/xinhao/share
+	if [ ! -e "${DIRECT}/VictorSuite/share/" ]; then
+		mkdir -p ${DIRECT}/VictorSuite/share
 	fi
 	if [ ! -d "${HOME}/share" ]; then
 		mkdir ${HOME}/share
@@ -929,12 +931,12 @@ PA() {
 	else
 	uname -a | grep 'Android' -q
 	if [ $? == 0 ]; then
-		echo -e "${GREEN}手机根目录下已创建/xinhao/windows文件夹，请把系统镜像，分驱镜像，光盘放进这个目录里\n\n共享目录是/xinhao/share(目录内总文件大小不能超过500m)${RES}\n"
+		echo -e "${GREEN}手机根目录下已创建/VictorSuite/windows文件夹，请把系统镜像，分驱镜像，光盘放进这个目录里\n\n共享目录是/VictorSuite/share(目录内总文件大小不能超过500m)${RES}\n"
 	else
 	case $ARCH in
-	computer) echo -e "${GREEN}主目录下已创建/xinhao/windows文件夹，请把系统镜像，分驱镜像，光盘放进这个目录里\n\n共享目录是/xinhao/share(目录内总文件大小不能超过500m)\n\n本地共享目录是本系统主目录下的share(容量不受限制，可随意修改)${RES}" ;;
+	computer) echo -e "${GREEN}主目录下已创建/VictorSuite/windows文件夹，请把系统镜像，分驱镜像，光盘放进这个目录里\n\n共享目录是/VictorSuite/share(目录内总文件大小不能超过500m)\n\n本地共享目录是本系统主目录下的share(容量不受限制，可随意修改)${RES}" ;;
 	*) 
-	echo -e "${GREEN}手机目录下已创建/xinhao/windows文件夹，请把系统镜像，分驱镜像，光盘放进这个目录里\n\n共享目录是/xinhao/share(目录内总文件大小不能超过500m)\n本地共享目录是本系统主目录下的share(容量不受限制，可随意修改)${RES}" ;;
+	echo -e "${GREEN}手机目录下已创建/VictorSuite/windows文件夹，请把系统镜像，分驱镜像，光盘放进这个目录里\n\n共享目录是/VictorSuite/share(目录内总文件大小不能超过500m)\n本地共享目录是本系统主目录下的share(容量不受限制，可随意修改)${RES}" ;;
 	esac
 	fi
 	fi
@@ -1191,11 +1193,11 @@ START_QEMU() {
 		*) echo -n -e "\n${GREEN}是否已有快捷脚本，如有请输快捷脚本名字，如无请回车:${RES} "
 	read script_name
 	if [ -n "$script_name" ]; then
-	if [ $(command -v $script_name) ] || [ -f "${HOME}/xinhao/$script_name" ] || [ -f "${HOME}/short_qemu/$script_name" ]; then
+	if [ $(command -v $script_name) ] || [ -f "${HOME}/victorsuite_qemu/$script_name" ] || [ -f "${HOME}/short_qemu/$script_name" ]; then
 		printf "%s\n"
 #cat $(which $script_name)
 
-	if grep 'vnc' /usr/local/bin/$script_name 2>/dev/null || grep 'vnc' ${HOME}/xinhao/$script_name 2>/dev/null || grep 'vnc' ${HOME}/short_qemu/$script_name 2>/dev/null; then
+	if grep 'vnc' /usr/local/bin/$script_name 2>/dev/null || grep 'vnc' ${HOME}/victorsuite_qemu/$script_name 2>/dev/null || grep 'vnc' ${HOME}/short_qemu/$script_name 2>/dev/null; then
 	printf "%s\n${BLUE}启动模拟器${RES}\n"
 	printf "%s\n${GREEN}请打开vncviewer 127.0.0.1:0\n"
 	fi
@@ -1205,21 +1207,21 @@ START_QEMU() {
 	elif grep 'spice' /usr/local/bin/$script_name 2>/dev/null; then
 	printf "%s\n${BLUE}启动模拟器\n${GREEN}请打开aspice 127.0.0.1 端口 5900\n"
 	fi
-	if grep -q "smb=" /usr/local/bin/$script_name 2>/dev/null || grep -q "smb=" ${HOME}/xinhao/$script_name 2>/dev/null || grep -q "smb=" ${HOME}/short_qemu/$script_name 2>/dev/null; then
+	if grep -q "smb=" /usr/local/bin/$script_name 2>/dev/null || grep -q "smb=" ${HOME}/victorsuite_qemu/$script_name 2>/dev/null || grep -q "smb=" ${HOME}/short_qemu/$script_name 2>/dev/null; then
 	echo '如共享目录成功加载，请在地址栏输 \\10.0.2.4'
 	fi
-	if grep -q daemonize ${HOME}/xinhao/$script_name 2>/dev/null || grep -q daemonize /usr/local/bin/$script_name 2>/dev/null; then
+	if grep -q daemonize ${HOME}/victorsuite_qemu/$script_name 2>/dev/null || grep -q daemonize /usr/local/bin/$script_name 2>/dev/null; then
 	echo -e "调试命令：telnet 127.0.0.1 4444${RES}"
 	else
 	trap " rm ${HOME}/hugepage* 2>/dev/null;exit" SIGINT EXIT
 	fi
-	if grep -q hugepage ${HOME}/xinhao/$script_name 2>/dev/null || grep -q hugepage /usr/local/bin/$script_name 2>/dev/null || grep -q hugepage ${HOME}/short_qemu/$script_name 2>/dev/null; then
+	if grep -q hugepage ${HOME}/victorsuite_qemu/$script_name 2>/dev/null || grep -q hugepage /usr/local/bin/$script_name 2>/dev/null || grep -q hugepage ${HOME}/short_qemu/$script_name 2>/dev/null; then
 	echo -e "${GREEN}你使用了大页内存，开始模拟器前需要时间创建同内存大小文件，文件会在qemu退出后自动删除${RES}"
 	fi
 	echo ""
 	printf "%s${YELLOW}如启动失败请ctrl+c退回shell，并查阅日志${RES}\n"
 	sleep 1
-	$script_name >/dev/null 2>>${HOME}/.utqemu_log || bash ${HOME}/xinhao/$script_name >/dev/null 2>>${HOME}/.utqemu_log || bash ${HOME}/short_qemu/$script_name >/dev/null 2>>${HOME}/.utqemu_log 
+	$script_name >/dev/null 2>>${HOME}/.utqemu_log || bash ${HOME}/victorsuite_qemu/$script_name >/dev/null 2>>${HOME}/.utqemu_log || bash ${HOME}/short_qemu/$script_name >/dev/null 2>>${HOME}/.utqemu_log 
 	if [ $? == 1 ]; then
 	FAIL
 	printf "%s${RED}启动意外中止，请查看日志d(ŐдŐ๑)${RES}\n"
@@ -1301,17 +1303,17 @@ esac
 	mem_=512
 	fi
 #-global migration.send-configuration=on 对于旨在支持跨版本实时迁移兼容性的体系结构，每个发行版都将引入新的版本化机器类型。 例如，2.8.0版本针对x86_64 / i686架构引入了机器类型“pc-i440fx-2.8”和“pc-q35-2.8”。为了允许客户机从QEMU 2.8.0版热迁移到QEMU 2.9.0版，2.9.0版本必须支持“pc-i440fx-2.8”和“pc-q35-2.8”机器类型。 升级时为了允许用户跨几个版本实时迁移虚拟机，QEMU的新版本将支持许多先前版本的机器类型。MA="pc-i440fx-3.1"
-	QEMU_SYS=qemu-system-i386 MA="pc-i440fx-3.1" MIGRATION="-global migration.send-configuration=on " CPU_MODEL="n270" VIDEO="-device cirrus-vga" DRIVE="-drive file=${DIRECT}${STORAGE}$hda_name,if=ide,index=0,media=disk" NET="-device e1000,netdev=user0 -netdev user,id=user0" AUDIO="-device AC97" SHARE="-drive file=fat:rw:${DIRECT}/xinhao/share,if=ide,index=3,media=disk" S4="-global PIIX4_PM.disable_s4=1 " S3="-global PIIX4_PM.disable_s3=1 " ;;
+	QEMU_SYS=qemu-system-i386 MA="pc-i440fx-3.1" MIGRATION="-global migration.send-configuration=on " CPU_MODEL="n270" VIDEO="-device cirrus-vga" DRIVE="-drive file=${DIRECT}${STORAGE}$hda_name,if=ide,index=0,media=disk" NET="-device e1000,netdev=user0 -netdev user,id=user0" AUDIO="-device AC97" SHARE="-drive file=fat:rw:${DIRECT}/VictorSuite/share,if=ide,index=3,media=disk" S4="-global PIIX4_PM.disable_s4=1 " S3="-global PIIX4_PM.disable_s3=1 " ;;
 #-kvm-asyncpf-int,-kvm-poll-control,-kvm-pv-sched-yield,-rdrand
 	2) 	LIST
 	HDA_READ
-	QEMU_SYS=qemu-system-x86_64 MA=pc VIDEO="-device VGA" CPU_MODEL="max,-hle,-rtm" DRIVE="-drive id=disk,file=${DIRECT}${STORAGE}$hda_name,if=none -device ahci,id=ahci -device ide-hd,drive=disk,bus=ahci.0" NET="-device e1000,netdev=user0 -netdev user,id=user0" AUDIO="-device intel-hda -device hda-duplex" SHARE="-drive if=none,format=raw,id=disk1,file=fat:rw:${DIRECT}/xinhao/share/ -device usb-storage,drive=disk1"
+	QEMU_SYS=qemu-system-x86_64 MA=pc VIDEO="-device VGA" CPU_MODEL="max,-hle,-rtm" DRIVE="-drive id=disk,file=${DIRECT}${STORAGE}$hda_name,if=none -device ahci,id=ahci -device ide-hd,drive=disk,bus=ahci.0" NET="-device e1000,netdev=user0 -netdev user,id=user0" AUDIO="-device intel-hda -device hda-duplex" SHARE="-drive if=none,format=raw,id=disk1,file=fat:rw:${DIRECT}/VictorSuite/share/ -device usb-storage,drive=disk1"
 ;;
 	3) echo -e "${GREEN}此选项参数是hda声卡，virtio网卡，qxl显卡，virtio磁盘接口(注意，模拟系统需已装驱动，否则启动不成功)${RES}"
 		sleep 1
 		LIST
 		HDA_READ
-	QEMU_SYS=qemu-system-x86_64 MA=q35 CPU_MODEL="max" VIDEO="-device qxl-vga" DRIVE="-drive file=${DIRECT}${STORAGE}$hda_name,index=0,media=disk,if=virtio" NET="-device virtio-net-pci,netdev=user0 -netdev user,id=user0,smb=${HOME}/share" AUDIO="-device intel-hda -device hda-duplex" SHARE="-drive file=fat:rw:${DIRECT}/xinhao/share,index=3,media=disk,if=virtio,format=raw"
+	QEMU_SYS=qemu-system-x86_64 MA=q35 CPU_MODEL="max" VIDEO="-device qxl-vga" DRIVE="-drive file=${DIRECT}${STORAGE}$hda_name,index=0,media=disk,if=virtio" NET="-device virtio-net-pci,netdev=user0 -netdev user,id=user0,smb=${HOME}/share" AUDIO="-device intel-hda -device hda-duplex" SHARE="-drive file=fat:rw:${DIRECT}/VictorSuite/share,index=3,media=disk,if=virtio,format=raw"
 	;;
 	4) echo -e "\n${GREEN}此选项参数是小白之家定制${RES}\n"
 	sleep 1
@@ -2056,7 +2058,7 @@ eof
 		rm ${HOME}/hugepages* 2>/dev/null
 	echo -e "${RED}注意！使用控制台不会因为qemu退出而自动删除大页文件，请退出后输rm ${HOME}/hugepage*自行删除${RES}"
 		set -- "${@}" "-monitor" "telnet:127.0.0.1:4444,server,nowait" "-daemonize"
-		echo -e "${YELLOW}调试命令telnet 127.0.0.1 4444${RES}\n${YELLOW}#换光盘${RES}：先info block查看光盘标识，例如ide0-cd1，再用命令change ide0-cd1 /sdcard/xinhao/windows/DGDOS.iso\n${YELLOW}#热插拔内存${RES}：本脚本已对默认内存预留两个内存槽$(( $mem_ / 2 ))m\n输入命令\n(qemu) object_add memory-backend-ram,id=mem1,size=$(( $mem_ / 2 ))m\n(qemu) device_add pc-dimm,id=dimm0,memdev=mem1\n(qemu) object_add memory-backend-ram,id=mem2,size=$(( $mem_ / 2 ))m\n(qemu) device_add pc-dimm,id=dimm,memdev=mem2\n或者大页内存：\n(qemu) object_add memory-backend-file,id=mem1,size=$(( $mem_ / 2 ))m,mem-path=${HOME}/hugepages-$(( $mem_ / 2 ))m\n(qemu) device_add pc-dimm,id=dimm1,memdev=mem1输入后可用info memdev或info memory-devices查看\n${YELLOW}#热插拔cpu${RES}：本脚本仅对默认smp的max预留一个cpu槽\n查可用cpu槽info hotpluggable-cpus(找到没有qom_path一组，记住type信息，CPUInstance Properties信息)\n输入格式(以提示为准)：device_add driver=qemu32-i386-cpu,socket-id=2,core-id=0,thread-id=0,node-id=0\n${YELLOW}#退出qemu${RES}，输quit\n"
+		echo -e "${YELLOW}调试命令telnet 127.0.0.1 4444${RES}\n${YELLOW}#换光盘${RES}：先info block查看光盘标识，例如ide0-cd1，再用命令change ide0-cd1 /sdcard/VictorSuite/windows/DGDOS.iso\n${YELLOW}#热插拔内存${RES}：本脚本已对默认内存预留两个内存槽$(( $mem_ / 2 ))m\n输入命令\n(qemu) object_add memory-backend-ram,id=mem1,size=$(( $mem_ / 2 ))m\n(qemu) device_add pc-dimm,id=dimm0,memdev=mem1\n(qemu) object_add memory-backend-ram,id=mem2,size=$(( $mem_ / 2 ))m\n(qemu) device_add pc-dimm,id=dimm,memdev=mem2\n或者大页内存：\n(qemu) object_add memory-backend-file,id=mem1,size=$(( $mem_ / 2 ))m,mem-path=${HOME}/hugepages-$(( $mem_ / 2 ))m\n(qemu) device_add pc-dimm,id=dimm1,memdev=mem1输入后可用info memdev或info memory-devices查看\n${YELLOW}#热插拔cpu${RES}：本脚本仅对默认smp的max预留一个cpu槽\n查可用cpu槽info hotpluggable-cpus(找到没有qom_path一组，记住type信息，CPUInstance Properties信息)\n输入格式(以提示为准)：device_add driver=qemu32-i386-cpu,socket-id=2,core-id=0,thread-id=0,node-id=0\n${YELLOW}#退出qemu${RES}，输quit\n"
 :<<\eof	
 	if [ -z "$mem" ]; then
 	set -- "${@}" "-object" "memory-backend-file,id=mem1,size=$(( $mem_ / 2 ))m,mem-path=/mnt/hugepages-$(( $mem_ / 2 ))m"
@@ -2321,7 +2323,7 @@ eof
 #-device ich9-usb-ehci1,id=usb
 #-device ich9-usb-uhci1,masterbus=usb.0,firstport=0,multifunction=on
 #USB3.0
-#-device nec-usb-xhci,id=usb -device usb-storage,bus=usb.0,drive=disk1 -drive if=none,format=raw,id=disk1,file=/sdcard/xinhao/windows/4g.qcow2
+#-device nec-usb-xhci,id=usb -device usb-storage,bus=usb.0,drive=disk1 -drive if=none,format=raw,id=disk1,file=/sdcard/VictorSuite/windows/4g.qcow2
 #-device nec-usb-xhci
 #       set -- "${@}" "-usbdevice" "keyboard"
 	case $ARCH in
@@ -2441,7 +2443,7 @@ EOF
 	case $QEMU_MODE in
 		VIRTIO_MODE)
 		set -- "${@}" "-drive" "file=${DIRECT}${STORAGE}$hda_name,if=ide"
-		set -- "${@}" "-drive" "file=fat:rw:${DIRECT}/xinhao/share,if=virtio,format=raw"
+		set -- "${@}" "-drive" "file=fat:rw:${DIRECT}/VictorSuite/share,if=virtio,format=raw"
 		set -- "${@}" "-cdrom" "${DIRECT}${STORAGE}$iso_name" ;;
 		*)
 		echo -e "请选择${YELLOW}磁盘接口${RES},因系统原因,sata可能导致启动不成功,virtio需系统已装驱动,回车为兼容方式"
@@ -2465,7 +2467,7 @@ set -- "${@}" "-drive" "file=${DIRECT}${STORAGE}$hdb_name,if=ide,index=1,media=d
 	       set -- "${@}" "-drive" "file=${DIRECT}${STORAGE}$iso_name,if=ide,media=cdrom,index=2$AIO"
 	fi
 	case $SHARE in
-		true) set -- "${@}" "-drive" "file=fat:rw:${DIRECT}/xinhao/share,if=ide,index=3,media=disk,format=raw" ;;
+		true) set -- "${@}" "-drive" "file=fat:rw:${DIRECT}/VictorSuite/share,if=ide,index=3,media=disk,format=raw" ;;
 		*) ;;
 	esac ;;
 	2)
@@ -2489,7 +2491,7 @@ set -- "${@}" "-drive" "file=${DIRECT}${STORAGE}$hdb_name,if=ide,index=1,media=d
 	fi
 	case $SHARE in
 		true)
-		set -- "${@}" "-drive" "if=none,format=raw,id=disk1,file=fat:rw:${DIRECT}/xinhao/share/"
+		set -- "${@}" "-drive" "if=none,format=raw,id=disk1,file=fat:rw:${DIRECT}/VictorSuite/share/"
 		set -- "${@}" "-device" "usb-storage,drive=disk1"
 		;;
 	*) ;;
@@ -2509,7 +2511,7 @@ set -- "${@}" "-drive" "file=${DIRECT}${STORAGE}$hdb_name,if=ide,index=1,media=d
 		fi
 	case $SHARE in
 		true)
-		set -- "${@}" "-drive" "file=fat:rw:${DIRECT}/xinhao/share,index=3,media=disk,if=virtio,format=raw"
+		set -- "${@}" "-drive" "file=fat:rw:${DIRECT}/VictorSuite/share,index=3,media=disk,if=virtio,format=raw"
 ;;
 		*) ;;
 	esac ;;
@@ -2525,7 +2527,7 @@ set -- "${@}" "-drive" "file=${DIRECT}${STORAGE}$hdb_name,if=ide,index=1,media=d
 		fi
 	case $SHARE in
 		true)
-		set -- "${@}" "-hdd" "fat:rw:${DIRECT}/xinhao/share/" ;;
+		set -- "${@}" "-hdd" "fat:rw:${DIRECT}/VictorSuite/share/" ;;
 		*) ;;
 	esac ;;
 	esac ;;
@@ -2667,12 +2669,12 @@ ${@}
 EOF
 ;;
 		amd)
-cat >${HOME}/xinhao/$script_name <<-EOF
+cat >${HOME}/victorsuite_qemu/$script_name <<-EOF
 pkill -9 qemu-system-x86 2>/dev/null
 pkill -9 qemu-system-i38 2>/dev/null
 ${@}
 EOF
-	chmod +x ${HOME}/xinhao/$script_name
+	chmod +x ${HOME}/victorsuite_qemu/$script_name
 	echo -e "已保存本次参数的脚本，下次可直接输${GREEN}$script_name${RES}启动qemu"
 	sleep 2
         printf "%s\n"
