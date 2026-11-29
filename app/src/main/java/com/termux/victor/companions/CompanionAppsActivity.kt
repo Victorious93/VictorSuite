@@ -30,7 +30,7 @@ import java.util.concurrent.Executors
  */
 class CompanionAppsActivity : AppCompatActivity() {
     private val worker = Executors.newSingleThreadExecutor()
-    private var returningFromInstaller = false
+    private var returningFromPackageManager = false
     private val white = Color.rgb(238, 242, 249)
     private val muted = Color.rgb(170, 184, 203)
     private val panel = Color.rgb(26, 35, 51)
@@ -102,6 +102,13 @@ class CompanionAppsActivity : AppCompatActivity() {
             if (launcher != null) {
                 card.addView(button("Open installed app") { startActivity(launcher) })
             }
+        }
+        // Uninstall is always mediated by Android's system confirmation, including
+        // for installed companions whose certificate is incompatible with VictorSuite.
+        current.packageId?.let { packageId ->
+            card.addView(button("Uninstall via Android") {
+                requestUninstall(packageId, spec.displayName)
+            })
         }
 
         val status = text("Release not checked", 12f, muted)
@@ -326,12 +333,29 @@ class CompanionAppsActivity : AppCompatActivity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try {
-            returningFromInstaller = true
+            returningFromPackageManager = true
             startActivity(intent)
         } catch (e: Exception) {
-            returningFromInstaller = false
+            returningFromPackageManager = false
             showMessage("Android could not open the installer: " + (e.message ?: "no supported installer"))
         }
+    }
+
+    private fun requestUninstall(packageId: String, displayName: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Uninstall " + displayName + "?")
+            .setMessage("Android will ask for confirmation. Removing the app may delete its local data.")
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton("Continue") { _, _ ->
+                try {
+                    returningFromPackageManager = true
+                    startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:" + packageId)))
+                } catch (e: Exception) {
+                    returningFromPackageManager = false
+                    showMessage("Android could not open uninstall: " + (e.message ?: "no supported handler"))
+                }
+            }
+            .show()
     }
 
     private fun section(list: LinearLayout): LinearLayout {
@@ -375,8 +399,8 @@ class CompanionAppsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (returningFromInstaller) {
-            returningFromInstaller = false
+        if (returningFromPackageManager) {
+            returningFromPackageManager = false
             recreate()
         }
     }
