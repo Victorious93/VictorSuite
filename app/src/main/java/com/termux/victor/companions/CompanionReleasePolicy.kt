@@ -34,7 +34,7 @@ object CompanionReleasePolicy {
         // Unqualified/universal APKs are checked by Android during installation.
         val abiHints = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
         val declared = abiHints.filter { abi ->
-            Regex("(^|[^a-zA-Z0-9])" + Regex.escape(abi) + "([^a-zA-Z0-9]|$)", RegexOption.IGNORE_CASE)
+            Regex("(^|[^a-zA-Z0-9_])" + Regex.escape(abi) + "([^a-zA-Z0-9_]|$)", RegexOption.IGNORE_CASE)
                 .containsMatchIn(name)
         }
         if (declared.isNotEmpty() && declared.none { it in supportedAbis }) return null
