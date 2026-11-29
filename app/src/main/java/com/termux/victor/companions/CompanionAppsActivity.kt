@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -49,6 +50,18 @@ class CompanionAppsActivity : AppCompatActivity() {
         setContentView(scroll)
         list.addView(text("Victorious Companion Apps", 22f, white))
         list.addView(text("Optional APKs. Downloads come only from the Victorious93 GitHub releases. Every installation requires your approval.", 13f, muted))
+        val prefs = getSharedPreferences("victor_companion_releases", MODE_PRIVATE)
+        list.addView(CheckBox(this).apply {
+            text = "Include prereleases and nightly builds"
+            textSize = 14f
+            setTextColor(white)
+            isChecked = prefs.getBoolean("include_prereleases", false)
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean("include_prereleases", checked).apply()
+                // Clear stale download/release selections when changing the channel.
+                recreate()
+            }
+        })
         val refreshers = mutableListOf<() -> Unit>()
         list.addView(button("Check all companion releases") {
             refreshers.forEach { refresh -> refresh() }
@@ -104,8 +117,10 @@ class CompanionAppsActivity : AppCompatActivity() {
             latest = null
             download.isEnabled = false
             status.text = "Checking GitHub releases…"
+            val includePrereleases = getSharedPreferences("victor_companion_releases", MODE_PRIVATE)
+                .getBoolean("include_prereleases", false)
             worker.execute {
-                val fetched = runCatching { latestRelease(spec) }
+                val fetched = runCatching { latestRelease(spec, includePrereleases) }
                 ui {
                     fetched.fold(
                         onSuccess = { release ->
@@ -174,7 +189,7 @@ class CompanionAppsActivity : AppCompatActivity() {
 
     private data class CompanionRelease(val tag: String, val assets: List<VerifiedReleaseAsset>)
 
-    private fun latestRelease(spec: CompanionSpec): CompanionRelease? {
+    private fun latestRelease(spec: CompanionSpec, includePrereleases: Boolean): CompanionRelease? {
         val endpoint = "https://api.github.com/repos/" + spec.forkRepo + "/releases?per_page=10"
         val connection = URL(endpoint).openConnection() as HttpURLConnection
         connection.connectTimeout = 12000
@@ -186,7 +201,12 @@ class CompanionAppsActivity : AppCompatActivity() {
             val releases = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
             for (index in 0 until releases.length()) {
                 val release = releases.getJSONObject(index)
-                if (release.optBoolean("draft", true)) continue
+                if (!CompanionReleasePolicy.includesRelease(
+                        release.optBoolean("draft", true),
+                        release.optBoolean("prerelease", false),
+                        includePrereleases,
+                    )
+                ) continue
                 val assets = release.optJSONArray("assets") ?: continue
                 val selected = mutableListOf<VerifiedReleaseAsset>()
                 for (a in 0 until assets.length()) {
