@@ -49,7 +49,11 @@ class CompanionAppsActivity : AppCompatActivity() {
         setContentView(scroll)
         list.addView(text("Victorious Companion Apps", 22f, white))
         list.addView(text("Optional APKs. Downloads come only from the Victorious93 GitHub releases. Every installation requires your approval.", 13f, muted))
-        for (spec in CompanionCatalog.ALL) addCompanion(list, spec)
+        val refreshers = mutableListOf<() -> Unit>()
+        list.addView(button("Check all companion releases") {
+            refreshers.forEach { refresh -> refresh() }
+        })
+        for (spec in CompanionCatalog.ALL) addCompanion(list, spec, refreshers)
 
         val tasker = section(list)
         tasker.addView(text("VictorTasker · DroidCommand-AI", 17f, white))
@@ -64,7 +68,11 @@ class CompanionAppsActivity : AppCompatActivity() {
         })
     }
 
-    private fun addCompanion(list: LinearLayout, spec: CompanionSpec) {
+    private fun addCompanion(
+        list: LinearLayout,
+        spec: CompanionSpec,
+        refreshers: MutableList<() -> Unit>,
+    ) {
         val card = section(list)
         card.addView(text(spec.displayName, 17f, white))
         card.addView(text(spec.summary, 13f, muted))
@@ -92,7 +100,7 @@ class CompanionAppsActivity : AppCompatActivity() {
             latest?.let { chooseAsset(spec, it, install, status) }
         }
         download.isEnabled = false
-        card.addView(button("Check releases") {
+        val refresh = {
             latest = null
             download.isEnabled = false
             status.text = "Checking GitHub releases…"
@@ -115,7 +123,9 @@ class CompanionAppsActivity : AppCompatActivity() {
                     )
                 }
             }
-        })
+        }
+        refreshers.add(refresh)
+        card.addView(button("Check releases") { refresh() })
         card.addView(download)
         card.addView(install)
         card.addView(button("View repository / releases") {
