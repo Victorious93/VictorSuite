@@ -222,6 +222,9 @@ class CompanionAppsActivity : AppCompatActivity() {
         }
         if (spec.needsSharedUser) {
             val self = packageManager.getPackageInfo(packageName, flags)
+            check(archive.sharedUserId == self.sharedUserId && !self.sharedUserId.isNullOrBlank()) {
+                "Companion must declare VictorSuite's shared Android user"
+            }
             check(self.signatures?.toSet() == received) { "Companion must use VictorSuite's signing certificate" }
         }
     }
