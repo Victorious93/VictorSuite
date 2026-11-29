@@ -135,7 +135,7 @@ class VsInstallActivity : AppCompatActivity(), View.OnClickListener {
                             }
                             val file1 = File(
                                 Environment.getExternalStorageDirectory(),
-                                "/xinhao/apk/$fileName.apk"
+                                "/VictorSuite/apk/$fileName.apk"
                             )
                             val loadingDialog =
                                 LoadingDialog(this@VsInstallActivity)

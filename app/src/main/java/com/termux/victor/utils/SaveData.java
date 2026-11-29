@@ -12,9 +12,9 @@ public class SaveData {
     public static void saveData(String key, String values) {
 
 
-        SharedPreferences xinhao = UUtils.getContext().getSharedPreferences("xinhao", Context.MODE_PRIVATE);
+        SharedPreferences prefs = UUtils.getContext().getSharedPreferences("victorsuite", Context.MODE_PRIVATE);
 
-        xinhao.edit().putString(key, values).apply();
+        prefs.edit().putString(key, values).apply();
 
 
     }
@@ -24,17 +24,17 @@ public class SaveData {
      * migration so the plaintext is only considered gone once the rewrite is on disk.
      */
     public static boolean saveDataSync(String key, String values) {
-        SharedPreferences xinhao = UUtils.getContext().getSharedPreferences("xinhao", Context.MODE_PRIVATE);
-        return xinhao.edit().putString(key, values).commit();
+        SharedPreferences prefs = UUtils.getContext().getSharedPreferences("victorsuite", Context.MODE_PRIVATE);
+        return prefs.edit().putString(key, values).commit();
     }
 
 
     public static String getData(String key) {
 
 
-        SharedPreferences xinhao = UUtils.getContext().getSharedPreferences("xinhao", Context.MODE_PRIVATE);
+        SharedPreferences prefs = UUtils.getContext().getSharedPreferences("victorsuite", Context.MODE_PRIVATE);
 
-        String def = xinhao.getString(key, "def");
+        String def = prefs.getString(key, "def");
 
         return def;
 

@@ -37,7 +37,7 @@ public class MinglingDaoruDaoChuDialog extends BaseDialogCentre {
     @Override
     void initViewDialog(View mView) {
 
-        file  = new File(Environment.getExternalStorageDirectory(),"/xinhao/command/");
+        file  = new File(Environment.getExternalStorageDirectory(),"/VictorSuite/command/");
         if(!file.exists()){
             file.mkdir();
         }
