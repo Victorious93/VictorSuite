@@ -117,7 +117,7 @@ object InstallTarData {
             createSystemBean.dir = createFile.getAbsolutePath()
             createSystemBean.systemName = name
             val s = Gson().toJson(createSystemBean)
-            val fileInfo: File = File(createFile, "/xinhao_system.infoJson")
+            val fileInfo: File = File(createFile, "/victorsuite_system.infoJson")
             var printWriter: PrintWriter? = null
             try {
                 fileInfo.createNewFile()
@@ -152,7 +152,7 @@ object InstallTarData {
             createSystemBean.dir = createFile.getAbsolutePath()
             createSystemBean.systemName = name
             val s = Gson().toJson(createSystemBean)
-            val fileInfo: File = File(createFile, "/xinhao_system.infoJson")
+            val fileInfo: File = File(createFile, "/victorsuite_system.infoJson")
             var printWriter: PrintWriter? = null
             try {
                 fileInfo.createNewFile()

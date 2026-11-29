@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.UUID;
 
 /**
- * One quick-SSH device, stored as JSON in {@code SharedPreferences("xinhao")} / {@code ssh_device_list}.
+ * One quick-SSH device, stored as JSON in {@code SharedPreferences("victorsuite")} / {@code ssh_device_list}.
  *
  * <p>Passwords are stored only as Keystore ciphertext in {@link #passwordEnc}
  * (see {@code com.termux.victor.ssh.QuickSshStore}). {@link #password} is the legacy plaintext

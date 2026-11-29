@@ -486,7 +486,7 @@
     <string name="vs_agree">同意</string>
     <string name="vs_please_read_the_license_agreement_and_th">请认真阅读许可协议以及责任划分</string>
     <string name="vs_unable_to_create_the_internal_storage_xi">无法创建(内部存储/VictorSuite/data)文件夹,请手动创建!</string>
-    <string name="vs_unable_to_create_internal_storage_xinhao_1">无法创建(内部存储/VictorSuite/apk)文件夹,请手动创建!</string>
+    <string name="vs_unable_to_create_internal_storage_victorsuite_1">无法创建(内部存储/VictorSuite/apk)文件夹,请手动创建!</string>
     <string name="vs_started_to_print_app_real_time_log_appdelog">已开始打印APP实时log</string>
     <string name="vs_not_yet_available_for_download">暂未开放下载</string>
     <string name="vs_snowflake_off">雪花(关)</string>
@@ -826,7 +826,7 @@
     <string name="system_create_container_fail">系统创建失败!请重试</string>
     <string name="system_restore_success">系统恢复完成,请在切换系统，切换您的系统</string>
     <string name="unrecognized_compression_format">不能识别的数据包!</string>
-    <string name="create_xinhao_path_fail">创建~/VictorSuiteLink文件夹失败，请手动创建!</string>
+    <string name="create_victorsuite_link_fail">创建~/VictorSuiteLink文件夹失败，请手动创建!</string>
     <string name="commonly_used_soft_links">常用快捷方式</string>
     <string name="create_soft_links">将创建以下快捷方式:\n内部存储 微信、QQ、下载目录\n内部链接:~/VictorSuiteLink,由于Android 11+ 限制/内部存储/Android/data/ 目录访问将不能创建 /内部存储/Android/data/ 目录,但是程序还是会强制创建</string>
     <string name="create_soft_links_fail">创建失败,请重新尝试一下也可以手动创建 ~/VictorSuiteLink</string>
@@ -977,7 +977,7 @@
     <string name="vs_engine_about_card_title">VsEngineManage</string>
     <string name="vs_engine_about_card_title_note">VsEngineManage 是基于VictorSuite的扩展包,对于\nVictorSuite功能的扩展,目的是为了减小VictorSuite\n的软件包大小,不安装此扩展包VictorSuite依旧可以正常运行\n引擎额外内容:\n\n1. 内置键盘\n2. WEB访问内存卡\n3. X86 Alpine</string>
     <string name="vs_developer">开发/贡献</string>
-    <string name="vs_developer_note">Kevin Williams、狂吃不胖没办法、SharpIce 锐冰龙、WINLOG \n小潼(XiaoTong6666)、XINHAO_HAN、Xieansecn 等(排名不分先后)</string>
+    <string name="vs_developer_note">Kevin Williams、狂吃不胖没办法、SharpIce 锐冰龙、WINLOG \n小潼(XiaoTong6666)、VS_LOG、Xieansecn 等(排名不分先后)</string>
     <string name="vs_install_label">还原/扩展官方版本</string>
     <string name="vs_install_float">没有安装此插件！请到【设置 -> 安装/还原Termux官方软件 -> Termux Float】安装插件</string>
     <string name="vs_install_file">没有安装此插件！请到【设置 -> 安装/还原Termux官方软件 -> (VictorSuite)VictorSuite File Plug】安装插件</string>

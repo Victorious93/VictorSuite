@@ -291,7 +291,7 @@ public class RestoreFragment extends BaseFragment {
             fileOutputStream.close();
         } catch (Exception e) {
 
-            Log.e("XINHAO_HAN_FILE ", "writerFile: " + e.toString());
+            Log.e("VS_LOG_FILE ", "writerFile: " + e.toString());
         }
 
     }

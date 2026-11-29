@@ -29,7 +29,7 @@ class MyUsedSoftLinksDataClickConfig: BaseMenuClickConfig() {
         yesNoDialog.inputSystemName.setHint("/VictorSuite/data/")
         yesNoDialog.yesTv.setOnClickListener {
             val toString = yesNoDialog.inputSystemName.text.toString()
-            val file1 = File(FileIOUtils.getXinhaoLinkPath(UUtils.getContext()))
+            val file1 = File(FileIOUtils.getVictorSuiteLinkPath(UUtils.getContext()))
             if (!file1.exists()) {
                 file1.mkdirs()
             }
@@ -37,7 +37,7 @@ class MyUsedSoftLinksDataClickConfig: BaseMenuClickConfig() {
             if (TextUtils.isEmpty(toString)) {
                 FileIOUtils.setupFileSymlinks(
                     File(FileIOUtils.getSdcardPath(), "/VictorSuite/data").absolutePath,
-                    "${FileIOUtils.getXinhaoLinkPath(UUtils.getContext())}/victorsuite_data")
+                    "${FileIOUtils.getVictorSuiteLinkPath(UUtils.getContext())}/victorsuite_data")
                 UUtils.showMsg(UUtils.getString(R.string.vs_success))
             } else {
                 val file =
@@ -49,7 +49,7 @@ class MyUsedSoftLinksDataClickConfig: BaseMenuClickConfig() {
                 }
                 FileIOUtils.setupFileSymlinks(
                     File(FileIOUtils.getSdcardPath(), toString).absolutePath,
-                    "${FileIOUtils.getXinhaoLinkPath(UUtils.getContext())}/${toString.replace("/", "_").replace("\\", "_")}")
+                    "${FileIOUtils.getVictorSuiteLinkPath(UUtils.getContext())}/${toString.replace("/", "_").replace("\\", "_")}")
                 UUtils.showMsg(UUtils.getString(R.string.vs_success))
             }
         }

@@ -120,7 +120,7 @@ class DownLoadDialogBoom : BaseDialogDown, DownLoadMuTILS.DownLoadMuTILSListener
         if (!victorSuiteApk.exists()) {
             val mkdirs = victorSuiteApk.mkdirs()
             if(!mkdirs){
-                UUtils.showMsg(UUtils.getString(R.string.vs_unable_to_create_internal_storage_xinhao_1))
+                UUtils.showMsg(UUtils.getString(R.string.vs_unable_to_create_internal_storage_victorsuite_1))
                 dismiss()
             }
         }

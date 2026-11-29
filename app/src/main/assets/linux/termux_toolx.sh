@@ -63,7 +63,7 @@ SYS_SELECT() {
 	4) centos\n
 	5) arch\n
 	6) fedora\n
-	7) XINHAO_HAN 先占个位\n
+	7) VS_LOG 先占个位\n
 	9) 返回主目录\n 
 	0) 退出\n${RES}"
 read -r -p "请选择:" input
@@ -152,7 +152,7 @@ SYS_SELECT_() {
         4) centos\n
         5) arch\n
         6) fedora\n
-	7) XINHAO_HAN 先占个位\n
+	7) VS_LOG 先占个位\n
         9) 返回主目录\n
 	0) 退出\n${RES}"
 read -r -p "请选择:" input

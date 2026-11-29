@@ -194,7 +194,7 @@ public class QZUtils {
             String s = new Gson().toJson(createSystemBean);
 
 
-            File fileInfo = new File(createFile, "/xinhao_system.infoJson");
+            File fileInfo = new File(createFile, "/victorsuite_system.infoJson");
             PrintWriter printWriter = null;
             try {
 
@@ -225,7 +225,7 @@ public class QZUtils {
 
             for (int i = 0; i < files.length; i++) {
                 if (files[i].getName().startsWith("files")) {
-                    // Log.e("XINHAO_HAN", "readFile: " + files[i].getAbsolutePath());
+                    // Log.e("VS_LOG", "readFile: " + files[i].getAbsolutePath());
                     String name1 = files[i].getName();
                     String substring = name1.substring(5, name1.length());
 
@@ -238,11 +238,11 @@ public class QZUtils {
                 }
             }
 
-            // Log.e("XINHAO_HAN", "createSystem: " + arrayList);
+            // Log.e("VS_LOG", "createSystem: " + arrayList);
 
 
             int max = getMax(arrayList);
-            Log.e("XINHAO_HAN", "Max: " + max);
+            Log.e("VS_LOG", "Max: " + max);
 
 
             //直接创建
@@ -255,7 +255,7 @@ public class QZUtils {
             String s = new Gson().toJson(createSystemBean);
 
 
-            File fileInfo = new File(createFile, "/xinhao_system.infoJson");
+            File fileInfo = new File(createFile, "/victorsuite_system.infoJson");
             PrintWriter printWriter = null;
             try {
 

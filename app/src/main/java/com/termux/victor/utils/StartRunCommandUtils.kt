@@ -24,7 +24,7 @@ object StartRunCommandUtils {
             smsVsBashrcFileD.mkdirs()
         }
         var fileString = UUtils.getFileString(smsBashrcFile)
-        fileString += "\n cd ~ > /dev/null && ./.xinhao_history/start_command.sh"
+        fileString += "\n cd ~ > /dev/null && ./.victorsuite_history/start_command.sh"
         UUtils.setFileString(smsBashrcFile,fileString)
         OtherPrefs.saveStringOther("start_command","true")
         UUtils.writerFile("runcommand/start_command.sh",smsVsBashrcFile)
