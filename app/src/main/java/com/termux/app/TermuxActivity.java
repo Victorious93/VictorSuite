@@ -1743,9 +1743,9 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
              *
              *
              */
-            String sdcard_xinhao = OtherPrefs.getStringOther("sdcard_xinhao");
-            if (sdcard_xinhao == null || sdcard_xinhao.isEmpty() || sdcard_xinhao.equals("def")) {
-                OtherPrefs.saveStringOther("sdcard_xinhao", "true");
+            String sdcard_victorsuite = OtherPrefs.getStringOther("sdcard_victorsuite");
+            if (sdcard_victorsuite == null || sdcard_victorsuite.isEmpty() || sdcard_victorsuite.equals("def")) {
+                OtherPrefs.saveStringOther("sdcard_victorsuite", "true");
                 SwitchDialog switchDialog2 = switchDialogShow(UUtils.getString(R.string.vs_warning), UUtils.getString(R.string.vs_need_your_internal_storage_permissions_t));
                 switchDialog2.getCancel().setOnClickListener(v -> {
                     switchDialog2.dismiss();

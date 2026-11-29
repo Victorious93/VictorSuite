@@ -35,7 +35,7 @@ object FileIOUtils {
     public const val TERMUX_WGET = "/data/data/com.termux/files/usr/bin/wget"
     public const val TERMUX_QEMU = "/data/data/com.termux/files/usr/bin/qemu-system-x86_64"
 
-    public  val TERMUX_XINHAO_CONFIG = Environment.getExternalStorageDirectory().absolutePath + "/VictorSuite/config/"
+    public  val TERMUX_VICTORSUITE_CONFIG = Environment.getExternalStorageDirectory().absolutePath + "/VictorSuite/config/"
     //ROM信息文件地址
     public const val MAIN_MENU_XML_PATH = "/ZtInfo/main_menu_path.xml"
     public const val MAIN_MENU_EDIT_MENU_ICON_PATH = "/ZtInfo/edit_menu.png"
@@ -43,7 +43,7 @@ object FileIOUtils {
     public const val DATA_MESSAGE_PATH_FOLDER = "/ZtInfo"
     //网站默认地址
     public const val HTML_PATH = "/ztlink/html"
-    public const val XINHAO_PATH = "/ztlink/VictorSuite"
+    public const val VICTORSUITE_PATH = "/ztlink/VictorSuite"
     public const val HTML_VS_LINK_PATH = "/ztlink"
 
 
@@ -270,7 +270,7 @@ object FileIOUtils {
         return UUtils.getContext().filesDir.absolutePath
     }
 
-    public fun getXinHaoDataPathFile(): File {
+    public fun getVictorSuiteDataPathFile(): File {
         return File(getSdcardPath(), "/VictorSuite/data/")
     }
 
@@ -298,7 +298,7 @@ object FileIOUtils {
     }
 
     public fun getConfigFilePath() :String {
-        return TERMUX_XINHAO_CONFIG
+        return TERMUX_VICTORSUITE_CONFIG
     }
 
     public fun createSystem(mContext: Context, name: String): File? {
@@ -316,7 +316,7 @@ object FileIOUtils {
             createSystemBean.dir = createFile.getAbsolutePath()
             createSystemBean.systemName = name
             val s = Gson().toJson(createSystemBean)
-            val fileInfo: File = File(createFile, "/xinhao_system.infoJson")
+            val fileInfo: File = File(createFile, "/victorsuite_system.infoJson")
             var printWriter: PrintWriter? = null
             try {
                 fileInfo.createNewFile()
@@ -352,7 +352,7 @@ object FileIOUtils {
             createSystemBean.dir = createFile.getAbsolutePath()
             createSystemBean.systemName = name
             val s = Gson().toJson(createSystemBean)
-            val fileInfo: File = File(createFile, "/xinhao_system.infoJson")
+            val fileInfo: File = File(createFile, "/victorsuite_system.infoJson")
             var printWriter: PrintWriter? = null
             try {
                 fileInfo.createNewFile()
@@ -389,16 +389,16 @@ object FileIOUtils {
         return name.endsWith("7Z") || name.endsWith("7z")
     }
 
-    public fun isXinhaoLinkPath(mContext: Context): Boolean {
-        return File(getXinhaoLinkPath(mContext)).exists()
+    public fun isVictorSuiteLinkPath(mContext: Context): Boolean {
+        return File(getVictorSuiteLinkPath(mContext)).exists()
     }
 
-    public fun getXinhaoLinkPath(mContext: Context): String {
+    public fun getVictorSuiteLinkPath(mContext: Context): String {
         return mContext.filesDir.absolutePath + "/home/VictorSuiteLink"
     }
 
-    public fun createXinhaoPath(mContext: Context): Boolean {
-        return File(getXinhaoLinkPath(mContext)).mkdirs()
+    public fun createVictorSuitePath(mContext: Context): Boolean {
+        return File(getVictorSuiteLinkPath(mContext)).mkdirs()
     }
 
     public fun setupFileSymlinks(originalPath: String, linkPath: String) {
@@ -485,7 +485,7 @@ object FileIOUtils {
     public fun createWebConfig() {
         val fileVsLinkPATH = File(getHomePath(UUtils.getContext()), HTML_VS_LINK_PATH)
         val fileHtmlPATH = File(getHomePath(UUtils.getContext()), HTML_PATH)
-        val fileXinHaoPATH = File(getHomePath(UUtils.getContext()), XINHAO_PATH)
+        val fileVictorSuitePath = File(getHomePath(UUtils.getContext()), VICTORSUITE_PATH)
 
         val file1 = File(FileUrl.victorSuiteHome, "web_config")
 
@@ -497,7 +497,7 @@ object FileIOUtils {
         }
         try {
             Os.symlink(file1.absolutePath, fileHtmlPATH.absolutePath)
-            Os.symlink(FileUrl.victorSuiteHome.absolutePath, fileXinHaoPATH.absolutePath)
+            Os.symlink(FileUrl.victorSuiteHome.absolutePath, fileVictorSuitePath.absolutePath)
         } catch (e: Exception) {
             e.printStackTrace()
         }

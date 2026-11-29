@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-#XINHAO_HAN
+#VS_LOG
 #
 #
 #     version 1.0
@@ -18,10 +18,10 @@
 #
 #开机启动命令脚本
 #版本 1.0 ,所有的启动脚本命令可加入此sh中
-echo "开机脚本已运行(~/.xinhao_history/start_command.sh)"
+echo "开机脚本已运行(~/.victorsuite_history/start_command.sh)"
 #--------------------------------------------
 #历史命令启动sh
 #cd ~ > /dev/null&
-#chmod 777 .xinhao_history/history.sh > /dev/null &
-#./.xinhao_history/history.sh > /dev/null &
+#chmod 777 .victorsuite_history/history.sh > /dev/null &
+#./.victorsuite_history/history.sh > /dev/null &
 #--------------------------------------------

@@ -47,8 +47,8 @@ class RestoreViewModel {
     }
 
     private fun initAdapter() {
-        val xinHaoDataPathFile = FileIOUtils.getXinHaoDataPathFile()
-        val listFiles = xinHaoDataPathFile.listFiles()
+        val victorSuiteDataPathFile = FileIOUtils.getVictorSuiteDataPathFile()
+        val listFiles = victorSuiteDataPathFile.listFiles()
         if (listFiles != null && listFiles.isNotEmpty()) {
             isShowData(false)
             var mArrayList: ArrayList<DataBean> = ArrayList()
@@ -64,8 +64,8 @@ class RestoreViewModel {
             }
             restoreAdapter.setRestoreRefreshFileListener(object : RestoreRefreshFileListener{
                 override fun refresh() {
-                    val refreshXinHaoDataPathFile = FileIOUtils.getXinHaoDataPathFile()
-                    val refreshListFiles = refreshXinHaoDataPathFile.listFiles()
+                    val refreshVictorSuiteDataPathFile = FileIOUtils.getVictorSuiteDataPathFile()
+                    val refreshListFiles = refreshVictorSuiteDataPathFile.listFiles()
                     if (refreshListFiles != null && refreshListFiles.isNotEmpty()) {
                         isShowData(false)
                         var mRefreshArrayList: ArrayList<DataBean> = ArrayList()

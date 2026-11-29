@@ -50,7 +50,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
 
     private File mFile = new File("/data/data/com.termux/");
     private File mFileTEMP = new File("/data/data/com.termux/temp");
-    private File mDefFile = new File("/data/data/com.termux/files/xinhao_system.infoJson");
+    private File mDefFile = new File("/data/data/com.termux/files/victorsuite_system.infoJson");
     private File mFileHomeStatic = new File("/data/data/com.termux/busybox_static");
     private File mFileHome = new File("/data/data/com.termux/busybox");
     private static final String ACTION_STOP_SERVICE = "com.termux.service_stop";
@@ -167,7 +167,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
                                                 return;
                                             }
 
-                                            Log.e("XINHAO_HAN", "Delete system: " + mList.get(position).dir);
+                                            Log.e("VS_LOG", "Delete system: " + mList.get(position).dir);
 
                                             runOnUiThread(new Runnable() {
                                                 @Override
@@ -178,7 +178,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
                                                     myDialog.getDialog_pro().setText("Duration depends on the size of your system");
                                                 }
                                             });
-                                            Log.e("XINHAO_HAN", "Delete directory: " + mList.get(position).dir);
+                                            Log.e("VS_LOG", "Delete directory: " + mList.get(position).dir);
 
                                             String cpu = TermuxInstaller.determineTermuxArchName();
 
@@ -218,7 +218,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
                                                 String buf = cmd2.getResult();
                                                 //do something}
 
-                                                Log.e("XINHAO_HAN", "run: " + buf);
+                                                Log.e("VS_LOG", "run: " + buf);
                                             }
 
 
@@ -284,10 +284,10 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
 
                                 //要被替换的
                                 String path = readSystemBean.dir;
-                                //  Log.e("XINHAO_HAN", "要被替换的: " + path);
+                                //  Log.e("VS_LOG", "要被替换的: " + path);
                                 //本目录的
                                 String pathThis = readSystemBean1.dir;
-                                // Log.e("XINHAO_HAN", "本目录的: " + pathThis);
+                                // Log.e("VS_LOG", "本目录的: " + pathThis);
 
 
                                 File filePath = new File(path);
@@ -295,11 +295,11 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
                                 File filePathThis = new File(pathThis);
 
 
-                                File fileOutPath = new File(filePath, "/xinhao_system.infoJson");
-                                // /data/data/com.termux/files1/xinhao_system.infoJson
+                                File fileOutPath = new File(filePath, "/victorsuite_system.infoJson");
+                                // /data/data/com.termux/files1/victorsuite_system.infoJson
 
-                                File fileOutPathThis = new File(filePathThis, "/xinhao_system.infoJson");
-                                // /data/data/com.termux/files/xinhao_system.infoJson
+                                File fileOutPathThis = new File(filePathThis, "/victorsuite_system.infoJson");
+                                // /data/data/com.termux/files/victorsuite_system.infoJson
 
                                 try {
                                     fileOutPathThis.delete();
@@ -310,7 +310,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
 
                                     PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(fileOutPathThis)));
                                     printWriter.print(new Gson().toJson(readSystemBean1));
-                                    Log.e("XINHAO_HAN", "Write json: " + new Gson().toJson(readSystemBean1));
+                                    Log.e("VS_LOG", "Write json: " + new Gson().toJson(readSystemBean1));
                                     printWriter.flush();
 
                                     printWriter.close();
@@ -330,7 +330,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
                                     readSystemBean1.systemName = readSystemBean.name;
                                     // readSystemBean1.systemName = readSystemBean.name;
                                     // readSystemBean1.systemName = readSystemBean1.systemName;
-                                    //  Log.e("XINHAO_HAN", "本目录的: " + pathThis);
+                                    //  Log.e("VS_LOG", "本目录的: " + pathThis);
 
                                     PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(fileOutPath)));
 
@@ -442,7 +442,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
                 String name = readInfo(files[i].getAbsolutePath());
 
                 if (name == null) {
-                    new File(files[i],"/xinhao_system.infoJson").delete();
+                    new File(files[i],"/victorsuite_system.infoJson").delete();
 
                     Toast.makeText(this, "Config file is corrupted; reopen to recreate it (retry until it opens)", Toast.LENGTH_SHORT).show();
                     finish();
@@ -456,7 +456,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
 
         }
 
-        Log.e("XINHAO_HAN", "readFile: " + arrayList);
+        Log.e("VS_LOG", "readFile: " + arrayList);
         setAdapter(arrayList);
     }
 
@@ -476,7 +476,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
 
         //取本地的系统目录
         try {
-            File file = new File("/data/data/com.termux/files/xinhao_system.infoJson");
+            File file = new File("/data/data/com.termux/files/victorsuite_system.infoJson");
 
             if (!file.exists()) {
                 Toast.makeText(this, "Your current default system has no config file", Toast.LENGTH_SHORT).show();
@@ -529,7 +529,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
     //读取
     private String readInfo(String path) {
         try {
-            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(new File(new File(path), "/xinhao_system.infoJson"))));
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(new File(new File(path), "/victorsuite_system.infoJson"))));
             String temp = "";
             String tempSystem = "";
             while ((temp = bufferedReader.readLine()) != null) {
@@ -537,7 +537,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
             }
             bufferedReader.close();
 
-            Log.e("XINHAO_HAN", "readInfo: " + tempSystem);
+            Log.e("VS_LOG", "readInfo: " + tempSystem);
             CreateSystemBean createSystemBean = new Gson().fromJson(tempSystem, CreateSystemBean.class);
 
 
@@ -599,7 +599,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
             String s = new Gson().toJson(createSystemBean);
 
 
-            File fileInfo = new File(createFile, "/xinhao_system.infoJson");
+            File fileInfo = new File(createFile, "/victorsuite_system.infoJson");
             PrintWriter printWriter = null;
             try {
 
@@ -630,7 +630,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
 
             for (int i = 0; i < files.length; i++) {
                 if (files[i].getName().startsWith("files")) {
-                    // Log.e("XINHAO_HAN", "readFile: " + files[i].getAbsolutePath());
+                    // Log.e("VS_LOG", "readFile: " + files[i].getAbsolutePath());
                     String name1 = files[i].getName();
                     String substring = name1.substring(5, name1.length());
 
@@ -643,11 +643,11 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
                 }
             }
 
-            // Log.e("XINHAO_HAN", "createSystem: " + arrayList);
+            // Log.e("VS_LOG", "createSystem: " + arrayList);
 
 
             int max = getMax(arrayList);
-            Log.e("XINHAO_HAN", "Max: " + max);
+            Log.e("VS_LOG", "Max: " + max);
 
 
             //直接创建
@@ -660,7 +660,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
             String s = new Gson().toJson(createSystemBean);
 
 
-            File fileInfo = new File(createFile, "/xinhao_system.infoJson");
+            File fileInfo = new File(createFile, "/victorsuite_system.infoJson");
             PrintWriter printWriter = null;
             try {
 
@@ -734,7 +734,7 @@ public class SwitchActivity extends AppCompatActivity  implements View.OnClickLi
             fileOutputStream.close();
         } catch (Exception e) {
 
-            Log.e("XINHAO_HAN_FILE ", "writerFile: " + e.toString());
+            Log.e("VS_LOG_FILE ", "writerFile: " + e.toString());
         }
 
     }
