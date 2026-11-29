@@ -35,8 +35,8 @@ class CommonlyUsedSoftLinksDataClickConfig: BaseMenuClickConfig() {
                 .permission(Permission.READ_EXTERNAL_STORAGE)
                 .request(object : OnPermissionCallback {
                     override fun onGranted(permissions: List<String>, all: Boolean) {
-                        val xinhaoLinkPath = FileIOUtils.getXinhaoLinkPath(UUtils.getContext())
-                        val file = File(xinhaoLinkPath)
+                        val victorSuiteLinkPath = FileIOUtils.getVictorSuiteLinkPath(UUtils.getContext())
+                        val file = File(victorSuiteLinkPath)
                         if (!file.exists()) {
                             if (!file.mkdirs()) {
                                 UUtils.showMsg(UUtils.getString(R.string.create_soft_links_fail))
@@ -50,11 +50,11 @@ class CommonlyUsedSoftLinksDataClickConfig: BaseMenuClickConfig() {
                         val qqDownloadPath = FileIOUtils.getQQAndroidDownloadPath()
                         val weiXinPath = FileIOUtils.getWeiXinPath()
                         val weiXinAndroidPath = FileIOUtils.getWeiXinAndroidPath()
-                        FileIOUtils.setupFileSymlinks(downLoadPath, "$xinhaoLinkPath/download")
-                        FileIOUtils.setupFileSymlinks(sdcardPath, "$xinhaoLinkPath/sdcard")
-                        FileIOUtils.setupFileSymlinks(qqDownloadPath, "$xinhaoLinkPath/QQDownload")
-                        FileIOUtils.setupFileSymlinks(weiXinPath, "$xinhaoLinkPath/WXDownload")
-                        FileIOUtils.setupFileSymlinks(weiXinAndroidPath, "$xinhaoLinkPath/WXAndroidDownload")
+                        FileIOUtils.setupFileSymlinks(downLoadPath, "$victorSuiteLinkPath/download")
+                        FileIOUtils.setupFileSymlinks(sdcardPath, "$victorSuiteLinkPath/sdcard")
+                        FileIOUtils.setupFileSymlinks(qqDownloadPath, "$victorSuiteLinkPath/QQDownload")
+                        FileIOUtils.setupFileSymlinks(weiXinPath, "$victorSuiteLinkPath/WXDownload")
+                        FileIOUtils.setupFileSymlinks(weiXinAndroidPath, "$victorSuiteLinkPath/WXAndroidDownload")
                         UUtils.showMsg(UUtils.getString(R.string.vs_success))
                     }
 

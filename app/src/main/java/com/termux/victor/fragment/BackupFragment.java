@@ -50,8 +50,8 @@ public class BackupFragment extends BaseFragment implements View.OnClickListener
     private File mFileHomeStatic = new File("/data/data/com.termux/busybox_static");
     private File mFileSupport = new File("/data/data/com.termux/files/support");
     private File mFileSupportSh = new File("/data/data/com.termux/files/support/extractFilesystem.sh");
-    private File mFileHomeFilesGz = new File(Environment.getExternalStorageDirectory() + "/xinhao/data/");
-    private File mFileHomeFilesGzHome = new File(Environment.getExternalStorageDirectory() + "/xinhao/data/");
+    private File mFileHomeFilesGz = new File(Environment.getExternalStorageDirectory() + "/VictorSuite/data/");
+    private File mFileHomeFilesGzHome = new File(Environment.getExternalStorageDirectory() + "/VictorSuite/data/");
 
     private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss");
 
@@ -157,7 +157,7 @@ public class BackupFragment extends BaseFragment implements View.OnClickListener
                         Runtime.getRuntime().exec("chmod 777 " + mFileHomeStatic.getAbsolutePath());
                         //tar -cpvzf /test/backup.tar.gz / --exclude=/test
 
-                        Log.e("XINHAO_HAN", "run: " + mFileHome.getAbsolutePath() + "  tar -zcvf " + mFileHomeFilesGz.getAbsolutePath() + "/" + simpleDateFormat.format(new Date()) + ".tar.gz  " + mFileHomeFiles.getAbsolutePath());
+                        Log.e("VS_LOG", "run: " + mFileHome.getAbsolutePath() + "  tar -zcvf " + mFileHomeFilesGz.getAbsolutePath() + "/" + simpleDateFormat.format(new Date()) + ".tar.gz  " + mFileHomeFiles.getAbsolutePath());
                         ExeCommand cmd = new ExeCommand(false).run(mFileHome.getAbsolutePath() + "  tar -zcvf " + mFileHomeFilesGz.getAbsolutePath() + "/" + simpleDateFormat.format(new Date()) + ".tar.gz  " + mFileHomeFiles.getAbsolutePath(), 60000,false);
                         // ExeCommand cmd = new ExeCommand(false).run(mFileHome.getAbsolutePath() , 60000);
                         while (cmd.isRunning()) {
@@ -175,7 +175,7 @@ public class BackupFragment extends BaseFragment implements View.OnClickListener
                                     title.setText(spannableString);
                                 }
                             });
-                            Log.e("XINHAO_CMD", "onClick: " + buf);
+                            Log.e("VS_CMD", "onClick: " + buf);
                         }
                         UUtils.getHandler().post(() -> {
                             boom.setVisibility(View.VISIBLE);

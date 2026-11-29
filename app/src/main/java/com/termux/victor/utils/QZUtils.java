@@ -160,8 +160,8 @@ public class QZUtils {
 
                         com.termux.victor.utils.SingletonCommunicationUtils.getInstance().getmSingletonCommunicationListener().sendTextToTerminal("echo \"----Manual restore started----\" \n");
 
-                        com.termux.victor.utils.SingletonCommunicationUtils.getInstance().getmSingletonCommunicationListener().sendTextToTerminal("cd ~ && cd ~ && tar -xzvf ./storage/shared/xinhao/data/" + tarFle.getName().replace(" ","") + "  -C ../../" + createFile.getName() + " && mv ../../" + createFile.getName() + "/data/data/com.termux/files/home ../../" + createFile.getName() +" && "+ "mv ../../" + createFile.getName() + "/data/data/com.termux/files/usr ../../" + createFile.getName()+" && rm -rf ../../"+createFile.getName()+"/data && echo \"System restore complete. Switch to your system in Container switching\" \n");
-                        //com.termux.victor.utils.SingletonCommunicationUtils.getInstance().getmSingletonCommunicationListener().sendTextToTerminal("tar -xzvf./storage/shared/xinhao/data/" + tarFle.getName() + "  -C ../../" + createFile.getName() + " && mv ../../" + createFile.getName() + "/data/data/com.termux/files/home ../../" + createFile.getName() +" && "+ "mv ../../" + createFile.getName() + "/data/data/com.termux/files/usr ../../" + createFile.getName()+" && rm -rf ../../"+createFile.getName()+"/data && echo \"System restore complete. Switch to your system in Container switching\" \n");
+                        com.termux.victor.utils.SingletonCommunicationUtils.getInstance().getmSingletonCommunicationListener().sendTextToTerminal("cd ~ && cd ~ && tar -xzvf ./storage/shared/VictorSuite/data/" + tarFle.getName().replace(" ","") + "  -C ../../" + createFile.getName() + " && mv ../../" + createFile.getName() + "/data/data/com.termux/files/home ../../" + createFile.getName() +" && "+ "mv ../../" + createFile.getName() + "/data/data/com.termux/files/usr ../../" + createFile.getName()+" && rm -rf ../../"+createFile.getName()+"/data && echo \"System restore complete. Switch to your system in Container switching\" \n");
+                        //com.termux.victor.utils.SingletonCommunicationUtils.getInstance().getmSingletonCommunicationListener().sendTextToTerminal("tar -xzvf./storage/shared/VictorSuite/data/" + tarFle.getName() + "  -C ../../" + createFile.getName() + " && mv ../../" + createFile.getName() + "/data/data/com.termux/files/home ../../" + createFile.getName() +" && "+ "mv ../../" + createFile.getName() + "/data/data/com.termux/files/usr ../../" + createFile.getName()+" && rm -rf ../../"+createFile.getName()+"/data && echo \"System restore complete. Switch to your system in Container switching\" \n");
 
                         try {
                             restoreFragment.getActivity().finish();
@@ -194,7 +194,7 @@ public class QZUtils {
             String s = new Gson().toJson(createSystemBean);
 
 
-            File fileInfo = new File(createFile, "/xinhao_system.infoJson");
+            File fileInfo = new File(createFile, "/victorsuite_system.infoJson");
             PrintWriter printWriter = null;
             try {
 
@@ -225,7 +225,7 @@ public class QZUtils {
 
             for (int i = 0; i < files.length; i++) {
                 if (files[i].getName().startsWith("files")) {
-                    // Log.e("XINHAO_HAN", "readFile: " + files[i].getAbsolutePath());
+                    // Log.e("VS_LOG", "readFile: " + files[i].getAbsolutePath());
                     String name1 = files[i].getName();
                     String substring = name1.substring(5, name1.length());
 
@@ -238,11 +238,11 @@ public class QZUtils {
                 }
             }
 
-            // Log.e("XINHAO_HAN", "createSystem: " + arrayList);
+            // Log.e("VS_LOG", "createSystem: " + arrayList);
 
 
             int max = getMax(arrayList);
-            Log.e("XINHAO_HAN", "Max: " + max);
+            Log.e("VS_LOG", "Max: " + max);
 
 
             //直接创建
@@ -255,7 +255,7 @@ public class QZUtils {
             String s = new Gson().toJson(createSystemBean);
 
 
-            File fileInfo = new File(createFile, "/xinhao_system.infoJson");
+            File fileInfo = new File(createFile, "/victorsuite_system.infoJson");
             PrintWriter printWriter = null;
             try {
 

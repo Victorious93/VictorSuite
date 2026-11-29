@@ -364,18 +364,18 @@ error</string>
     <string name="vs_need_your_internal_storage_permissions_t">
        Need your internal storage permissions!\n
         The following directory needs to be created on your phone:\n
-        [Internal storage/xinhao/data/] backup package \n
-        [Internal Storage/xinhao/apk/] Temporary APK \n
-        [Internal storage/xinhao/windows/]qemu directory \n
-        [Internal storage/xinhao/command/] command directory \n
-        [Internal storage/xinhao/font/] font directory \n
-        [Internal storage/xinhao/iso/] Mirror directory \n
-        [Internal storage/xinhao/mysql/] MySQL temporary files \n
-        [Internal storage/xinhao/online_system/] offline termux package \n
-        [Internal storage/xinhao/qemu/]qemu directory \n
-        [Internal storage/xinhao/server/]server directory \n
-        [Internal storage/xinhao/share/] share directory \n
-        [Internal storage/xinhao/web_config/] web temporary directory \n
+        [Internal storage/VictorSuite/data/] backup package \n
+        [Internal Storage/VictorSuite/apk/] Temporary APK \n
+        [Internal storage/VictorSuite/windows/]qemu directory \n
+        [Internal storage/VictorSuite/command/] command directory \n
+        [Internal storage/VictorSuite/font/] font directory \n
+        [Internal storage/VictorSuite/iso/] Mirror directory \n
+        [Internal storage/VictorSuite/mysql/] MySQL temporary files \n
+        [Internal storage/VictorSuite/online_system/] offline termux package \n
+        [Internal storage/VictorSuite/qemu/]qemu directory \n
+        [Internal storage/VictorSuite/server/]server directory \n
+        [Internal storage/VictorSuite/share/] share directory \n
+        [Internal storage/VictorSuite/web_config/] web temporary directory \n
 
     </string>
     <string name="vs_version">version</string>
@@ -393,7 +393,7 @@ error</string>
     <string name="vs_loading_please_wait">Loading, please wait。</string>
     <string name="vs_font_selection">Font selection</string>
     <string name="vs_all_the_fonts_you_choose_come_from_the_i">All the fonts you choose come from the Internet</string>
-    <string name="vs_no_font_files_were_found_in_internal_sto">No font files were found in [internal storage/xinhao/font]</string>
+    <string name="vs_no_font_files_were_found_in_internal_sto">No font files were found in [internal storage/VictorSuite/font]</string>
     <string name="vs_victorsuite_default_font_utermux">VictorSuite Default font</string>
     <string name="vs_victorsuite_english_fonts_utermux">VictorSuite English Fonts</string>
     <string name="vs_error_creating_file">Error creating file</string>
@@ -496,8 +496,8 @@ error</string>
     <string name="vs_disagree">disagree</string>
     <string name="vs_agree">agree</string>
     <string name="vs_please_read_the_license_agreement_and_th">Please read the license agreement and the division of responsibilities carefully</string>
-    <string name="vs_unable_to_create_the_internal_storage_xi">Unable to create the (internal storage/xinhao/data) folder, please create it manually!</string>
-    <string name="vs_unable_to_create_internal_storage_xinhao_1">Unable to create (internal storage/xinhao/apk) folder, please create it manually!</string>
+    <string name="vs_unable_to_create_the_internal_storage_xi">Unable to create the (internal storage/VictorSuite/data) folder, please create it manually!</string>
+    <string name="vs_unable_to_create_internal_storage_victorsuite_1">Unable to create (internal storage/VictorSuite/apk) folder, please create it manually!</string>
     <string name="vs_started_to_print_app_real_time_log_appdelog">Started to print APP real-time log</string>
     <string name="vs_not_yet_available_for_download">Not yet available for download</string>
     <string name="vs_snowflake_off">Snowflake (Off)</string>
@@ -585,13 +585,13 @@ error</string>
        "It may affect performance, or cannot enter the system!!\n
         It may affect performance, or can't enter the system!\n
         If it is slow, please delete it\n
-        -drive file=fat:rw:/home/storage/shared/xinhao/share\n
-        Place the interactive files with the virtual machine under the [internal storage/xinhao/share] directory\n
+        -drive file=fat:rw:/home/storage/shared/VictorSuite/share\n
+        Place the interactive files with the virtual machine under the [internal storage/VictorSuite/share] directory\n
         To copy new files, you must restart the virtual machine to see the files!!\n
         To copy new files, you must restart the virtual machine to see the files!!\n
         Tip: If you need to share files (virtual machine interactive files), it has been added by default\n
         Please add before -vnc:\n
-        -drive file=fat:rw:/sdcard/xinhao/share\n
+        -drive file=fat:rw:/sdcard/VictorSuite/share\n
         Command, long press to copy the command"
     </string>
     <string name="vs_is_dredging_the_required_environment">Is dredging the required environment</string>
@@ -656,7 +656,7 @@ Reset successfully</string>
 
 
     <string name="vs_the_otg_device_may_be_detected_but_the_r">The OTG device may be detected, but the reading fails, please unplug the device and try again, or give permission to read OTG!</string>
-    <string name="vs_the_otg_device_is_detected_and_the_otg_m">The OTG device is detected, and the OTG mapping directory will be created\n~/home/xinhaoLink/</string>
+    <string name="vs_the_otg_device_is_detected_and_the_otg_m">The OTG device is detected, and the OTG mapping directory will be created\n~/home/VictorSuiteLink/</string>
     <string name="vs_remind_me_next_time">Remind me next time</string>
     <string name="vs_next_time_prompt_otg">Next time prompt</string>
     <string name="vs_otg_device_abnormal_unable_to_read_the_u">
@@ -817,9 +817,9 @@ Reset successfully</string>
 
     <string name="storage_error">The "~/storage" directory is lost during the operation, please manually create termux-setup-storage or reopen "Container Management" to let the program create it automatically</string>
 
-    <string name="backup_success">The backup is complete, and the backup file is in ->internal storage/xinhao/data/|directory</string>
+    <string name="backup_success">The backup is complete, and the backup file is in ->internal storage/VictorSuite/data/|directory</string>
 
-    <string name="backup_msg_dialog">To start backing up the current container, the system needs to create a new session to perform the backup operation, click OK to continue Warning: the backup is an UNENCRYPTED tar archive saved to shared storage (internal storage/xinhao/data). It includes everything in your home directory, such as SSH private keys, API tokens and shell history. Any app with storage access can read it; keep it private and delete it when no longer needed.</string>
+    <string name="backup_msg_dialog">To start backing up the current container, the system needs to create a new session to perform the backup operation, click OK to continue Warning: the backup is an UNENCRYPTED tar archive saved to shared storage (internal storage/VictorSuite/data). It includes everything in your home directory, such as SSH private keys, API tokens and shell history. Any app with storage access can read it; keep it private and delete it when no longer needed.</string>
     <string name="delete_restore_data">delete</string>
 
     <string name="ftp_port_msg">port out of range!</string>
@@ -837,10 +837,10 @@ Reset successfully</string>
     <string name="system_create_container_fail">System creation failed! Please try again</string>
     <string name="system_restore_success">The system recovery is complete, please switch the system, switch your system</string>
     <string name="unrecognized_compression_format">unrecognized packet!</string>
-    <string name="create_xinhao_path_fail">Failed to create ~/xinhaoLink folder, please create it manually!</string>
+    <string name="create_victorsuite_link_fail">Failed to create ~/VictorSuiteLink folder, please create it manually!</string>
     <string name="commonly_used_soft_links">Common shortcuts</string>
-    <string name="create_soft_links">The following shortcuts will be created:\nInternal storage WeChat, QQ, download directory\nInternal links: ~/xinhaoLink, due to Android 11+ restrictions /internal storage/Android/data/ directory access will not be created /internal storage/Android/data / Table of contents,But the program will still force the creation of</string>
-    <string name="create_soft_links_fail">Creation failed, please try again or manually create ~/xinhaoLink</string>
+    <string name="create_soft_links">The following shortcuts will be created:\nInternal storage WeChat, QQ, download directory\nInternal links: ~/VictorSuiteLink, due to Android 11+ restrictions /internal storage/Android/data/ directory access will not be created /internal storage/Android/data / Table of contents,But the program will still force the creation of</string>
+    <string name="create_soft_links_fail">Creation failed, please try again or manually create ~/VictorSuiteLink</string>
     <string name="my_commonly_used_soft_links">custom shortcut</string>
     <string name="my_commonly_used_soft_links_path">Enter the directory to link</string>
     <string name="my_commonly_used_soft_links_repeat"> entered directory does not exist!</string>
@@ -853,7 +853,7 @@ Reset successfully</string>
     <string name="install_module">Install Module</string>
     <string name="install_module_download">Install Module (Download)</string>
     <string name="install_module_message">Note: It cannot be uninstalled after installation, and it only takes effect for the current container (if the path has been put into the module package but it is not displayed, please check the SD card permission)</string>
-    <string name="install_empty">No modules in /sdcard/xinhao/module</string>
+    <string name="install_empty">No modules in /sdcard/VictorSuite/module</string>
     <string name="install_message">Console:\nStart installing modules</string>
     <string name="delete_module_data">remove this modpack</string>
     <string name="data_module_name">module name:</string>
@@ -985,7 +985,7 @@ Reset successfully</string>
     <string name="bottom_keyboard_settings">Set keyboard rules</string>
     <string name="bottom_keyboard_settings_note">Enter personalized keyboard rules to improve input efficiency</string>
     <string name="log_output">Output LOG to memory card</string>
-    <string name="log_output_note">Output the LOG file to\n[/xinhao/VictorSuiteLog/VictorSuite.log]\nIt may affect performance, please enable it with caution!!!!</string>
+    <string name="log_output_note">Output the LOG file to\n[/VictorSuite/VictorSuiteLog/VictorSuite.log]\nIt may affect performance, please enable it with caution!!!!</string>
     <string name="vs_about">About VictorSuite</string>
     <string name="vs_about_victorsuite">VictorSuite GITHUB</string>
     <string name="vs_about_victorsuite_note">Jump to VictorSuite GITHUB page</string>
@@ -996,7 +996,7 @@ Reset successfully</string>
     <string name="vs_engine_about_card_title">VsEngineManage</string>
     <string name="vs_engine_about_card_title_note">VsEngineManage is an expansion pack based on VictorSuite. The purpose of extending the VictorSuite function is to reduce the size of the VictorSuite software package. VictorSuite can still run normally without installing this expansion pack. Extra engine content:\n\n1. Built-in Keyboard\n2. WEB access memory card\n3. X86 Alpine</string>
     <string name="vs_developer">Development/Contribution</string>
-    <string name="vs_developer_note">Kevin Williams、狂吃不胖没办法、SharpIce 锐冰龙、WINLOG \n小潼(XiaoTong6666)、XINHAO_HAN、Xieansecn etc (in no particular order)</string>
+    <string name="vs_developer_note">Kevin Williams、狂吃不胖没办法、SharpIce 锐冰龙、WINLOG \n小潼(XiaoTong6666)、VS_LOG、Xieansecn etc (in no particular order)</string>
     <string name="vs_install_label">Restore/expand official version</string>
     <string name="vs_install_float">This plugin is not installed! Please go to [Settings -> Install/Restore Termux official software -> Termux Float] to install the plug-in</string>
     <string name="vs_install_file">This plugin is not installed! Please go to [Settings -> Install/Restore Termux official software -> (VictorSuite)VictorSuite File Plug] to install the plug-in</string>

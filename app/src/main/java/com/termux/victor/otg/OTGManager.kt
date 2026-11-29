@@ -93,18 +93,18 @@ class OTGManager {
 
     private fun createLinkPath(device: UsbMassStorageDevice) {
         LogUtils.d(TAG, "createLinkPath ")
-        if (!FileIOUtils.isXinhaoLinkPath(mContext!!)) {
-            val createXinhaoPath = FileIOUtils.createXinhaoPath(mContext!!)
-            if (!createXinhaoPath) {
-                UUtils.showMsg(UUtils.getString(R.string.create_xinhao_path_fail))
-                LogUtils.d(TAG, "createLinkPath create link xinhaoPath is Fail return.")
+        if (!FileIOUtils.isVictorSuiteLinkPath(mContext!!)) {
+            val createVictorSuitePath = FileIOUtils.createVictorSuitePath(mContext!!)
+            if (!createVictorSuitePath) {
+                UUtils.showMsg(UUtils.getString(R.string.create_victorsuite_link_fail))
+                LogUtils.d(TAG, "createLinkPath create link victorSuitePath is Fail return.")
                 return
             }
         }
         device.init()
         device.partitions.forEach {
             val file =
-                File(FileIOUtils.getXinhaoLinkPath(mContext!!), "/${it.volumeLabel}")
+                File(FileIOUtils.getVictorSuiteLinkPath(mContext!!), "/${it.volumeLabel}")
             if (!file.exists()) {
                 val mkdirs = file.mkdirs()
                 if (!mkdirs) {

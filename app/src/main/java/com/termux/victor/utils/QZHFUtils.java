@@ -144,7 +144,7 @@ public class QZHFUtils {
                     public void run() {
                         myDialog.dismiss();
 
-                        com.termux.victor.utils.SingletonCommunicationUtils.getInstance().getmSingletonCommunicationListener().sendTextToTerminal("cd ~ && cd ~ && tar -zcvf ./storage/shared/xinhao/data/" + systemName + " /data/data/com.termux/files && echo \"Backup complete, backup file is in -> internal storage/xinhao/data/\" \n");
+                        com.termux.victor.utils.SingletonCommunicationUtils.getInstance().getmSingletonCommunicationListener().sendTextToTerminal("cd ~ && cd ~ && tar -zcvf ./storage/shared/VictorSuite/data/" + systemName + " /data/data/com.termux/files && echo \"Backup complete, backup file is in -> internal storage/VictorSuite/data/\" \n");
 
 
                         restoreFragment.getActivity().finish();

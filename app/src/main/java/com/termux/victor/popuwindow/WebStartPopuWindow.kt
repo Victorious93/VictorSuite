@@ -167,7 +167,7 @@ class WebStartPopuWindow : BasePuPuWindow {
                             if (!victorSuiteApk.exists()) {
                                 victorSuiteApk.mkdirs()
                             }
-                            val file1 = File(Environment.getExternalStorageDirectory(), "/xinhao/apk/$fileName.apk")
+                            val file1 = File(Environment.getExternalStorageDirectory(), "/VictorSuite/apk/$fileName.apk")
                             val loadingDialog = LoadingDialog(mContext)
                             loadingDialog.show()
                             UUtils.writerFileRawInput(file1, inputStream)
