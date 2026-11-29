@@ -249,25 +249,44 @@ class CompanionAppsActivity : AppCompatActivity() {
 
     @Suppress("DEPRECATION")
     private fun verifyApkIdentity(apk: File, spec: CompanionSpec) {
-        val flags = PackageManager.GET_SIGNATURES
+        val flags = if (Build.VERSION.SDK_INT >= 28) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            PackageManager.GET_SIGNATURES
+        }
         val archive = packageManager.getPackageArchiveInfo(apk.absolutePath, flags)
             ?: error("Invalid Android APK")
         check(archive.packageName in spec.packageIds) { "Wrong Android package: " + archive.packageName }
-        val received = archive.signatures?.toSet().orEmpty()
+        val received = signerCertificates(archive)
         check(received.isNotEmpty()) { "Missing APK signing identity" }
         val installed = try {
             packageManager.getPackageInfo(archive.packageName, flags)
         } catch (_: PackageManager.NameNotFoundException) { null }
         if (installed != null) {
-            check(installed.signatures?.toSet() == received) { "Certificate differs from installed companion" }
+            check(signerCertificates(installed) == received) { "Certificate differs from installed companion" }
         }
         if (spec.needsSharedUser) {
             val self = packageManager.getPackageInfo(packageName, flags)
             check(archive.sharedUserId == self.sharedUserId && !self.sharedUserId.isNullOrBlank()) {
                 "Companion must declare VictorSuite's shared Android user"
             }
-            check(self.signatures?.toSet() == received) { "Companion must use VictorSuite's signing certificate" }
+            check(signerCertificates(self) == received) { "Companion must use VictorSuite's signing certificate" }
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun signerCertificates(info: android.content.pm.PackageInfo): Set<android.content.pm.Signature> {
+        if (Build.VERSION.SDK_INT >= 28) {
+            info.signingInfo?.let { signing ->
+                val certs = if (signing.hasMultipleSigners()) {
+                    signing.apkContentsSigners
+                } else {
+                    signing.signingCertificateHistory
+                }
+                return certs?.toSet().orEmpty()
+            }
+        }
+        return info.signatures?.toSet().orEmpty()
     }
 
     private fun requestInstall(apk: File) {
