@@ -1,0 +1,290 @@
+package com.termux.victor.companions
+
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
+import com.termux.R
+import org.json.JSONArray
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.util.concurrent.Executors
+
+/**
+ * Owner-controlled releases only. Nothing is silently installed. The app verifies
+ * asset SHA-256, expected package ID, and required signing identity before offering
+ * Android's normal installation prompt. No companion releases are assumed to exist.
+ */
+class CompanionAppsActivity : AppCompatActivity() {
+    private val worker = Executors.newSingleThreadExecutor()
+    private val white = Color.rgb(238, 242, 249)
+    private val muted = Color.rgb(170, 184, 203)
+    private val panel = Color.rgb(26, 35, 51)
+    private val gap by lazy { (12 * resources.displayMetrics.density).toInt() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        title = "Companion Apps"
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(gap, gap, gap, gap)
+            setBackgroundColor(Color.rgb(12, 17, 29))
+        }
+        val scroll = ScrollView(this).apply { addView(list) }
+        setContentView(scroll)
+        list.addView(text("Victorious Companion Apps", 22f, white))
+        list.addView(text("Optional APKs. Downloads come only from the Victorious93 GitHub releases. Every installation requires your approval.", 13f, muted))
+        for (spec in CompanionCatalog.ALL) addCompanion(list, spec)
+
+        val tasker = section(list)
+        tasker.addView(text("VictorTasker · DroidCommand-AI", 17f, white))
+        tasker.addView(text("Automation lives inside DroidCommand-AI; there is no separate VictorTasker APK.", 13f, muted))
+        tasker.addView(button("Open DroidCommand-AI") {
+            val launch = packageManager.getLaunchIntentForPackage("ai.droidcommand.app")
+            if (launch != null) startActivity(launch)
+            else showMessage("DroidCommand-AI is not installed. Install it from your verified Victorious release.")
+        })
+    }
+
+    private fun addCompanion(list: LinearLayout, spec: CompanionSpec) {
+        val card = section(list)
+        card.addView(text(spec.displayName, 17f, white))
+        card.addView(text(spec.summary, 13f, muted))
+        val current = CompanionDetector.detect(spec, AndroidPackageLookup(this))
+        card.addView(text("Installed: " + when (current.state) {
+            CompanionState.NOT_INSTALLED -> "No"
+            CompanionState.READY -> current.versionName ?: "Yes (shared signature)"
+            CompanionState.INSTALLED_STANDALONE -> current.versionName ?: "Yes"
+            CompanionState.SIGNATURE_MISMATCH -> "Incompatible signing certificate"
+        }, 12f, if (current.state == CompanionState.SIGNATURE_MISMATCH) Color.RED else muted))
+
+        val status = text("Release not checked", 12f, muted)
+        card.addView(status)
+        card.addView(button("Check releases") {
+            status.text = "Checking GitHub releases…"
+            worker.execute {
+                val fetched = runCatching { latestRelease(spec) }
+                ui {
+                    fetched.fold(
+                        onSuccess = { release ->
+                            status.text = if (release == null) "No published release with verified APK assets." else "Release: " + release.tag
+                            if (release != null) {
+                                card.addView(button("Download verified APK") { chooseAsset(spec, release, card, status) })
+                            }
+                        },
+                        onFailure = { status.text = "Release check failed: " + (it.message ?: "unavailable") }
+                    )
+                }
+            }
+        })
+        card.addView(button("View repository / releases") {
+            openTrustedUrl("https://github.com/" + spec.forkRepo + "/releases")
+        })
+    }
+
+    private fun chooseAsset(spec: CompanionSpec, release: CompanionRelease, card: LinearLayout, status: TextView) {
+        val names = release.assets.map { it.name + " (" + (it.size / (1024 * 1024)) + " MB)" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(spec.displayName + " · " + release.tag)
+            .setItems(names) { _, which -> startDownload(spec, release.assets[which], card, status) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun startDownload(spec: CompanionSpec, asset: VerifiedReleaseAsset, card: LinearLayout, status: TextView) {
+        status.text = "Downloading " + asset.name + "…"
+        worker.execute {
+            val result = runCatching { downloadAndValidate(spec, asset) }
+            ui {
+                result.fold(
+                    onSuccess = { apk ->
+                        status.text = "Verified " + asset.name + ". Android will request permission before installation."
+                        card.addView(button("Install verified APK") { requestInstall(apk) })
+                    },
+                    onFailure = { status.text = "Download rejected: " + (it.message ?: "unknown error") }
+                )
+            }
+        }
+    }
+
+    private data class CompanionRelease(val tag: String, val assets: List<VerifiedReleaseAsset>)
+
+    private fun latestRelease(spec: CompanionSpec): CompanionRelease? {
+        val endpoint = "https://api.github.com/repos/" + spec.forkRepo + "/releases?per_page=10"
+        val connection = URL(endpoint).openConnection() as HttpURLConnection
+        connection.connectTimeout = 12000
+        connection.readTimeout = 12000
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("User-Agent", "VictorSuite-CompanionManager")
+        try {
+            if (connection.responseCode != 200) error("GitHub HTTP " + connection.responseCode)
+            val releases = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
+            for (index in 0 until releases.length()) {
+                val release = releases.getJSONObject(index)
+                if (release.optBoolean("draft", true)) continue
+                val assets = release.optJSONArray("assets") ?: continue
+                val selected = mutableListOf<VerifiedReleaseAsset>()
+                for (a in 0 until assets.length()) {
+                    val item = assets.getJSONObject(a)
+                    CompanionReleasePolicy.validatedAsset(
+                        spec,
+                        item.optString("name"),
+                        item.optString("browser_download_url"),
+                        item.optString("digest").takeIf { it.isNotBlank() },
+                        item.optLong("size"),
+                        Build.SUPPORTED_ABIS.toSet(),
+                    )?.let { selected.add(it) }
+                }
+                if (selected.isNotEmpty()) return CompanionRelease(release.optString("tag_name"), selected)
+            }
+            return null
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun downloadAndValidate(spec: CompanionSpec, asset: VerifiedReleaseAsset): File {
+        val directory = File(filesDir, "companion-apks")
+        check(directory.isDirectory || directory.mkdirs()) { "Unable to create download folder" }
+        val temporary = File.createTempFile("companion-", ".part", directory)
+        try {
+            val url = URL(asset.url)
+            check(url.protocol == "https" && url.host == "github.com") { "Untrusted release URL" }
+            val connection = url.openConnection() as HttpURLConnection
+            connection.connectTimeout = 16000
+            connection.readTimeout = 30000
+            connection.instanceFollowRedirects = true
+            try {
+                if (connection.responseCode != 200) error("Download HTTP " + connection.responseCode)
+                val lastUrl = connection.url
+                val host = lastUrl.host.lowercase()
+                check(lastUrl.protocol == "https" &&
+                    (host == "github.com" || host == "release-assets.githubusercontent.com" ||
+                        host == "objects.githubusercontent.com")) { "Untrusted download redirect" }
+                val sha = MessageDigest.getInstance("SHA-256")
+                var length = 0L
+                connection.inputStream.use { input ->
+                    temporary.outputStream().use { output ->
+                        val bytes = ByteArray(64 * 1024)
+                        while (true) {
+                            val count = input.read(bytes)
+                            if (count < 0) break
+                            length += count
+                            check(length <= asset.size && length <= CompanionReleasePolicy.MAX_APK_SIZE) { "APK exceeds declared size" }
+                            output.write(bytes, 0, count)
+                            sha.update(bytes, 0, count)
+                        }
+                    }
+                }
+                check(length == asset.size) { "APK download is incomplete" }
+                val actual = sha.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
+                check(actual == asset.sha256) { "SHA-256 mismatch" }
+                verifyApkIdentity(temporary, spec)
+                val verified = File(directory, spec.id + "-" + asset.sha256 + ".apk")
+                check(!verified.exists() || verified.delete()) { "Unable to replace old download" }
+                check(temporary.renameTo(verified)) { "Unable to retain verified APK" }
+                return verified
+            } finally {
+                connection.disconnect()
+            }
+        } finally {
+            if (temporary.exists()) temporary.delete()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun verifyApkIdentity(apk: File, spec: CompanionSpec) {
+        val flags = PackageManager.GET_SIGNATURES
+        val archive = packageManager.getPackageArchiveInfo(apk.absolutePath, flags)
+            ?: error("Invalid Android APK")
+        check(archive.packageName in spec.packageIds) { "Wrong Android package: " + archive.packageName }
+        val received = archive.signatures?.toSet().orEmpty()
+        check(received.isNotEmpty()) { "Missing APK signing identity" }
+        val installed = try {
+            packageManager.getPackageInfo(archive.packageName, flags)
+        } catch (_: PackageManager.NameNotFoundException) { null }
+        if (installed != null) {
+            check(installed.signatures?.toSet() == received) { "Certificate differs from installed companion" }
+        }
+        if (spec.needsSharedUser) {
+            val self = packageManager.getPackageInfo(packageName, flags)
+            check(self.signatures?.toSet() == received) { "Companion must use VictorSuite's signing certificate" }
+        }
+    }
+
+    private fun requestInstall(apk: File) {
+        val uri = FileProvider.getUriForFile(this, packageName + ".victor.companions.fileprovider", apk)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            showMessage("Android could not open the installer: " + (e.message ?: "no supported installer"))
+        }
+    }
+
+    private fun section(list: LinearLayout): LinearLayout {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(gap, gap, gap, gap)
+            setBackgroundColor(panel)
+            val lp = LinearLayout.LayoutParams(-1, -2)
+            lp.topMargin = gap
+            layoutParams = lp
+        }
+        list.addView(card)
+        return card
+    }
+
+    private fun text(content: String, size: Float, color: Int) = TextView(this).apply {
+        text = content
+        textSize = size
+        setTextColor(color)
+        setPadding(0, 0, 0, gap / 2)
+    }
+
+    private fun button(label: String, action: () -> Unit) = Button(this).apply {
+        text = label
+        setAllCaps(false)
+        setOnClickListener { action() }
+        layoutParams = LinearLayout.LayoutParams(-1, -2)
+    }
+
+    private fun ui(action: () -> Unit) {
+        if (!isFinishing && !isDestroyed) runOnUiThread { if (!isFinishing && !isDestroyed) action() }
+    }
+
+    private fun openTrustedUrl(url: String) {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }
+
+    private fun showMessage(message: String) {
+        AlertDialog.Builder(this).setMessage(message).setPositiveButton(android.R.string.ok, null).show()
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        finish()
+        return true
+    }
+
+    override fun onDestroy() {
+        worker.shutdownNow()
+        super.onDestroy()
+    }
+}
