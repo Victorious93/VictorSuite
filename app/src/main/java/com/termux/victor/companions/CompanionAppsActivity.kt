@@ -85,38 +85,65 @@ class CompanionAppsActivity : AppCompatActivity() {
 
         val status = text("Release not checked", 12f, muted)
         card.addView(status)
+        var latest: CompanionRelease? = null
+        val install = button("Install verified APK") { }
+        install.isEnabled = false
+        val download = button("Download APK (verify before install)") {
+            latest?.let { chooseAsset(spec, it, install, status) }
+        }
+        download.isEnabled = false
         card.addView(button("Check releases") {
+            latest = null
+            download.isEnabled = false
             status.text = "Checking GitHub releases…"
             worker.execute {
                 val fetched = runCatching { latestRelease(spec) }
                 ui {
                     fetched.fold(
                         onSuccess = { release ->
-                            status.text = if (release == null) "No published release with verified APK assets." else "Release: " + release.tag
-                            if (release != null) {
-                                card.addView(button("Download verified APK") { chooseAsset(spec, release, card, status) })
+                            latest = release
+                            download.isEnabled = release != null
+                            status.text = if (release == null) {
+                                "No published release with verified APK assets."
+                            } else {
+                                "Release: " + release.tag
                             }
                         },
-                        onFailure = { status.text = "Release check failed: " + (it.message ?: "unavailable") }
+                        onFailure = {
+                            status.text = "Release check failed: " + (it.message ?: "unavailable")
+                        }
                     )
                 }
             }
         })
+        card.addView(download)
+        card.addView(install)
         card.addView(button("View repository / releases") {
             openTrustedUrl("https://github.com/" + spec.forkRepo + "/releases")
         })
     }
 
-    private fun chooseAsset(spec: CompanionSpec, release: CompanionRelease, card: LinearLayout, status: TextView) {
+    private fun chooseAsset(
+        spec: CompanionSpec,
+        release: CompanionRelease,
+        install: Button,
+        status: TextView,
+    ) {
         val names = release.assets.map { it.name + " (" + (it.size / (1024 * 1024)) + " MB)" }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(spec.displayName + " · " + release.tag)
-            .setItems(names) { _, which -> startDownload(spec, release.assets[which], card, status) }
+            .setItems(names) { _, which -> startDownload(spec, release.assets[which], install, status) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun startDownload(spec: CompanionSpec, asset: VerifiedReleaseAsset, card: LinearLayout, status: TextView) {
+    private fun startDownload(
+        spec: CompanionSpec,
+        asset: VerifiedReleaseAsset,
+        install: Button,
+        status: TextView,
+    ) {
+        install.isEnabled = false
         status.text = "Downloading " + asset.name + "…"
         worker.execute {
             val result = runCatching { downloadAndValidate(spec, asset) }
@@ -124,9 +151,12 @@ class CompanionAppsActivity : AppCompatActivity() {
                 result.fold(
                     onSuccess = { apk ->
                         status.text = "Verified " + asset.name + ". Android will request permission before installation."
-                        card.addView(button("Install verified APK") { requestInstall(apk) })
+                        install.setOnClickListener { requestInstall(apk) }
+                        install.isEnabled = true
                     },
-                    onFailure = { status.text = "Download rejected: " + (it.message ?: "unknown error") }
+                    onFailure = {
+                        status.text = "Download rejected: " + (it.message ?: "unknown error")
+                    }
                 )
             }
         }
