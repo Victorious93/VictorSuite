@@ -22,6 +22,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Owner-controlled releases only. Nothing is silently installed. The app verifies
@@ -30,6 +31,8 @@ import java.util.concurrent.Executors
  */
 class CompanionAppsActivity : AppCompatActivity() {
     private val worker = Executors.newSingleThreadExecutor()
+    private val downloadActive = AtomicBoolean(false)
+    private val cancelDownload = AtomicBoolean(false)
     private var returningFromPackageManager = false
     private val white = Color.rgb(238, 242, 249)
     private val muted = Color.rgb(170, 184, 203)
@@ -138,8 +141,13 @@ class CompanionAppsActivity : AppCompatActivity() {
         var latest: CompanionRelease? = null
         val install = button("Install verified APK") { }
         install.isEnabled = false
+        val cancel = button("Cancel download") {
+            cancelDownload.set(true)
+            status.text = "Cancel requested…"
+        }
+        cancel.isEnabled = false
         val download = button("Download APK (verify before install)") {
-            latest?.let { chooseAsset(spec, it, install, status) }
+            latest?.let { chooseAsset(spec, it, install, cancel, status) }
         }
         download.isEnabled = false
         val refresh = {
@@ -171,6 +179,7 @@ class CompanionAppsActivity : AppCompatActivity() {
         refreshers.add(refresh)
         card.addView(button("Check releases") { refresh() })
         card.addView(download)
+        card.addView(cancel)
         card.addView(install)
         card.addView(button("View repository / releases") {
             openTrustedUrl("https://github.com/" + spec.forkRepo + "/releases")
@@ -181,12 +190,13 @@ class CompanionAppsActivity : AppCompatActivity() {
         spec: CompanionSpec,
         release: CompanionRelease,
         install: Button,
+        cancel: Button,
         status: TextView,
     ) {
         val names = release.assets.map { it.name + " (" + (it.size / (1024 * 1024)) + " MB)" }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(spec.displayName + " · " + release.tag)
-            .setItems(names) { _, which -> startDownload(spec, release.assets[which], install, status) }
+            .setItems(names) { _, which -> startDownload(spec, release.assets[which], install, cancel, status) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
@@ -195,13 +205,31 @@ class CompanionAppsActivity : AppCompatActivity() {
         spec: CompanionSpec,
         asset: VerifiedReleaseAsset,
         install: Button,
+        cancel: Button,
         status: TextView,
     ) {
+        if (!downloadActive.compareAndSet(false, true)) {
+            status.text = "Another download is already running."
+            return
+        }
+        cancelDownload.set(false)
+        cancel.isEnabled = true
         install.isEnabled = false
         status.text = "Downloading " + asset.name + "…"
         worker.execute {
-            val result = runCatching { downloadAndValidate(spec, asset) }
+            var previousPercent = -1
+            val result = runCatching {
+                downloadAndValidate(spec, asset) { done ->
+                    val percent = (done * 100L / asset.size).toInt()
+                    if (percent >= previousPercent + 5 || percent == 100) {
+                        previousPercent = percent
+                        ui { status.text = "Downloading " + asset.name + ": " + percent + "%" }
+                    }
+                }
+            }
+            downloadActive.set(false)
             ui {
+                cancel.isEnabled = false
                 result.fold(
                     onSuccess = { apk ->
                         status.text = "Verified " + asset.name + ". Android will request permission before installation."
@@ -257,7 +285,11 @@ class CompanionAppsActivity : AppCompatActivity() {
         }
     }
 
-    private fun downloadAndValidate(spec: CompanionSpec, asset: VerifiedReleaseAsset): File {
+    private fun downloadAndValidate(
+        spec: CompanionSpec,
+        asset: VerifiedReleaseAsset,
+        onProgress: (Long) -> Unit,
+    ): File {
         val directory = File(filesDir, "companion-apks")
         check(directory.isDirectory || directory.mkdirs()) { "Unable to create download folder" }
         val temporary = File.createTempFile("companion-", ".part", directory)
@@ -275,24 +307,18 @@ class CompanionAppsActivity : AppCompatActivity() {
                 check(lastUrl.protocol == "https" &&
                     (host == "github.com" || host == "release-assets.githubusercontent.com" ||
                         host == "objects.githubusercontent.com")) { "Untrusted download redirect" }
-                val sha = MessageDigest.getInstance("SHA-256")
-                var length = 0L
                 connection.inputStream.use { input ->
                     temporary.outputStream().use { output ->
-                        val bytes = ByteArray(64 * 1024)
-                        while (true) {
-                            val count = input.read(bytes)
-                            if (count < 0) break
-                            length += count
-                            check(length <= asset.size && length <= CompanionReleasePolicy.MAX_APK_SIZE) { "APK exceeds declared size" }
-                            output.write(bytes, 0, count)
-                            sha.update(bytes, 0, count)
-                        }
+                        CompanionStreamVerifier.copyAndVerify(
+                            input,
+                            output,
+                            asset.size,
+                            asset.sha256,
+                            cancelled = { cancelDownload.get() },
+                            onProgress = onProgress,
+                        )
                     }
                 }
-                check(length == asset.size) { "APK download is incomplete" }
-                val actual = sha.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
-                check(actual == asset.sha256) { "SHA-256 mismatch" }
                 verifyApkIdentity(temporary, spec)
                 val verified = File(directory, spec.id + "-" + asset.sha256 + ".apk")
                 check(!verified.exists() || verified.delete()) { "Unable to replace old download" }
@@ -494,6 +520,7 @@ class CompanionAppsActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        cancelDownload.set(true)
         worker.shutdownNow()
         super.onDestroy()
     }
