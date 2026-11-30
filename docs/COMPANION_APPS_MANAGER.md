@@ -21,3 +21,19 @@ The left drawer's **Companion Apps** entry opens the owner-release manager. The 
 - APKs with multiple required splits are not supported.
 - VictorAPI should remain conditional while VictorSuite's existing embedded API implementation is audited.
 - CI, emulator, and physical-device checks still required.
+
+
+## Bootstrap the seven fork repositories
+
+All companion fork names in the catalog are optional. Repo *names* are not APK package IDs or signing identities, and forking alone does not make a Termux plug-in compatible.
+
+On a machine with the official [GitHub CLI](https://cli.github.com/manual/gh_repo_fork) authenticated as `Victorious93`:
+
+```sh
+bash scripts/bootstrap-victor-companions.sh --dry-run
+bash scripts/bootstrap-victor-companions.sh --create
+```
+
+The script creates only these forks if missing: `VictorX11`, `VictorGUI`, `VictorFloat`, `VictorWidget`, `VictorBoot`, `VictorStyling`, `VictorAPI`. It verifies your authenticated GitHub username, upstream parent, and exact target before proceeding. If an existing target name is unrelated, it **stops without modifying it**. It does not clone, alter Android identities, release or sign APKs, or ask for tokens in chat. These are public forks of public upstream projects.
+
+Once the forks exist, inspect upstream licenses and attribution, evaluate the shared-user and certificate compatibility rules, and configure reproducible CI builds/releases for each fork individually. A shared-user plugin cannot simply use a new signing key and install over a differently signed VictorSuite.
