@@ -58,7 +58,7 @@ for pair in "${pairs[@]}"; do
   for attempt in {1..12}; do
     parent="$(gh repo view "$target" --json parent --jq '.parent.nameWithOwner // ""' 2>/dev/null || true)"
     if [[ "${parent,,}" == "${upstream,,}" ]]; then matched=true; break; fi
-    sleep 2
+    if (( attempt < 12 )); then sleep 2; fi
   done
   if [[ "$matched" != true ]]; then
     printf 'Could not verify parent for %s. Check on GitHub before continuing.\n' "$target" >&2
