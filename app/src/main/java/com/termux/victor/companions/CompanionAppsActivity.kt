@@ -103,6 +103,28 @@ class CompanionAppsActivity : AppCompatActivity() {
                 card.addView(button("Open installed app") { startActivity(launcher) })
             }
         }
+        // For a standalone app, a first-install signer pin remains trusted even if
+        // that app is later uninstalled. Resetting it requires an explicit warning.
+        if (!spec.needsSharedUser) {
+            val prefs = getSharedPreferences("victor_companion_signers", MODE_PRIVATE)
+            prefs.getString("signer_" + spec.id, null)?.let { pinned ->
+                card.addView(text("Pinned APK signing certificate SHA-256: " + pinned, 11f, muted))
+                card.addView(button("Forget signer pin") {
+                    AlertDialog.Builder(this)
+                        .setTitle("Forget trusted signer?")
+                        .setMessage(
+                            "Only do this after independently verifying the replacement certificate. " +
+                                "Android will still reject signature-mismatched updates to installed apps.",
+                        )
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton("Forget") { _, _ ->
+                            prefs.edit().remove("signer_" + spec.id).apply()
+                            recreate()
+                        }
+                        .show()
+                })
+            }
+        }
         // Uninstall is always mediated by Android's system confirmation, including
         // for installed companions whose certificate is incompatible with VictorSuite.
         current.packageId?.let { packageId ->
@@ -183,7 +205,7 @@ class CompanionAppsActivity : AppCompatActivity() {
                 result.fold(
                     onSuccess = { apk ->
                         status.text = "Verified " + asset.name + ". Android will request permission before installation."
-                        install.setOnClickListener { requestInstall(apk) }
+                        install.setOnClickListener { prepareInstall(spec, apk) }
                         install.isEnabled = true
                     },
                     onFailure = {
@@ -284,8 +306,10 @@ class CompanionAppsActivity : AppCompatActivity() {
         }
     }
 
+    private data class SigningCheck(val fingerprint: String, val installed: Boolean)
+
     @Suppress("DEPRECATION")
-    private fun verifyApkIdentity(apk: File, spec: CompanionSpec) {
+    private fun verifyApkIdentity(apk: File, spec: CompanionSpec): SigningCheck {
         val flags = if (Build.VERSION.SDK_INT >= 28) {
             PackageManager.GET_SIGNING_CERTIFICATES
         } else {
@@ -309,7 +333,21 @@ class CompanionAppsActivity : AppCompatActivity() {
             }
             check(signerCertificates(self) == received) { "Companion must use VictorSuite's signing certificate" }
         }
+        val fingerprint = signingFingerprint(received)
+        val pinned = getSharedPreferences("victor_companion_signers", MODE_PRIVATE)
+            .getString("signer_" + spec.id, null)
+        check(
+            CompanionSignerPolicy.decide(pinned, fingerprint, installed != null, spec.needsSharedUser) !=
+                CompanionSignerDecision.REJECT_SIGNER_CHANGE
+        ) { "Signing certificate differs from trusted signer. Review or reset the pin in Companion Apps." }
+        return SigningCheck(fingerprint, installed != null)
     }
+
+    private fun signingFingerprint(signatures: Set<android.content.pm.Signature>): String =
+        signatures.map { signature ->
+            MessageDigest.getInstance("SHA-256").digest(signature.toByteArray())
+                .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        }.sorted().joinToString(",")
 
     @Suppress("DEPRECATION")
     private fun signerCertificates(info: android.content.pm.PackageInfo): Set<android.content.pm.Signature> {
@@ -324,6 +362,51 @@ class CompanionAppsActivity : AppCompatActivity() {
             }
         }
         return info.signatures?.toSet().orEmpty()
+    }
+
+    private fun prepareInstall(spec: CompanionSpec, apk: File) {
+        val check = runCatching { verifyApkIdentity(apk, spec) }.getOrElse {
+            showMessage("Cannot trust APK: " + (it.message ?: "invalid signing identity"))
+            return
+        }
+        val prefs = getSharedPreferences("victor_companion_signers", MODE_PRIVATE)
+        val key = "signer_" + spec.id
+        val decision = CompanionSignerPolicy.decide(
+            prefs.getString(key, null),
+            check.fingerprint,
+            check.installed,
+            spec.needsSharedUser,
+        )
+        if (decision == CompanionSignerDecision.REJECT_SIGNER_CHANGE) {
+            showMessage("Signing certificate changed. Installation is blocked.")
+            return
+        }
+        if (decision == CompanionSignerDecision.REVIEW_FIRST_INSTALL) {
+            AlertDialog.Builder(this)
+                .setTitle("Trust " + spec.displayName + " signer?")
+                .setMessage(
+                    "This is the first standalone installation. Compare this signing certificate SHA-256 with a value " +
+                        "published independently of the downloadable APK. If you cannot confirm it, cancel.\n\n" +
+                        check.fingerprint + "\n\nTrusting it will pin this signer for future installations.",
+                )
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton("Trust signer") { _, _ ->
+                    if (!prefs.edit().putString(key, check.fingerprint).commit()) {
+                        showMessage("Could not save signing certificate pin.")
+                    } else {
+                        requestInstall(apk)
+                    }
+                }
+                .show()
+        } else {
+            if (prefs.getString(key, null) == null &&
+                !prefs.edit().putString(key, check.fingerprint).commit()
+            ) {
+                showMessage("Could not save signing certificate pin.")
+                return
+            }
+            requestInstall(apk)
+        }
     }
 
     private fun requestInstall(apk: File) {
