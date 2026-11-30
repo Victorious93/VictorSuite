@@ -17,6 +17,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Validate safe companion bootstrap script
+        run: |
+          bash -n scripts/bootstrap-victor-companions.sh
+          shellcheck scripts/bootstrap-victor-companions.sh
+          bash scripts/bootstrap-victor-companions.sh --dry-run
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
