@@ -11,6 +11,7 @@ The left drawer's **Companion Apps** entry opens the owner-release manager. The 
 - First-time standalone companions (currently VictorX11) require the owner to review and independently verify the APK signing certificate SHA-256 before invoking Android's installer. This pin persists even if the companion is later uninstalled; subsequent downloads with a different signing identity are refused.
 - **Forget signer pin** is an explicit recovery control for independently verified key changes. Android still enforces its own signer matching on updates. The SHA-256 GitHub asset digest alone is *not* an independently trusted certificate source.
 - Saves verified APKs privately and hands off to Android's normal interactive installer through a scoped FileProvider.
+- Shows throttled download-percentage progress and offers **Cancel download**. Only one APK transfer is active at a time; cancellation removes the temporary, unverified file. An APK is offered to Android only after its declared byte count, SHA-256, package ID, and signing identity have all passed.
 - Installed companions, including signature-incompatible ones, expose **Uninstall via Android** with an explanatory dialog followed by the OS's own removal confirmation; no silent uninstall.
 - Displays installed companion and signing status. Missing forks/releases are not fabricated.
 
