@@ -199,6 +199,29 @@ class ShellBrokerTest {
         assertEquals(1, p.written.size)
     }
 
+    @Test fun explicitCloseKillsTheRunningProcessAndBlocksInput() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL)); val s = Sink()
+        r.broker.open(10001, req(), s); assertTrue(s.awaitState(SessionState.OPEN))
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
+        while (r.procs.started.isEmpty() && System.nanoTime() < deadline) Thread.sleep(5)
+        val p = r.procs.started.single()
+        assertNull(r.broker.close(10001, "term-1", "owner closed"))
+        assertTrue(s.awaitState(SessionState.CLOSED))
+        while (!p.killed && System.nanoTime() < deadline) Thread.sleep(5)
+        assertTrue(p.killed)
+        assertEquals(RejectCode.NO_SUCH_SESSION, r.broker.input(10001, "term-1", "late".toByteArray()))
+    }
+
+    @Test fun approvalAfterRequestExpiryNeverStartsProcess() {
+        val latch = CountDownLatch(1)
+        val r = Rig(CERT, setOf(Scope.TERMINAL), gate = Gate(Decision.APPROVED, latch)); val s = Sink()
+        r.broker.open(10001, req(), s)
+        r.now = NOW + 120_001
+        latch.countDown()
+        assertTrue(s.awaitState(SessionState.EXPIRED))
+        assertTrue(r.procs.started.isEmpty())
+    }
+
     @Test fun anotherAppCannotDriveTheSession() {
         val r = Rig(CERT, setOf(Scope.TERMINAL)); val s = Sink()
         r.trust.upsert(TrustedCaller("evil.app", "cd".repeat(32), setOf(Scope.TERMINAL)))
