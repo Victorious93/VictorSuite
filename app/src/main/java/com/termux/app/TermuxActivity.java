@@ -8,7 +8,6 @@ import static com.termux.victor.config.vscommand.VsSocketService.VS_COMMAND_SERV
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -966,18 +965,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     }
 
     private void showStylingDialog() {
-        Intent stylingIntent = new Intent();
-        stylingIntent.setClassName(TermuxConstants.TERMUX_STYLING_PACKAGE_NAME, TermuxConstants.TERMUX_STYLING_APP.TERMUX_STYLING_ACTIVITY_NAME);
-        try {
-            startActivity(stylingIntent);
-        } catch (ActivityNotFoundException | IllegalArgumentException e) {
-            // The startActivity() call is not documented to throw IllegalArgumentException.
-            // However, crash reporting shows that it sometimes does, so catch it here.
-            new AlertDialog.Builder(this).setMessage(getString(R.string.vs_styling_notes_message))
-                .setPositiveButton(R.string.vs_styling_notes_open,
-                    (dialog, which) -> ActivityUtils.startActivity(this, new Intent(Intent.ACTION_VIEW, Uri.parse(VsLinks.STYLING))))
-                .setNegativeButton(android.R.string.cancel, null).show();
-        }
+        // VictorSuite: in-app Style picker always wins, even if com.termux.styling is installed.
+        ActivityUtils.startActivity(this, new Intent(this, com.termux.victor.styling.StyleActivity.class));
     }
     private void toggleKeepScreenOn() {
         if (mTerminalView.getKeepScreenOn()) {
