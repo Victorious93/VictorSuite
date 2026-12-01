@@ -1,0 +1,47 @@
+# VictorSuite — remaining companion and fleet work
+
+**Status snapshot:** 2026-11-30. **Master cross-repo tracker:** [DroidCommand-AI FLEET_REMAINING_WORK.md](https://github.com/Victorious93/droidcommand-AI/blob/main/docs/FLEET_REMAINING_WORK.md).
+
+## Completed / merged (do not rebuild)
+
+- [x] Companion Apps manager with real GitHub release queries, checksum/package/ABI checks, manually confirmed installation and uninstall — [PR #119](https://github.com/Victorious93/VictorSuite/pull/119).
+- [x] Check All releases, optional prerelease channel, system-confirmed uninstall — [#120](https://github.com/Victorious93/VictorSuite/pull/120), [#121](https://github.com/Victorious93/VictorSuite/pull/121), [#122](https://github.com/Victorious93/VictorSuite/pull/122).
+- [x] Caller UID and scoped signing-identity permission reporting from the AIDL shell broker — [#123](https://github.com/Victorious93/VictorSuite/pull/123).
+- [x] Signing-certificate first-install review/pinning for standalone companions and explicit pin reset — [#125](https://github.com/Victorious93/VictorSuite/pull/125).
+- [x] Existing phone-side shell broker requires a trusted caller and per-request owner approval; DroidCommand's routing merged in [DroidCommand-AI #380](https://github.com/Victorious93/droidcommand-AI/pull/380).
+
+## P0 — Real Android verification (not proven by green CI)
+
+- [ ] Pair the real, correctly signed DroidCommand-AI APK as a trusted shell broker caller; explicitly grant Terminal and One-shot scopes without granting root.
+- [ ] Confirm `victor-fleet doctor` discovers live capabilities and that an approved `victor-fleet exec` reaches the actual shell, returns stdout/stderr and nonzero exit codes correctly.
+- [ ] Refuse untrusted caller UIDs, mismatched certificates, revoked permissions, absent broker, old broker, denied on-device approval, disconnected phone and disabled remote-shell switch.
+- [ ] Test Binder lifecycle: several requests, process restart, cancellation, disconnect/unpair and cleanup. Attach sanitized evidence and versions to the appropriate PR/issue.
+- [ ] Test install/update/uninstall/signing pin recovery on physical Android devices; APK release metadata alone does not prove install compatibility.
+
+## P1 — Companion forks and releases
+
+**Seven repos were accessible in the `Victorious93` account when checked on 2026-11-30** (their existence is not evidence of builds or releases):
+
+| Repo | Focus |
+|---|---|
+| [VictorX11](https://github.com/Victorious93/VictorX11) | ABI, standalone cert pin, X11 launch |
+| [VictorGUI](https://github.com/Victorious93/VictorGUI) | GUI plugin package/shared-user/signature |
+| [VictorFloat](https://github.com/Victorious93/VictorFloat) | Floating terminal, overlay permission |
+| [VictorWidget](https://github.com/Victorious93/VictorWidget) | Home-screen shortcuts and scoped execution |
+| [VictorBoot](https://github.com/Victorious93/VictorBoot) | Boot-time scripts with clear consent |
+| [VictorStyling](https://github.com/Victorious93/VictorStyling) | Themes/fonts and compatibility |
+| [VictorAPI](https://github.com/Victorious93/VictorAPI) | Audit overlap with bundled Termux API |
+
+- [ ] Audit each fork (source, upstream license, dependencies, exports, package ID, `sharedUserId`, signature, target SDK) **before** changing build identities.
+- [ ] Establish reproducible tests/CI, artifact signing, provenance, independently verifiable signing fingerprints and GitHub releases.
+- [ ] Verify real APK compatibility with VictorSuite; shared-user plugins cannot be installed under an unrelated signing certificate.
+- [ ] Integrate robust resumable downloads, verified update-all, multi-split APK support only after the signed-release trust path is working.
+- [ ] Treat incompatible signer, damaged archive, missing digest, unsupported ABI, revoked pin and untrusted redirects as hard failures.
+
+## Definition of done
+
+1. At least one companion has a signed, reproducible, device-tested release; expand across forks one at a time.
+2. A real DroidCommand → VictorSuite shell request is explicitly approved and returns a checked exit code, with denial/revocation tests.
+3. CI green on latest commit and hardware evidence recorded; no “fully verified” claim from CI alone.
+
+For implementation details see [COMPANION_APPS_MANAGER.md](COMPANION_APPS_MANAGER.md) and [FLEET_SHELL_CAPABILITIES.md](FLEET_SHELL_CAPABILITIES.md). Update this tracker and the master tracker after each milestone.
