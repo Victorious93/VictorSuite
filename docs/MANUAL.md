@@ -240,3 +240,23 @@ Examples: `?? cpu temp`, `?? magisk modules`, `?? android version`.
 - User and plugin overlays may be added as JSON under `$PREFIX/share/victorsuite/assistant/overlays.d/`.
   They can add or override entries by id, but they cannot weaken the destructive classifier, and
   an app update does not delete them.
+
+## Boot scripts (`~/.termux/boot`)
+
+VictorSuite can run your own scripts when the phone starts. This is built in; you do not need the separate VictorBoot app.
+
+1. Create the folder: `mkdir -p ~/.termux/boot`.
+2. Put a script in it, for example `~/.termux/boot/start-sshd`:
+
+   ```sh
+   #!/data/data/com.termux/files/usr/bin/sh
+   termux-wake-lock
+   sshd
+   ```
+3. Restart the phone. Scripts run in the background, in file-name order (prefix with `10-`, `20-` to control order). Only regular files are run; subfolders are ignored. A script that is not executable is made executable for you.
+
+- It is **on by default**. Turn it off in VictorSuite settings, **Run boot scripts (~/.termux/boot)**. When off, nothing runs at restart.
+- Open VictorSuite at least once after installing or updating so Android lets it receive the boot event. Some phones also need battery "unrestricted" for VictorSuite.
+- If the separate VictorBoot (`com.termux.boot`) app is installed, it runs the scripts and the built-in runner steps aside, so nothing runs twice.
+- Boot scripts run with full Termux access, so only put scripts there that you trust. Output is not shown anywhere; have the script write its own log.
+- Licence: GPLv3, derived from Termux:Boot. See `THIRD_PARTY_NOTICES.md`.
