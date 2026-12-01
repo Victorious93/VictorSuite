@@ -440,6 +440,18 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <!-- VictorSuite add: built-in boot runner (port of VictorBoot / Termux:Boot, GPLv3) -->
+        <receiver
+            android:name=".victor.boot.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".victor.boot.BootJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".victor.config.vscommand.VsSocketService"/>
 
         <service

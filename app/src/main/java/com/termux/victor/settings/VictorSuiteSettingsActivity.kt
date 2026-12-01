@@ -12,6 +12,7 @@ import com.termux.api.TermuxApiEmbed
 import com.termux.R
 import com.termux.victor.victorfiles.VictorFilesPanel
 import com.termux.victor.assistant.AssistantSettings
+import com.termux.victor.boot.BootSettings
 import com.termux.victor.theme.FleetThemeBinding // VictorSuite add: fleet theme
 import com.termux.victor.remotecontrol.android.RemoteControlSettings // VictorSuite add
 import com.termux.victor.ftp.utils.UserSetManage
@@ -60,6 +61,8 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
     private val victorFilesPanelLl by lazy {findViewById<LinearLayout>(R.id.victorfiles_panel_ll)}
     // VictorSuite add {@ terminal assistant (??)
     private val assistantSwitch by lazy {findViewById<SwitchCompat>(R.id.assistant_switch)}
+    private val bootRunnerSwitch by lazy {findViewById<SwitchCompat>(R.id.boot_runner_switch)} // VictorSuite add: boot runner
+    private val bootRunnerLl by lazy {findViewById<LinearLayout>(R.id.boot_runner_ll)}
     private val assistantLl by lazy {findViewById<LinearLayout>(R.id.assistant_ll)}
     // @}
     // VictorSuite add {@ fleet remote-control envelope v1
@@ -102,6 +105,7 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
         setSwitchStatus(termuxApiEmbedSwitch, termuxApiEmbedLl)
         setSwitchStatus(victorFilesPanelSwitch, victorFilesPanelLl)
         setSwitchStatus(assistantSwitch, assistantLl) // VictorSuite add: ?? assistant
+        setSwitchStatus(bootRunnerSwitch, bootRunnerLl) // VictorSuite add: boot runner
         setSwitchStatus(remoteControlSwitch, remoteControlLl) // VictorSuite add
         remoteControlPairingsLl.setOnClickListener { showPairingsDialog() } // VictorSuite add
     }
@@ -121,6 +125,7 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
         termuxApiEmbedSwitch.isChecked = TermuxApiEmbed.isEnabled(this)
         victorFilesPanelSwitch.isChecked = VictorFilesPanel.isEnabled(this)
         assistantSwitch.isChecked = AssistantSettings.isEnabled(this) // VictorSuite add
+        bootRunnerSwitch.isChecked = BootSettings.isEnabled(this) // VictorSuite add
         remoteControlSwitch.isChecked = RemoteControlSettings.isExternalControlEnabled(this) // VictorSuite add
     }
 
@@ -187,6 +192,16 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
                         Toast.makeText(
                             this,
                             UUtils.getString(if (isChecked) R.string.vs_assistant_on_toast else R.string.vs_assistant_off_toast),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                bootRunnerSwitch -> {
+                    if (isChecked != BootSettings.isEnabled(this)) {
+                        BootSettings.setEnabled(this, isChecked)
+                        Toast.makeText(
+                            this,
+                            UUtils.getString(if (isChecked) R.string.vs_boot_on_toast else R.string.vs_boot_off_toast),
                             Toast.LENGTH_LONG
                         ).show()
                     }
