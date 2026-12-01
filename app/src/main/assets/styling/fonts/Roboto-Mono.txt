@@ -1,9 +1,0 @@
-Roboto Mono
-
-Copyright 2015 The Roboto Mono Project Authors (https://github.com/googlefonts/robotomono)
-
-Licensed under the Apache License, Version 2.0
-
-License URL: http://www.apache.org/licenses/LICENSE-2.0
-
-The full Apache License 2.0 text is in styling/licenses/APACHE-2.0.txt.
