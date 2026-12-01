@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VictorStyling" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/vs_neon_bg</item>
+        <item name="android:colorBackground">@color/vs_neon_bg</item>
+        <item name="android:statusBarColor">@color/vs_neon_bg</item>
+        <item name="android:navigationBarColor">@color/vs_neon_bg</item>
+        <item name="android:textColor">#FFE8F7FF</item>
+        <item name="android:textColorPrimary">#FFE8F7FF</item>
+        <item name="colorPrimary">@color/vs_neon_cyan</item>
+        <item name="colorAccent">@color/vs_neon_magenta</item>
+        <item name="alertDialogTheme">@style/Theme.VictorStyling.Dialog</item>
+        <item name="android:alertDialogTheme">@style/Theme.VictorStyling.Dialog</item>
+    </style>
+
+    <!-- Dark neon dialog. Do not use Theme.Material.Light or a white background. -->
+    <style name="Theme.VictorStyling.Dialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@color/vs_neon_bg</item>
+        <item name="android:background">@color/vs_neon_bg</item>
+        <item name="android:textColor">#FFE8F7FF</item>
+        <item name="android:textColorPrimary">#FFE8F7FF</item>
+        <item name="android:textColorAlertDialogListItem">#FFE8F7FF</item>
+        <item name="colorAccent">@color/vs_neon_cyan</item>
+        <item name="android:colorAccent">@color/vs_neon_cyan</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+</resources>

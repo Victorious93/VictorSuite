@@ -11,6 +11,7 @@ unchanged; this file adds credits, it does not replace any of them.
 | Termux app (terminal, bootstrap, `RUN_COMMAND`) | Fredrik Fornwall and the Termux developers | GPLv3 (some parts Apache-2.0, see below) | https://github.com/termux/termux-app |
 | Termux:API (`termux-api-lib`) | Termux developers | GPLv3 | https://github.com/termux/termux-api |
 | Termux:Boot (`com.termux.victor.boot`, boot runner; via the Victorious93/VictorBoot fork) | Termux developers | GPLv3 | https://github.com/termux/termux-boot |
+| Termux:Styling (`com.termux.victor.styling`, colour and font picker; via the Victorious93/VictorStyling fork) | Termux developers | GPLv3 | https://github.com/termux/termux-styling |
 | ZFileManager (base of the `z_file/` module) | zippo88888888 | Apache-2.0 | https://github.com/zippo88888888/ZFileManager |
 | ZeroTermux (`com.termux.zerocore` code, now `com.termux.victor`; drawer tools, management features) | hanxinhao000 | GPLv3 only | https://github.com/hanxinhao000/ZeroTermux |
 | Terminal Emulator for Android (`terminal-view`, `terminal-emulator`) | Jack Palevich | Apache-2.0 | https://github.com/jackpal/Android-Terminal-Emulator |
@@ -30,6 +31,39 @@ command lines for the stock Genymobile scrcpy client. The older in-app viewer un
 this notice; its provenance has not been audited here.
 
 Application icons in the historical ZeroTermux project are credited to the Alibaba Iconfont library.
+
+
+## Bundled terminal fonts and colour schemes
+
+The in-app Style picker vendors colour schemes and fonts from [Termux:Styling](https://github.com/termux/termux-styling) / [VictorStyling](https://github.com/Victorious93/VictorStyling) under `app/src/main/assets/styling/`. Each bundled font has a licence sidecar (`*.txt`) next to the `.ttf`. Shared licence texts are in `app/src/main/assets/styling/licenses/`. The picker itself is GPLv3 (see the row above).
+
+### Fonts included
+
+VictorSuite ships six fonts, chosen to keep the APK smaller. Each has a licence sidecar. The Style picker also offers **Default (built-in font)**, which writes an empty `~/.termux/font.ttf` marker and uses the terminal's built-in font.
+
+| Font file | Licence |
+|---|---|
+| CascadiaCode.ttf | SIL Open Font License 1.1 |
+| Fira-Code.ttf | SIL Open Font License 1.1 |
+| Hack.ttf | Hack Open Font License 2.0 (OFL-style) and Bitstream Vera (see sidecar) |
+| JetBrains-Mono.ttf | Apache License 2.0 |
+| Source-Code-Pro.ttf | SIL Open Font License 1.1 |
+| Ubuntu-Mono.ttf | Ubuntu Font Licence 1.0 (full text in `licenses/UBUNTU-FONT-LICENCE-1.0.txt`) |
+
+### Fonts not bundled
+
+These files are present in upstream Termux:Styling / VictorStyling but are **not** redistributed here.
+
+Left out because the licence was unclear or not clearly redistributable:
+
+| Font file (upstream) | Reason |
+|---|---|
+| Meslo.ttf | Name table still carries an Apple Inc. Menlo copyright; the bundled Apache notice covers later changes only, so redistribution of the font file is unclear. |
+| Victor-Mono.ttf | Sidecar and name table state copyright only; no licence grant or licence URL was found. |
+
+Left out to keep the APK smaller (licences were otherwise clear enough to vendor): Anonymous Pro (OFL 1.1), Bedstead Condensed (CC0 1.0), Courier Prime (OFL 1.1), D2 Coding (OFL 1.1), DejaVu Sans Mono (Bitstream Vera / DejaVu), Fantasque Sans Mono (OFL 1.1), Fira Mono (OFL 1.1), GNU FreeFont (GPLv3 with the font exception), Go Mono (BSD-style, Bigelow & Holmes / URW++), Hermit (OFL 1.1), Inconsolata (OFL 1.1), Iosevka (OFL 1.1), Liberation Mono (OFL 1.1), Monofur (freeware with bundled notice), Monoid (dual MIT / OFL 1.1), OpenDyslexic (CC BY 3.0 and Bitstream), Roboto Mono (Apache-2.0), Terminus (OFL 1.1).
+
+Colour-scheme sidecar notices that shipped upstream (where present) are kept next to the `.properties` files. Victorious Neon is an original VictorSuite scheme.
 
 ## Bundled binaries in `app/libs`
 
