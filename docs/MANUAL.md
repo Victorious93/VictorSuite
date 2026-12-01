@@ -260,3 +260,16 @@ VictorSuite can run your own scripts when the phone starts. This is built in; yo
 - If the separate VictorBoot (`com.termux.boot`) app is installed, it runs the scripts and the built-in runner steps aside, so nothing runs twice.
 - Boot scripts run with full Termux access, so only put scripts there that you trust. Output is not shown anywhere; have the script write its own log.
 - Licence: GPLv3, derived from Termux:Boot. See `THIRD_PARTY_NOTICES.md`.
+
+## Terminal style (colours and fonts)
+
+VictorSuite can change the terminal colour theme and font from inside the app. You do not need the separate VictorStyling or Termux:Styling app.
+
+1. Long-press the terminal and choose **Style**.
+2. Choose a colour theme or a font. **Victorious Neon** is first in the colour list (dark background `#0B0F1A`, cyan `#00E5FF`, magenta `#FF2BD6`). **Default (built-in colours)** and **Default (built-in font)** restore the stock files.
+3. The app writes `~/.termux/colors.properties` or `~/.termux/font.ttf` and reloads the terminal style.
+
+- Long-press a colour or font in the list to read its licence.
+- If the separate VictorStyling (`com.termux.styling`) app is installed, the in-app picker is still used.
+- The side-menu Font settings remain a separate way to copy a font file; Style is the bundled picker for both colours and fonts.
+- Licence: GPLv3, derived from Termux:Styling. Font licences are listed in `THIRD_PARTY_NOTICES.md`.
