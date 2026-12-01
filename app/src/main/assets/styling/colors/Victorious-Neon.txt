@@ -1,0 +1,5 @@
+Victorious Neon
+
+VictorSuite's default dark neon terminal theme (background #0B0F1A, cyan #00E5FF, magenta #FF2BD6).
+
+Created for VictorSuite. You may use, copy, and modify this colour scheme.

@@ -1491,4 +1491,16 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="vs_boot_off_toast">Boot scripts off. Nothing in ~/.termux/boot runs at restart.</string>
     <string name="vs_assistant_on_toast">Terminal assistant on. New and current sessions can use ??.</string>
     <string name="vs_assistant_off_toast">Terminal assistant off. ?? will refuse to run, including in sessions that are already open.</string>
+
+    <!-- VictorSuite add: in-app Style picker (VictorStyling) -->
+    <string name="vs_style_picker_title">Terminal style</string>
+    <string name="vs_style_picker_hint">Victorious Neon is the default colour theme. Long-press a colour or font in the list to read its licence.</string>
+    <string name="vs_style_choose_color">Choose colour</string>
+    <string name="vs_style_choose_font">Choose font</string>
+    <string name="vs_style_default_colors">Default (built-in colours)</string>
+    <string name="vs_style_default_font">Default (built-in font)</string>
+    <string name="vs_style_writing_failed">Failed to install file:\n\n</string>
+    <string name="vs_style_applied_colors">Colour theme applied.</string>
+    <string name="vs_style_applied_font">Font applied.</string>
+    <string name="vs_style_no_license">No licence text is bundled for this item.</string>
 </resources>

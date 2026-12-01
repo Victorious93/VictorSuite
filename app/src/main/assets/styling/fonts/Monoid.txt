@@ -1,0 +1,9 @@
+Monoid
+
+Copyright (c) 2015, Andreas Larsen
+
+Monoid is dual licensed with MIT and OFL licenses. Pick one:)
+
+License URL: https://github.com/larsenwork/monoid#license
+
+The full SIL Open Font License 1.1 text is in styling/licenses/OFL-1.1.txt.

@@ -19,6 +19,10 @@ data class CompanionSpec(
     val packageIds: List<String>,
     val summary: String,
     val needsSharedUser: Boolean = true,
+    /** Built into VictorSuite; the Companion Apps screen should not treat it as a required APK install. */
+    val builtIn: Boolean = false,
+    /** When true, the in-app feature is used even if the standalone APK is installed. */
+    val inAppTakesPrecedence: Boolean = false,
 )
 
 object CompanionCatalog {
@@ -54,7 +58,9 @@ object CompanionCatalog {
         CompanionSpec(
             "styling", "VictorStyling", "$OWNER/VictorStyling", "termux/termux-styling",
             listOf("com.termux.styling"),
-            "Color schemes and fonts, including the Victorious neon theme.",
+            "Colour schemes and fonts, including Victorious Neon. Built into VictorSuite; long-press Style in the terminal. A separate APK is not required, and the in-app picker is used even if one is installed.",
+            builtIn = true,
+            inAppTakesPrecedence = true,
         ),
         CompanionSpec(
             "api", "VictorAPI", "$OWNER/VictorAPI", "termux/termux-api",

@@ -69,7 +69,9 @@ class CompanionAppsActivity : AppCompatActivity() {
         list.addView(button("Check all companion releases") {
             refreshers.forEach { refresh -> refresh() }
         })
-        for (spec in CompanionCatalog.ALL) addCompanion(list, spec, refreshers)
+        for (spec in CompanionCatalog.ALL) {
+            if (spec.builtIn) addBuiltInCompanion(list, spec) else addCompanion(list, spec, refreshers)
+        }
 
         val tasker = section(list)
         tasker.addView(text("VictorTasker · DroidCommand-AI", 17f, white))
@@ -82,6 +84,25 @@ class CompanionAppsActivity : AppCompatActivity() {
             }
             else showMessage("DroidCommand-AI is not installed. Install it from your verified Victorious release.")
         })
+    }
+
+
+    private fun addBuiltInCompanion(list: LinearLayout, spec: CompanionSpec) {
+        val card = section(list)
+        card.addView(text(spec.displayName, 17f, white))
+        card.addView(text(spec.summary, 13f, muted))
+        card.addView(text("Built into VictorSuite. A separate APK is not required.", 12f, muted))
+        if (spec.id == "styling") {
+            card.addView(text("Open it from the terminal: long-press and choose Style. The in-app picker is used even if Termux:Styling or VictorStyling is installed.", 12f, muted))
+        }
+        val current = CompanionDetector.detect(spec, AndroidPackageLookup(this))
+        if (current.state != CompanionState.NOT_INSTALLED) {
+            val note = when (current.state) {
+                CompanionState.SIGNATURE_MISMATCH -> "A leftover ${current.packageId} is installed with a different signing key. It is unused."
+                else -> "A leftover ${current.packageId} is installed; the in-app feature is used instead."
+            }
+            card.addView(text(note, 12f, muted))
+        }
     }
 
     private fun addCompanion(

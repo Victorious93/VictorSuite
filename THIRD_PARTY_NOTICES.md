@@ -11,6 +11,7 @@ unchanged; this file adds credits, it does not replace any of them.
 | Termux app (terminal, bootstrap, `RUN_COMMAND`) | Fredrik Fornwall and the Termux developers | GPLv3 (some parts Apache-2.0, see below) | https://github.com/termux/termux-app |
 | Termux:API (`termux-api-lib`) | Termux developers | GPLv3 | https://github.com/termux/termux-api |
 | Termux:Boot (`com.termux.victor.boot`, boot runner; via the Victorious93/VictorBoot fork) | Termux developers | GPLv3 | https://github.com/termux/termux-boot |
+| Termux:Styling (`com.termux.victor.styling`, colour and font picker; via the Victorious93/VictorStyling fork) | Termux developers | GPLv3 | https://github.com/termux/termux-styling |
 | ZFileManager (base of the `z_file/` module) | zippo88888888 | Apache-2.0 | https://github.com/zippo88888888/ZFileManager |
 | ZeroTermux (`com.termux.zerocore` code, now `com.termux.victor`; drawer tools, management features) | hanxinhao000 | GPLv3 only | https://github.com/hanxinhao000/ZeroTermux |
 | Terminal Emulator for Android (`terminal-view`, `terminal-emulator`) | Jack Palevich | Apache-2.0 | https://github.com/jackpal/Android-Terminal-Emulator |
@@ -30,6 +31,51 @@ command lines for the stock Genymobile scrcpy client. The older in-app viewer un
 this notice; its provenance has not been audited here.
 
 Application icons in the historical ZeroTermux project are credited to the Alibaba Iconfont library.
+
+
+## Bundled terminal fonts and colour schemes
+
+The in-app Style picker vendors colour schemes and fonts from [Termux:Styling](https://github.com/termux/termux-styling) / [VictorStyling](https://github.com/Victorious93/VictorStyling) under `app/src/main/assets/styling/`. Each bundled font has a licence sidecar (`*.txt`) next to the `.ttf`. Shared licence texts are in `app/src/main/assets/styling/licenses/`. The picker itself is GPLv3 (see the row above).
+
+### Fonts included
+
+| Font file | Licence |
+|---|---|
+| Anonymous-Pro.ttf | SIL Open Font License 1.1 |
+| Bedstead-Condensed.ttf | CC0 1.0 |
+| CascadiaCode.ttf | SIL Open Font License 1.1 |
+| Courier-Prime.ttf | SIL Open Font License 1.1 |
+| D2-Coding.ttf | SIL Open Font License 1.1 |
+| DejaVu-Sans-Mono.ttf | Bitstream Vera Fonts Copyright / DejaVu changes (see sidecar) |
+| Fantasque-Sans-Mono.ttf | SIL Open Font License 1.1 |
+| Fira-Code.ttf | SIL Open Font License 1.1 |
+| Fira-Mono.ttf | SIL Open Font License 1.1 |
+| GNU-FreeFont.ttf | GPLv3 with the font exception (see sidecar) |
+| Go-Mono.ttf | BSD-style licence, Bigelow & Holmes Inc. and URW++ (see sidecar) |
+| Hack.ttf | Hack Open Font License 2.0 (OFL-style) and Bitstream Vera (see sidecar) |
+| Hermit.ttf | SIL Open Font License 1.1 |
+| Inconsolata.ttf | SIL Open Font License 1.1 |
+| Iosevka.ttf | SIL Open Font License 1.1 |
+| JetBrains-Mono.ttf | Apache License 2.0 |
+| Liberation-Mono.ttf | SIL Open Font License 1.1 |
+| Monofur.ttf | Freeware; may be redistributed with the bundled notice (see sidecar) |
+| Monoid.ttf | Dual MIT / SIL Open Font License 1.1 |
+| OpenDyslexic.ttf | Creative Commons Attribution 3.0 and Bitstream (see sidecar) |
+| Roboto-Mono.ttf | Apache License 2.0 |
+| Source-Code-Pro.ttf | SIL Open Font License 1.1 |
+| Terminus.ttf | SIL Open Font License 1.1 |
+| Ubuntu-Mono.ttf | Ubuntu Font Licence 1.0 (full text in `licenses/UBUNTU-FONT-LICENCE-1.0.txt`) |
+
+### Fonts excluded
+
+These files are present in upstream Termux:Styling / VictorStyling but are **not** redistributed here, because the licence was unclear or not clearly redistributable:
+
+| Font file (upstream) | Reason |
+|---|---|
+| Meslo.ttf | Name table still carries an Apple Inc. Menlo copyright; the bundled Apache notice covers later changes only, so redistribution of the font file is unclear. |
+| Victor-Mono.ttf | Sidecar and name table state copyright only; no licence grant or licence URL was found. |
+
+Colour-scheme sidecar notices that shipped upstream (where present) are kept next to the `.properties` files. Victorious Neon is an original VictorSuite scheme.
 
 ## Bundled binaries in `app/libs`
 
