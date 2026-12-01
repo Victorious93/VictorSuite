@@ -169,6 +169,7 @@ class ShellBroker(
             if (s.state.final) return                         // revoked/closed while the owner was deciding
             // Re-check trust at the moment of approval: a revocation during the dialog must win.
             if (!stillAllowed(s)) { finish(s, SessionState.REVOKED, "access was revoked while waiting for approval"); return }
+            if (clock() >= req.expiresMs) { finish(s, SessionState.EXPIRED, "the request expired before approval"); return }
             when (decision) {
                 Decision.DENIED -> { finish(s, SessionState.DENIED, "the owner declined"); return }
                 Decision.TIMED_OUT -> { finish(s, SessionState.EXPIRED, "the owner did not respond in time"); return }
@@ -234,7 +235,7 @@ class ShellBroker(
             if (s.state.final) return
             s.state = st
             gate.cancel(s.req.sessionId)
-            if (st != SessionState.CLOSED) s.process?.kill()
+            if (st != SessionState.CLOSED || s.exitStatus == null) s.process?.kill()
             ev(st.wire, s, why)
             s.sink.onState(s.req.sessionId, st, why, null)
         }
