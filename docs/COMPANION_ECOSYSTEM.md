@@ -9,7 +9,7 @@ VictorSuite can work with seven optional companion apps, which are Victorious fo
 | VictorGUI | `Victorious93/VictorGUI` | termux/termux-gui | `com.termux.gui` | Yes |
 | VictorFloat | `Victorious93/VictorFloat` | termux/termux-float | `com.termux.window` | Yes |
 | VictorWidget | `Victorious93/VictorWidget` | termux/termux-widget | `com.termux.widget` | Yes |
-| VictorBoot | `Victorious93/VictorBoot` | termux/termux-boot | `com.termux.boot` | Yes |
+| VictorBoot (also built in, see below) | `Victorious93/VictorBoot` | termux/termux-boot | `com.termux.boot` | Yes |
 | VictorStyling | `Victorious93/VictorStyling` | termux/termux-styling | `com.termux.styling` | Yes |
 | VictorAPI | `Victorious93/VictorAPI` | termux/termux-api | `com.termux.api` | Yes |
 
@@ -37,3 +37,13 @@ Keys stay out of the repos, as GitHub Actions secrets.
 - None of the seven fork repos existed under `Victorious93` when this was written (Nov 24, 2026). The owner creates and renames the forks.
 - The package ids above are the upstream ids. If a fork renames its id, add the new id **first** in that companion's `packageIds`.
 - Not yet tested on a device.
+
+## VictorBoot is built into VictorSuite
+
+The `~/.termux/boot` runner from VictorBoot (GPLv3, derived from Termux:Boot) is ported into VictorSuite as `com.termux.victor.boot`.
+
+- `BootReceiver` listens for `BOOT_COMPLETED` and schedules one job per regular file in `~/.termux/boot`, in name order. `BootJobService` hands each to the in-app `TermuxService` as a background command.
+- **Settings toggle:** VictorSuite settings, "Run boot scripts (~/.termux/boot)". **On by default.**
+- **No double runs:** if the standalone VictorBoot app (`com.termux.boot`) is installed, the built-in runner steps aside and leaves the job to it.
+- The standalone companion stays optional and stays in the catalog.
+- Licence: GPLv3, see `LICENSE.md` and `THIRD_PARTY_NOTICES.md`.

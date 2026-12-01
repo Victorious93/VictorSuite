@@ -49,7 +49,7 @@ object CompanionCatalog {
         CompanionSpec(
             "boot", "VictorBoot", "$OWNER/VictorBoot", "termux/termux-boot",
             listOf("com.termux.boot"),
-            "Runs scripts in ~/.termux/boot at device start.",
+            "Runs scripts in ~/.termux/boot at device start. Built into VictorSuite now (Settings toggle, on by default); this standalone app is optional and, if installed, does the job instead.",
         ),
         CompanionSpec(
             "styling", "VictorStyling", "$OWNER/VictorStyling", "termux/termux-styling",
