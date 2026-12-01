@@ -126,18 +126,25 @@ class StyleAssetsTest {
     }
 
     @Test
-    fun everyBundledFontHasALicenseSidecarAndExcludedFontsAreAbsent() {
+    fun everyBundledFontHasALicenseSidecarAndOnlyTheSixChosenFontsArePresent() {
         val fonts = File(stylingRoot(), "fonts")
-        val ttf = fonts.listFiles { _, name -> name.endsWith(".ttf") }?.map { it.name } ?: emptyList()
-        assertEquals(24, ttf.size)
+        val ttf = fonts.listFiles { _, name -> name.endsWith(".ttf") }?.map { it.name }?.toSet() ?: emptySet()
+        val expected = setOf(
+            "CascadiaCode.ttf",
+            "Fira-Code.ttf",
+            "Hack.ttf",
+            "JetBrains-Mono.ttf",
+            "Source-Code-Pro.ttf",
+            "Ubuntu-Mono.ttf",
+        )
+        assertEquals(expected, ttf)
         for (name in ttf) {
             val txt = File(fonts, name.removeSuffix(".ttf") + ".txt")
             assertTrue("missing licence sidecar for $name", txt.isFile && txt.length() > 0)
         }
         assertFalse(File(fonts, "Meslo.ttf").exists())
         assertFalse(File(fonts, "Victor-Mono.ttf").exists())
-        assertFalse(ttf.any { it.contains("Meslo", ignoreCase = true) })
-        assertFalse(ttf.any { it.contains("Victor-Mono", ignoreCase = true) })
+        assertFalse(File(fonts, "Iosevka.ttf").exists())
     }
 
     @Test

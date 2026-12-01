@@ -1,9 +1,0 @@
-Inconsolata
-
-Copyright 2006 The Inconsolata Project Authors (https://github.com/cyrealtype/Inconsolata)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
-
-License URL: http://scripts.sil.org/OFL
-
-The full SIL Open Font License 1.1 text is in styling/licenses/OFL-1.1.txt.

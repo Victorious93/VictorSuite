@@ -10,7 +10,7 @@
 - [x] Signing-certificate first-install review/pinning for standalone companions and explicit pin reset — [#125](https://github.com/Victorious93/VictorSuite/pull/125).
 - [x] Existing phone-side shell broker requires a trusted caller and per-request owner approval; DroidCommand's routing merged in [DroidCommand-AI #380](https://github.com/Victorious93/droidcommand-AI/pull/380).
 - [x] VictorBoot `~/.termux/boot` runner built into VictorSuite (`com.termux.victor.boot`), Settings toggle on by default, standalone `com.termux.boot` takes precedence to avoid double runs — [PR #129](https://github.com/Victorious93/VictorSuite/pull/129), merged as `293a9d9`. Device boot runs are not claimed as verified here.
-- [x] VictorStyling colour and font picker built into VictorSuite (`com.termux.victor.styling`); long-press Style uses the in-app picker even if `com.termux.styling` is installed (this PR). A Style session on a device and actual font rendering are not claimed as verified here.
+- [x] VictorStyling colour and font picker built into VictorSuite (`com.termux.victor.styling`); long-press Style uses the in-app picker even if `com.termux.styling` is installed (this PR). Six fonts are bundled (Cascadia Code, Fira Code, Hack, JetBrains Mono, Source Code Pro, Ubuntu Mono) plus the Default built-in font option; all colour schemes are kept. A Style session on a device and actual font rendering are not claimed as verified here.
 
 ## P0 — Real Android verification (not proven by green CI)
 

@@ -39,41 +39,29 @@ The in-app Style picker vendors colour schemes and fonts from [Termux:Styling](h
 
 ### Fonts included
 
+VictorSuite ships six fonts, chosen to keep the APK smaller. Each has a licence sidecar. The Style picker also offers **Default (built-in font)**, which writes an empty `~/.termux/font.ttf` marker and uses the terminal's built-in font.
+
 | Font file | Licence |
 |---|---|
-| Anonymous-Pro.ttf | SIL Open Font License 1.1 |
-| Bedstead-Condensed.ttf | CC0 1.0 |
 | CascadiaCode.ttf | SIL Open Font License 1.1 |
-| Courier-Prime.ttf | SIL Open Font License 1.1 |
-| D2-Coding.ttf | SIL Open Font License 1.1 |
-| DejaVu-Sans-Mono.ttf | Bitstream Vera Fonts Copyright / DejaVu changes (see sidecar) |
-| Fantasque-Sans-Mono.ttf | SIL Open Font License 1.1 |
 | Fira-Code.ttf | SIL Open Font License 1.1 |
-| Fira-Mono.ttf | SIL Open Font License 1.1 |
-| GNU-FreeFont.ttf | GPLv3 with the font exception (see sidecar) |
-| Go-Mono.ttf | BSD-style licence, Bigelow & Holmes Inc. and URW++ (see sidecar) |
 | Hack.ttf | Hack Open Font License 2.0 (OFL-style) and Bitstream Vera (see sidecar) |
-| Hermit.ttf | SIL Open Font License 1.1 |
-| Inconsolata.ttf | SIL Open Font License 1.1 |
-| Iosevka.ttf | SIL Open Font License 1.1 |
 | JetBrains-Mono.ttf | Apache License 2.0 |
-| Liberation-Mono.ttf | SIL Open Font License 1.1 |
-| Monofur.ttf | Freeware; may be redistributed with the bundled notice (see sidecar) |
-| Monoid.ttf | Dual MIT / SIL Open Font License 1.1 |
-| OpenDyslexic.ttf | Creative Commons Attribution 3.0 and Bitstream (see sidecar) |
-| Roboto-Mono.ttf | Apache License 2.0 |
 | Source-Code-Pro.ttf | SIL Open Font License 1.1 |
-| Terminus.ttf | SIL Open Font License 1.1 |
 | Ubuntu-Mono.ttf | Ubuntu Font Licence 1.0 (full text in `licenses/UBUNTU-FONT-LICENCE-1.0.txt`) |
 
-### Fonts excluded
+### Fonts not bundled
 
-These files are present in upstream Termux:Styling / VictorStyling but are **not** redistributed here, because the licence was unclear or not clearly redistributable:
+These files are present in upstream Termux:Styling / VictorStyling but are **not** redistributed here.
+
+Left out because the licence was unclear or not clearly redistributable:
 
 | Font file (upstream) | Reason |
 |---|---|
 | Meslo.ttf | Name table still carries an Apple Inc. Menlo copyright; the bundled Apache notice covers later changes only, so redistribution of the font file is unclear. |
 | Victor-Mono.ttf | Sidecar and name table state copyright only; no licence grant or licence URL was found. |
+
+Left out to keep the APK smaller (licences were otherwise clear enough to vendor): Anonymous Pro (OFL 1.1), Bedstead Condensed (CC0 1.0), Courier Prime (OFL 1.1), D2 Coding (OFL 1.1), DejaVu Sans Mono (Bitstream Vera / DejaVu), Fantasque Sans Mono (OFL 1.1), Fira Mono (OFL 1.1), GNU FreeFont (GPLv3 with the font exception), Go Mono (BSD-style, Bigelow & Holmes / URW++), Hermit (OFL 1.1), Inconsolata (OFL 1.1), Iosevka (OFL 1.1), Liberation Mono (OFL 1.1), Monofur (freeware with bundled notice), Monoid (dual MIT / OFL 1.1), OpenDyslexic (CC BY 3.0 and Bitstream), Roboto Mono (Apache-2.0), Terminus (OFL 1.1).
 
 Colour-scheme sidecar notices that shipped upstream (where present) are kept next to the `.properties` files. Victorious Neon is an original VictorSuite scheme.
 

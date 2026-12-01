@@ -8,7 +8,7 @@ VictorSuite styles the terminal with files in `~/.termux/`, the same way Termux 
 
 ## In the app
 
-- **Style** (long-press the terminal) opens the in-app picker. Choose a colour theme or a font. **Victorious Neon** is the default selection in the colour list. The app writes `~/.termux/colors.properties` or `~/.termux/font.ttf` and reloads the style. Long-press an item to read its licence.
+- **Style** (long-press the terminal) opens the in-app picker. Choose a colour theme or a font. **Victorious Neon** is the default selection in the colour list. The bundled fonts are Cascadia Code, Fira Code, Hack, JetBrains Mono, Source Code Pro, and Ubuntu Mono, plus Default (built-in font). The app writes `~/.termux/colors.properties` or `~/.termux/font.ttf` and reloads the style. Long-press an item to read its licence.
 - If Termux:Styling or VictorStyling (`com.termux.styling`) is installed, the in-app picker is still used. There is no plugin launch and no web-page fallback.
 - **Font settings** (side menu, under Beautification/UI Functions) is a separate path that copies a chosen file to `~/.termux/font.ttf`.
 - **Beautification Settings**, snowflake, particle animation, and **Clear Beautification** in the same menu change the app chrome (backgrounds and effects), not the terminal colour theme.
