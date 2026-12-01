@@ -10,7 +10,7 @@ VictorSuite can work with seven optional companion apps, which are Victorious fo
 | VictorFloat | `Victorious93/VictorFloat` | termux/termux-float | `com.termux.window` | Yes |
 | VictorWidget | `Victorious93/VictorWidget` | termux/termux-widget | `com.termux.widget` | Yes |
 | VictorBoot (also built in, see below) | `Victorious93/VictorBoot` | termux/termux-boot | `com.termux.boot` | Yes |
-| VictorStyling | `Victorious93/VictorStyling` | termux/termux-styling | `com.termux.styling` | Yes |
+| VictorStyling (also built in, see below) | `Victorious93/VictorStyling` | termux/termux-styling | `com.termux.styling` | Yes |
 | VictorAPI | `Victorious93/VictorAPI` | termux/termux-api | `com.termux.api` | Yes |
 
 VictorTasker isn't on this list. It's built into DroidCommand AI (`core-tasker`) instead of being a Termux:Tasker fork.
@@ -47,3 +47,13 @@ The `~/.termux/boot` runner from VictorBoot (GPLv3, derived from Termux:Boot) is
 - **No double runs:** if the standalone VictorBoot app (`com.termux.boot`) is installed, the built-in runner steps aside and leaves the job to it.
 - The standalone companion stays optional and stays in the catalog.
 - Licence: GPLv3, see `LICENSE.md` and `THIRD_PARTY_NOTICES.md`.
+
+## VictorStyling is built into VictorSuite
+
+The colour and font picker from VictorStyling (GPLv3, derived from Termux:Styling) is ported into VictorSuite as `com.termux.victor.styling`.
+
+- Long-press the terminal and choose **Style** to open the in-app picker. Victorious Neon (`#0B0F1A` background, `#00E5FF` cyan, `#FF2BD6` magenta) is the default selection in the colour list. Choosing it writes `~/.termux/colors.properties`. Choosing a font writes `~/.termux/font.ttf`. VictorSuite then reloads the style the same way Termux:Styling does.
+- **In-app always wins:** if the standalone Termux:Styling or VictorStyling app (`com.termux.styling`) is installed, the in-app picker is still used. There is no second launch path and no web-page fallback.
+- The standalone companion stays optional and stays in the catalog so a leftover APK can still be detected; it is not required.
+- Six fonts are vendored under `app/src/main/assets/styling/fonts/` (Cascadia Code, Fira Code, Hack, JetBrains Mono, Source Code Pro, Ubuntu Mono), each with a licence sidecar. The picker also has a Default (built-in font) option. Meslo and Victor Mono are left out because their licences were unclear or not clearly redistributable; other upstream fonts are left out to keep the APK smaller. See `THIRD_PARTY_NOTICES.md`.
+- Licence: GPLv3 for the picker, plus the font licences in `THIRD_PARTY_NOTICES.md`.

@@ -134,6 +134,14 @@
             android:theme="@style/Theme.AppCompat.NoActionBar" />
 
         <activity
+            android:name=".victor.styling.StyleActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:label="@string/vs_style_picker_title"
+            android:theme="@style/Theme.VictorStyling" />
+
+        <activity
             android:name=".victor.hak5.Hak5CompanionActivity"
             android:exported="false"
             android:label="@string/hak5_companion_title"

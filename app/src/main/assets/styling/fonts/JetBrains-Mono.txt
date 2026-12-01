@@ -1,0 +1,14 @@
+JetBrains Mono - A typeface for developers.
+
+https://www.jetbrains.com/lp/mono/
+
+The version used here is JetBrainsMono-Regular.ttf from:
+
+https://github.com/JetBrains/JetBrainsMono/releases/tag/v1.0.3
+
+----- Licence from the font file -----
+© 2000-2020 JetBrains s.r.o. Developed with drive and IntelliJ IDEA.
+Licensed under the Apache License, Version 2.0
+License URL: http://www.apache.org/licenses/LICENSE-2.0
+
+The full Apache License 2.0 text is in styling/licenses/APACHE-2.0.txt.
