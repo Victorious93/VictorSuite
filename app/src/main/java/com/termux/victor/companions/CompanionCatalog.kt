@@ -65,7 +65,9 @@ object CompanionCatalog {
         CompanionSpec(
             "api", "VictorAPI", "$OWNER/VictorAPI", "termux/termux-api",
             listOf("com.termux.api"),
-            "Android APIs (battery, clipboard, sensors...) for the shell.",
+            "Android APIs (battery, clipboard, sensors...) for the shell. Built into VictorSuite; turn it on in Settings and install the termux-api package for the scripts. A separate Termux:API APK is not required, and the in-app helper is used even if one is installed.",
+            builtIn = true,
+            inAppTakesPrecedence = true,
         ),
     )
 
