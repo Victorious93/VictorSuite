@@ -95,6 +95,9 @@ class CompanionAppsActivity : AppCompatActivity() {
         if (spec.id == "styling") {
             card.addView(text("Open it from the terminal: long-press and choose Style. The in-app picker is used even if Termux:Styling or VictorStyling is installed.", 12f, muted))
         }
+        if (spec.id == "api") {
+            card.addView(text("Turn it on in VictorSuite settings (Termux:API, built in; off by default) and install the termux-api package for the shell commands. The in-app helper targets VictorSuite even if a leftover com.termux.api APK is installed.", 12f, muted))
+        }
         val current = CompanionDetector.detect(spec, AndroidPackageLookup(this))
         if (current.state != CompanionState.NOT_INSTALLED) {
             val note = when (current.state) {

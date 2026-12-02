@@ -11,7 +11,7 @@ VictorSuite can work with seven optional companion apps, which are Victorious fo
 | VictorWidget | `Victorious93/VictorWidget` | termux/termux-widget | `com.termux.widget` | Yes |
 | VictorBoot (also built in, see below) | `Victorious93/VictorBoot` | termux/termux-boot | `com.termux.boot` | Yes |
 | VictorStyling (also built in, see below) | `Victorious93/VictorStyling` | termux/termux-styling | `com.termux.styling` | Yes |
-| VictorAPI | `Victorious93/VictorAPI` | termux/termux-api | `com.termux.api` | Yes |
+| VictorAPI (also built in, see below) | `Victorious93/VictorAPI` | termux/termux-api | `com.termux.api` | Yes |
 
 VictorTasker isn't on this list. It's built into DroidCommand AI (`core-tasker`) instead of being a Termux:Tasker fork.
 It still runs scripts from the Termux:Tasker folder `~/.termux/tasker/` through VictorSuite's `RUN_COMMAND`.
@@ -57,3 +57,14 @@ The colour and font picker from VictorStyling (GPLv3, derived from Termux:Stylin
 - The standalone companion stays optional and stays in the catalog so a leftover APK can still be detected; it is not required.
 - Six fonts are vendored under `app/src/main/assets/styling/fonts/` (Cascadia Code, Fira Code, Hack, JetBrains Mono, Source Code Pro, Ubuntu Mono), each with a licence sidecar. The picker also has a Default (built-in font) option. Meslo and Victor Mono are left out because their licences were unclear or not clearly redistributable; other upstream fonts are left out to keep the APK smaller. See `THIRD_PARTY_NOTICES.md`.
 - Licence: GPLv3 for the picker, plus the font licences in `THIRD_PARTY_NOTICES.md`.
+
+## VictorAPI is built into VictorSuite
+
+The Termux:API implementation is vendored as `:termux-api-lib` (`com.termux.api.*`) and runs inside the VictorSuite APK. A separate Termux:API or VictorAPI APK is not required.
+
+- **Settings toggle:** VictorSuite settings, **Termux:API (built in)**. **Off by default.** Turning it on enables the embedded components and starts the socket listener. Android still asks for each permission the first time a command needs it.
+- **Scripts:** install the `termux-api` package (`pkg install termux-api`) so the `termux-*` commands are on the PATH. VictorSuite installs its own helper into `$PREFIX/libexec` and retargets broadcasts to `com.termux/com.termux.api.TermuxApiReceiver` (Android 14+ compatible). Reopen VictorSuite after updating the package.
+- **In-app helper wins:** if a leftover `com.termux.api` APK is installed, the shell helper still talks to the embed inside VictorSuite.
+- The embed is currently pinned to Victorious93/VictorAPI `7f2b91e8` (from the historical `v0.53.0` / `6c8eaa22` pin). See `termux-api-lib/UPSTREAM.md`.
+- The standalone companion stays in the catalog so a leftover APK can still be detected; it is not required.
+- Licence: GPLv3 (upstream states GPLv3 in its README and does not ship a LICENSE file). See `THIRD_PARTY_NOTICES.md`.
