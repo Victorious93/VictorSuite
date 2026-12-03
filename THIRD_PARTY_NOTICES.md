@@ -9,7 +9,7 @@ unchanged; this file adds credits, it does not replace any of them.
 | Project | Authors | Licence | Source |
 |---|---|---|---|
 | Termux app (terminal, bootstrap, `RUN_COMMAND`) | Fredrik Fornwall and the Termux developers | GPLv3 (some parts Apache-2.0, see below) | https://github.com/termux/termux-app |
-| Termux:API (`termux-api-lib`) | Termux developers | GPLv3 | https://github.com/termux/termux-api |
+| Termux:API (`termux-api-lib`; via Victorious93/VictorAPI `7f2b91e8`) | Termux developers | GPLv3 (README; upstream has no LICENSE file) | https://github.com/termux/termux-api |
 | Termux:Boot (`com.termux.victor.boot`, boot runner; via the Victorious93/VictorBoot fork) | Termux developers | GPLv3 | https://github.com/termux/termux-boot |
 | Termux:Styling (`com.termux.victor.styling`, colour and font picker; via the Victorious93/VictorStyling fork) | Termux developers | GPLv3 | https://github.com/termux/termux-styling |
 | ZFileManager (base of the `z_file/` module) | zippo88888888 | Apache-2.0 | https://github.com/zippo88888888/ZFileManager |
@@ -18,6 +18,10 @@ unchanged; this file adds credits, it does not replace any of them.
 | libcore/ojluni (`com.termux.shared.file`) | The Android Open Source Project / Oracle | GPLv2 with Classpath exception | https://cs.android.com/android/platform/superproject/+/android-11.0.0_r3:libcore/ojluni/ |
 | libsuperuser (`StreamGobbler`) | Chainfire | Apache-2.0 | https://github.com/Chainfire/libsuperuser |
 | scrcpy (screen mirroring client; installed on the user's PC by the optional `pc/victor-pc-setup.sh --scrcpy` step, not bundled) | Genymobile (Romain Vimont and contributors) | Apache-2.0 | https://github.com/Genymobile/scrcpy |
+
+### Termux:API (`termux-api-lib`)
+
+The in-app Termux:API embed is a modified, vendored copy of [termux/termux-api](https://github.com/termux/termux-api) (currently pinned to the Victorious93/VictorAPI tip `7f2b91e8af23035138cb4fdf00de305259601824`). Upstream **states GPLv3 in its README** and does **not** ship a `LICENSE` file in the tree. VictorSuite treats that code as GPLv3, keeps original copyright notices in the source files, and records the licence here. Local embed changes (the Settings toggle, disabled-by-default components, and the helper retarget to `com.termux`) are described in `termux-api-lib/UPSTREAM.md`.
 
 ### scrcpy (Genymobile)
 

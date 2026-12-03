@@ -46,7 +46,7 @@ VictorSuite is a Termux fork (keeps `applicationId com.termux` and the `RUN_COMM
 | `terminal-emulator` | Pure-Java/JNI VT100/xterm terminal state machine; no Android UI dependencies. |
 | `terminal-view` | Android `View` that renders a `TerminalEmulator` and handles input. Depends on `:terminal-emulator`. |
 | `termux-shared` | Shared utilities used by both `:app` and companion Termux apps (file utils, logger, settings, crash handling, JNI helpers, local Unix socket). |
-| `termux-api-lib` | Vendored copy of the Termux:API app (`termux/termux-api` v0.53.0, GPLv3) built as a library so it runs inside the `com.termux` APK. See "Embedded Termux:API" below and `termux-api-lib/UPSTREAM.md`. |
+| `termux-api-lib` | Vendored copy of the Termux:API app (`termux/termux-api` via Victorious93/VictorAPI `7f2b91e8`, GPLv3) built as a library so it runs inside the `com.termux` APK. See "Embedded Termux:API" below and `termux-api-lib/UPSTREAM.md`. |
 | `app` | The main application. Contains all VictorSuite additions under `com.termux.victor`. |
 
 ### `app` source layout
