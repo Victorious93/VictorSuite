@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/vs_neon_bg"
+    android:padding="0dp">
+
+    <LinearLayout
+        android:id="@+id/vs_widget_top_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/vs_neon_bg"
+        android:orientation="horizontal"
+        android:padding="6dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_weight="2.0"
+            android:text="@string/vs_widget_title"
+            android:textColor="@color/vs_neon_cyan"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/vs_widget_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/vs_widget_top_row"
+        android:background="@color/vs_neon_bg"
+        android:divider="@color/vs_neon_surface"
+        android:dividerHeight="1px" />
+
+    <TextView
+        android:id="@+id/vs_widget_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/vs_widget_top_row"
+        android:background="@color/vs_neon_bg"
+        android:padding="6dp"
+        android:text="@string/vs_widget_no_scripts"
+        android:textColor="@color/vs_neon_muted" />
+
+    <ImageButton
+        android:id="@+id/vs_widget_refresh"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentTop="true"
+        android:backgroundTint="@color/vs_neon_bg"
+        android:contentDescription="@string/vs_widget_refresh"
+        android:src="@android:drawable/stat_notify_sync"
+        android:tint="@color/vs_neon_magenta" />
+
+</RelativeLayout>

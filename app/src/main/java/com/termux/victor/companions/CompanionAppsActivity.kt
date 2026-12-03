@@ -98,11 +98,15 @@ class CompanionAppsActivity : AppCompatActivity() {
         if (spec.id == "api") {
             card.addView(text("Turn it on in VictorSuite settings (Termux:API, built in; off by default) and install the termux-api package for the shell commands. The in-app helper targets VictorSuite even if a leftover com.termux.api APK is installed.", 12f, muted))
         }
+        if (spec.id == "widget") {
+            card.addView(text("Add the VictorSuite widget from your launcher, or create a pinned shortcut. Scripts go in ~/.shortcuts, and ~/.shortcuts/tasks run in the background. If Termux:Widget or VictorWidget is also installed, both widgets can sit on the home screen; they belong to different packages.", 12f, muted))
+        }
         val current = CompanionDetector.detect(spec, AndroidPackageLookup(this))
         if (current.state != CompanionState.NOT_INSTALLED) {
-            val note = when (current.state) {
-                CompanionState.SIGNATURE_MISMATCH -> "A leftover ${current.packageId} is installed with a different signing key. It is unused."
-                else -> "A leftover ${current.packageId} is installed; the in-app feature is used instead."
+            val note = when {
+                current.state == CompanionState.SIGNATURE_MISMATCH -> "A leftover ${current.packageId} is installed with a different signing key. It is unused."
+                spec.inAppTakesPrecedence -> "A leftover ${current.packageId} is installed; the in-app feature is used instead."
+                else -> "A leftover ${current.packageId} is also installed. Both can be used; they are separate apps."
             }
             card.addView(text(note, 12f, muted))
         }

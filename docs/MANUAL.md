@@ -285,3 +285,17 @@ VictorSuite can expose Android APIs (battery, clipboard, sensors, location, and 
 - Android asks for each permission the first time a command needs it.
 - The bundled helper talks to VictorSuite itself, even if a leftover `com.termux.api` app is installed.
 - Licence: GPLv3, derived from Termux:API. See `THIRD_PARTY_NOTICES.md`.
+
+## Home-screen shortcuts (built in)
+
+VictorSuite can put your `~/.shortcuts` scripts on the home screen. You do not need the separate VictorWidget or Termux:Widget app.
+
+1. Create the folder: `mkdir -p ~/.shortcuts ~/.shortcuts/tasks ~/.shortcuts/icons`.
+2. Put a script in `~/.shortcuts` (it opens a terminal session) or in `~/.shortcuts/tasks` (it runs in the background). Optional icon: `~/.shortcuts/icons/<script-name>.png`.
+3. Long-press the home screen, choose Widgets, and add **VictorSuite shortcuts**. Or use your launcher's shortcut picker and choose **VictorSuite shortcut**, then pick the script. On Android 8+ the app can also request a pinned shortcut.
+4. Tap a row to run it. Tap the refresh control on the widget after you add or remove scripts. The list also refreshes when the phone starts or when VictorSuite is updated.
+
+- A shortcut will not run if it is outside `~/.shortcuts` or `~/.termux`, or if a pinned shortcut's token does not match (remove it and add it again).
+- If Termux:Widget or VictorWidget (`com.termux.widget`) is also installed, both widgets can appear on the home screen. They belong to different packages and do not share tokens.
+- On Android 11 or later you can also add the same scripts as Device Controls from the power menu.
+- Licence: GPLv3, derived from Termux:Widget. See `THIRD_PARTY_NOTICES.md`.
