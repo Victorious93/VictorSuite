@@ -11,6 +11,8 @@
 - [x] Existing phone-side shell broker requires a trusted caller and per-request owner approval; DroidCommand's routing merged in [DroidCommand-AI #380](https://github.com/Victorious93/droidcommand-AI/pull/380).
 - [x] VictorBoot `~/.termux/boot` runner built into VictorSuite (`com.termux.victor.boot`), Settings toggle on by default, standalone `com.termux.boot` takes precedence to avoid double runs — [PR #129](https://github.com/Victorious93/VictorSuite/pull/129), merged as `293a9d9`. Device boot runs are not claimed as verified here.
 - [x] VictorStyling colour and font picker built into VictorSuite (`com.termux.victor.styling`); long-press Style uses the in-app picker even if `com.termux.styling` is installed — [PR #130](https://github.com/Victorious93/VictorSuite/pull/130), merged as `41f4925`. Six fonts are bundled (Cascadia Code, Fira Code, Hack, JetBrains Mono, Source Code Pro, Ubuntu Mono) plus the Default built-in font option; all colour schemes are kept. A Style session on a device and actual font rendering are not claimed as verified here.
+- [x] Termux:API embed (`termux-api-lib` / `TermuxApiEmbed`) updated from `v0.53.0` / `6c8eaa22` to Victorious93/VictorAPI `7f2b91e8` — [PR #131](https://github.com/Victorious93/VictorSuite/pull/131), merged as `d3f7e57`. No new manifest permissions. Device `termux-*` commands are not claimed as verified here.
+- [x] VictorWidget home-screen shortcuts built into VictorSuite (`com.termux.victor.widget`); list widget, pinned/static shortcuts, and Device Controls on Android 11+ (this PR). Standalone `com.termux.widget` can coexist. Device widget use is not claimed as verified here.
 
 ## P0 — Real Android verification (not proven by green CI)
 
@@ -29,10 +31,10 @@
 | [VictorX11](https://github.com/Victorious93/VictorX11) | ABI, standalone cert pin, X11 launch |
 | [VictorGUI](https://github.com/Victorious93/VictorGUI) | GUI plugin package/shared-user/signature |
 | [VictorFloat](https://github.com/Victorious93/VictorFloat) | Floating terminal, overlay permission |
-| [VictorWidget](https://github.com/Victorious93/VictorWidget) | Home-screen shortcuts and scoped execution |
+| [VictorWidget](https://github.com/Victorious93/VictorWidget) | Home-screen shortcuts and scoped execution. **In-app widget is in VictorSuite (this PR).** The standalone repo remains; both providers can coexist. Device use is still untested. |
 | [VictorBoot](https://github.com/Victorious93/VictorBoot) | Boot-time scripts with clear consent. **In-app runner is in VictorSuite (PR #129).** The standalone repo remains for a leftover APK. |
 | [VictorStyling](https://github.com/Victorious93/VictorStyling) | Themes/fonts and compatibility. **In-app picker is in VictorSuite (PR #130).** The standalone repo remains for a leftover APK. Device Style use is still untested. |
-| [VictorAPI](https://github.com/Victorious93/VictorAPI) | Audit overlap with bundled Termux API. **In-app embed is in VictorSuite (`termux-api-lib`, this PR), pinned to `7f2b91e8`.** The standalone repo remains for a leftover APK. Device API commands are still untested. |
+| [VictorAPI](https://github.com/Victorious93/VictorAPI) | Audit overlap with bundled Termux API. **In-app embed is in VictorSuite (`termux-api-lib`, PR #131), pinned to `7f2b91e8`.** The standalone repo remains for a leftover APK. Device API commands are still untested. |
 
 - [ ] Audit each fork (source, upstream license, dependencies, exports, package ID, `sharedUserId`, signature, target SDK) **before** changing build identities.
 - [ ] Establish reproducible tests/CI, artifact signing, provenance, independently verifiable signing fingerprints and GitHub releases.

@@ -1503,4 +1503,25 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="vs_style_applied_colors">Colour theme applied.</string>
     <string name="vs_style_applied_font">Font applied.</string>
     <string name="vs_style_no_license">No licence text is bundled for this item.</string>
+
+    <string name="vs_widget_title">VictorSuite</string>
+    <string name="vs_widget_name">VictorSuite shortcuts</string>
+    <string name="vs_widget_create_title">VictorSuite shortcut</string>
+    <string name="vs_widget_create_hint">Scripts in ~/.shortcuts. Scripts in ~/.shortcuts/tasks run in the background.</string>
+    <string name="vs_widget_controls_label">VictorSuite shortcuts</string>
+    <string name="vs_widget_no_scripts">No files in\n~/.shortcuts</string>
+    <string name="vs_widget_refresh">Refresh</string>
+    <string name="vs_widget_refreshed">VictorSuite widgets refreshed: %1$s</string>
+    <string name="vs_widget_bad_token">This shortcut is invalid — remove it and add it again.</string>
+    <string name="vs_widget_executing_task">Executing task: \"%1$s\"</string>
+    <string name="vs_widget_msg_absolute_path">Executable path: \"%1$s\"</string>
+    <string name="vs_widget_msg_icon_path">Icon path: \"%1$s\"</string>
+    <string name="vs_widget_error_empty_executable">The executable is empty.</string>
+    <string name="vs_widget_error_path_not_allowed">A shortcut can only run if it is under: %1$s</string>
+    <string name="vs_widget_error_icon_path_not_allowed">The icon is not under an allowed directory.</string>
+    <string name="vs_widget_error_icon_not_regular">The icon file is not a regular file but is a \"%1$s\".</string>
+    <string name="vs_widget_icon_used">Using file at `%1$s` as the shortcut icon.</string>
+    <string name="vs_widget_request_pin">Requesting a pinned shortcut for \"%1$s\"</string>
+    <string name="vs_widget_create_failed">Failed to create a shortcut for \"%1$s\"</string>
+    <string name="vs_widget_plugin_api_help">VictorSuite built-in shortcuts. Scripts must live in ~/.shortcuts (or ~/.shortcuts/tasks for background tasks).</string>
 </resources>
