@@ -291,6 +291,95 @@ class ShellBrokerTest {
         assertFalse(all.contains("SECRET")); assertTrue(all.contains("approved")); assertTrue(all.contains("closed"))
     }
 
+    // ------------------------------------------------------------------ lifecycle (JVM, fake processes)
+    // These exercise the broker's own bookkeeping across repeated and interrupted sessions. They do NOT prove
+    // Binder death handling, process restart, or real shell cleanup; those remain device-only (see
+    // docs/SHELL_BROKER_DEVICE_VERIFICATION.md).
+    private fun awaitStarted(r: Rig, n: Int) {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
+        while (r.procs.started.size < n && System.nanoTime() < deadline) Thread.sleep(5)
+        assertTrue("process $n was never started", r.procs.started.size >= n)
+    }
+
+    @Test fun manySequentialSessionsReuseTheSingleSlotAndEachGetsItsOwnProcess() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL), t = BrokerTimeouts(maxSessions = 1))
+        for (i in 1..10) {
+            val s = Sink()
+            assertTrue("open #$i", r.broker.open(10001, req("seq-$i"), s) is OpenAck.Accepted)
+            assertTrue(s.awaitState(SessionState.OPEN)); awaitStarted(r, i)
+            r.procs.started[i - 1].l.onExit(0)
+            assertTrue(s.awaitState(SessionState.CLOSED)); assertEquals(0, s.exit)
+        }
+        assertEquals(10, r.procs.started.size)
+        assertTrue(r.broker.liveSessions().isEmpty())
+    }
+
+    @Test fun aSessionIdCannotBeReusedAfterItClosed() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL)); val s = Sink()
+        r.broker.open(10001, req("once"), s); assertTrue(s.awaitState(SessionState.OPEN))
+        assertNull(r.broker.close(10001, "once", "done")); assertTrue(s.awaitState(SessionState.CLOSED))
+        assertEquals(RejectCode.DUPLICATE, (r.broker.open(10001, req("once"), Sink()) as OpenAck.Rejected).code)
+    }
+
+    @Test fun lateProcessCallbacksAfterCloseAreDropped() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL)); val s = Sink()
+        r.broker.open(10001, req(), s); assertTrue(s.awaitState(SessionState.OPEN)); awaitStarted(r, 1)
+        val p = r.procs.started.single()
+        assertNull(r.broker.close(10001, "term-1", "owner closed")); assertTrue(s.awaitState(SessionState.CLOSED))
+        val statesBefore = s.states.size
+        p.l.onOutput("ghost".toByteArray(), Channel.TTY); p.l.onExit(9)
+        assertEquals("", s.text()); assertNull(s.exit); assertEquals(statesBefore, s.states.size)
+    }
+
+    @Test fun closeIsIdempotent() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL)); val s = Sink()
+        r.broker.open(10001, req(), s); assertTrue(s.awaitState(SessionState.OPEN))
+        assertNull(r.broker.close(10001, "term-1", "a")); assertNull(r.broker.close(10001, "term-1", "b"))
+        assertEquals(1, s.states.count { it.first == SessionState.CLOSED })
+    }
+
+    @Test fun closingWhileAwaitingApprovalNeverStartsAProcess() {
+        val latch = CountDownLatch(1); val r = Rig(CERT, setOf(Scope.TERMINAL), gate = Gate(Decision.APPROVED, latch)); val s = Sink()
+        r.broker.open(10001, req(), s)
+        while (r.gate.prompts.isEmpty()) Thread.sleep(5)
+        assertNull(r.broker.close(10001, "term-1", "caller gave up")); assertTrue(s.awaitState(SessionState.CLOSED))
+        latch.countDown(); Thread.sleep(100)                                                    // the late "approve" must not win
+        assertTrue(r.procs.started.isEmpty()); assertFalse(s.states.any { it.first == SessionState.OPEN })
+    }
+
+    @Test fun revokeCallerEndsEveryLiveSessionKillsEveryProcessAndDropsLateOutput() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL, Scope.ONESHOT)); val a = Sink(); val b = Sink()
+        r.broker.open(10001, req("a"), a); r.broker.open(10001, req("b", Mode.ONESHOT, command = "sleep 99"), b)
+        assertTrue(a.awaitState(SessionState.OPEN)); assertTrue(b.awaitState(SessionState.OPEN)); awaitStarted(r, 2)
+        r.broker.revokeCaller("ai.droidcommand.app")
+        assertTrue(a.awaitState(SessionState.REVOKED)); assertTrue(b.awaitState(SessionState.REVOKED))
+        assertTrue(r.procs.started.all { it.killed }); assertTrue(r.broker.liveSessions().isEmpty())
+        r.procs.started.forEach { it.l.onOutput("late".toByteArray(), Channel.TTY); it.l.onExit(0) }
+        assertEquals("", a.text()); assertEquals("", b.text()); assertNull(a.exit); assertNull(b.exit)
+        assertEquals(RejectCode.NO_SUCH_SESSION, r.broker.input(10001, "a", "x".toByteArray()))
+    }
+
+    @Test fun afterRevokeCallerAFreshRequestFromStillTrustedCallerIsServed() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL)); val a = Sink()
+        r.broker.open(10001, req("a"), a); assertTrue(a.awaitState(SessionState.OPEN))
+        r.broker.revokeCaller("ai.droidcommand.app"); assertTrue(a.awaitState(SessionState.REVOKED))
+        val b = Sink(); assertTrue(r.broker.open(10001, req("b"), b) is OpenAck.Accepted); assertTrue(b.awaitState(SessionState.OPEN))
+    }
+
+    @Test fun revokeAllFreesCapacityForNewSessions() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL), t = BrokerTimeouts(maxSessions = 1)); val a = Sink()
+        r.broker.open(10001, req("a"), a); assertTrue(a.awaitState(SessionState.OPEN))
+        assertEquals(RejectCode.BUSY, (r.broker.open(10001, req("b"), Sink()) as OpenAck.Rejected).code)
+        r.broker.revokeAll(); assertTrue(a.awaitState(SessionState.REVOKED))
+        val c = Sink(); assertTrue(r.broker.open(10001, req("c"), c) is OpenAck.Accepted); assertTrue(c.awaitState(SessionState.OPEN))
+    }
+
+    @Test fun aRejectedOpenDoesNotConsumeCapacity() {
+        val r = Rig(CERT, setOf(Scope.TERMINAL), t = BrokerTimeouts(maxSessions = 1))
+        repeat(5) { assertTrue(r.broker.open(10002, req("bad-$it"), Sink()) is OpenAck.Rejected) }   // untrusted uid
+        val s = Sink(); assertTrue(r.broker.open(10001, req("good"), s) is OpenAck.Accepted); assertTrue(s.awaitState(SessionState.OPEN))
+    }
+
     @Test fun capacityIsBounded() {
         val r = Rig(CERT, setOf(Scope.TERMINAL), t = BrokerTimeouts(maxSessions = 1)); val s = Sink()
         r.broker.open(10001, req("a"), s); assertTrue(s.awaitState(SessionState.OPEN))
