@@ -24,4 +24,11 @@
         <item name="android:colorAccent">@color/vs_neon_cyan</item>
         <item name="android:backgroundDimEnabled">true</item>
     </style>
+
+    <!-- Transparent, no light flash when a pinned shortcut starts. -->
+    <style name="Theme.VictorWidget.Launch" parent="android:Theme.NoDisplay">
+        <item name="android:windowBackground">@color/vs_neon_bg</item>
+        <item name="android:colorBackground">@color/vs_neon_bg</item>
+    </style>
 </resources>
+
