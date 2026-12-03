@@ -141,6 +141,54 @@
             android:label="@string/vs_style_picker_title"
             android:theme="@style/Theme.VictorStyling" />
 
+        <!-- VictorSuite: built-in shortcuts widget (port of VictorWidget / Termux:Widget, GPLv3) -->
+        <receiver
+            android:name=".victor.widget.WidgetProvider"
+            android:exported="false"
+            android:label="@string/vs_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vs_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".victor.widget.ControlExecutorReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".victor.widget.CreateShortcutActivity"
+            android:exported="true"
+            android:label="@string/vs_widget_create_title"
+            android:theme="@style/Theme.VictorStyling">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".victor.widget.LaunchShortcutActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity="com.termux.victor.widget.LaunchShortcutActivity"
+            android:theme="@style/Theme.VictorWidget.Launch" />
+        <service
+            android:name=".victor.widget.WidgetRemoteViewsService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <service
+            android:name=".victor.widget.WidgetControlsService"
+            android:exported="true"
+            android:label="@string/vs_widget_controls_label"
+            android:permission="android.permission.BIND_CONTROLS"
+            tools:targetApi="r">
+            <intent-filter>
+                <action android:name="android.service.controls.ControlsProviderService" />
+            </intent-filter>
+        </service>
+
         <activity
             android:name=".victor.hak5.Hak5CompanionActivity"
             android:exported="false"
@@ -446,6 +494,8 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.MY_PACKAGE_UNSUSPENDED" />
             </intent-filter>
         </receiver>
         <!-- VictorSuite add: built-in boot runner (port of VictorBoot / Termux:Boot, GPLv3) -->

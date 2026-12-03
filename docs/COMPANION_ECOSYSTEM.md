@@ -8,7 +8,7 @@ VictorSuite can work with seven optional companion apps, which are Victorious fo
 | VictorX11 | `Victorious93/VictorX11` | termux/termux-x11 | `com.termux.x11` | No |
 | VictorGUI | `Victorious93/VictorGUI` | termux/termux-gui | `com.termux.gui` | Yes |
 | VictorFloat | `Victorious93/VictorFloat` | termux/termux-float | `com.termux.window` | Yes |
-| VictorWidget | `Victorious93/VictorWidget` | termux/termux-widget | `com.termux.widget` | Yes |
+| VictorWidget (also built in, see below) | `Victorious93/VictorWidget` | termux/termux-widget | `com.termux.widget` | Yes |
 | VictorBoot (also built in, see below) | `Victorious93/VictorBoot` | termux/termux-boot | `com.termux.boot` | Yes |
 | VictorStyling (also built in, see below) | `Victorious93/VictorStyling` | termux/termux-styling | `com.termux.styling` | Yes |
 | VictorAPI (also built in, see below) | `Victorious93/VictorAPI` | termux/termux-api | `com.termux.api` | Yes |
@@ -68,3 +68,15 @@ The Termux:API implementation is vendored as `:termux-api-lib` (`com.termux.api.
 - The embed is currently pinned to Victorious93/VictorAPI `7f2b91e8` (from the historical `v0.53.0` / `6c8eaa22` pin). See `termux-api-lib/UPSTREAM.md`.
 - The standalone companion stays in the catalog so a leftover APK can still be detected; it is not required.
 - Licence: GPLv3 (upstream states GPLv3 in its README and does not ship a LICENSE file). See `THIRD_PARTY_NOTICES.md`.
+
+## VictorWidget is built into VictorSuite
+
+The home-screen shortcut widget from VictorWidget (GPLv3, derived from Termux:Widget) is ported into VictorSuite as `com.termux.victor.widget`.
+
+- Add the **VictorSuite shortcuts** widget from your launcher, or use the system shortcut picker / pin a shortcut. Scripts live in `~/.shortcuts`. Scripts in `~/.shortcuts/tasks` run in the background via VictorSuite's own `TermuxService`. Optional icons go in `~/.shortcuts/icons/<name>.png`.
+- Execution is refused unless the canonical path is under `~/.shortcuts` or `~/.termux`, the file is a regular readable and executable file, and (for pinned or static shortcuts) the intent carries a token issued by VictorSuite.
+- Widgets refresh on boot, when VictorSuite is updated or unsuspended, and when you tap the refresh button on the widget.
+- On Android 11 or later, the same scripts can also appear in Device Controls (the power-menu controls sheet). This is compiled against API 30 and has no effect on older devices. VictorSuite's `minSdk` is 23 and `targetSdk` is 28; the service is still declared so Android 11+ devices can bind it.
+- **Coexistence:** if the standalone Termux:Widget or VictorWidget app (`com.termux.widget`) is installed, both widgets can be on the home screen. They are separate `AppWidgetProvider`s in different packages and do not share shortcut tokens. You do not need the standalone APK.
+- The standalone companion stays in the catalog so a leftover APK can still be detected; it is not required.
+- Licence: GPLv3, see `LICENSE.md` and `THIRD_PARTY_NOTICES.md`.
