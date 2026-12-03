@@ -273,3 +273,15 @@ VictorSuite can change the terminal colour theme and font from inside the app. Y
 - If the separate VictorStyling (`com.termux.styling`) app is installed, the in-app picker is still used.
 - The side-menu Font settings remain a separate way to copy a font file; Style is the bundled picker for both colours and fonts.
 - Licence: GPLv3, derived from Termux:Styling. Font licences are listed in `THIRD_PARTY_NOTICES.md`.
+
+## Termux:API (built in)
+
+VictorSuite can expose Android APIs (battery, clipboard, sensors, location, and so on) to shell commands. This is built in; you do not need the separate Termux:API or VictorAPI app.
+
+1. In VictorSuite settings, turn on **Termux:API (built in)**. It is **off by default**.
+2. In the terminal, install the scripts: `pkg install termux-api`.
+3. Reopen VictorSuite if you just installed or updated that package, then run a command such as `termux-battery-status`.
+
+- Android asks for each permission the first time a command needs it.
+- The bundled helper talks to VictorSuite itself, even if a leftover `com.termux.api` app is installed.
+- Licence: GPLv3, derived from Termux:API. See `THIRD_PARTY_NOTICES.md`.
