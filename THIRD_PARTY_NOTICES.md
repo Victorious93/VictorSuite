@@ -12,12 +12,19 @@ unchanged; this file adds credits, it does not replace any of them.
 | Termux:API (`termux-api-lib`; via Victorious93/VictorAPI `7f2b91e8`) | Termux developers | GPLv3 (README; upstream has no LICENSE file) | https://github.com/termux/termux-api |
 | Termux:Boot (`com.termux.victor.boot`, boot runner; via the Victorious93/VictorBoot fork) | Termux developers | GPLv3 | https://github.com/termux/termux-boot |
 | Termux:Styling (`com.termux.victor.styling`, colour and font picker; via the Victorious93/VictorStyling fork) | Termux developers | GPLv3 | https://github.com/termux/termux-styling |
+| Termux:Widget (`com.termux.victor.widget`, home-screen shortcuts; via the Victorious93/VictorWidget fork) | Termux developers | GPLv3 | https://github.com/termux/termux-widget |
 | ZFileManager (base of the `z_file/` module) | zippo88888888 | Apache-2.0 | https://github.com/zippo88888888/ZFileManager |
 | ZeroTermux (`com.termux.zerocore` code, now `com.termux.victor`; drawer tools, management features) | hanxinhao000 | GPLv3 only | https://github.com/hanxinhao000/ZeroTermux |
 | Terminal Emulator for Android (`terminal-view`, `terminal-emulator`) | Jack Palevich | Apache-2.0 | https://github.com/jackpal/Android-Terminal-Emulator |
 | libcore/ojluni (`com.termux.shared.file`) | The Android Open Source Project / Oracle | GPLv2 with Classpath exception | https://cs.android.com/android/platform/superproject/+/android-11.0.0_r3:libcore/ojluni/ |
 | libsuperuser (`StreamGobbler`) | Chainfire | Apache-2.0 | https://github.com/Chainfire/libsuperuser |
 | scrcpy (screen mirroring client; installed on the user's PC by the optional `pc/victor-pc-setup.sh --scrcpy` step, not bundled) | Genymobile (Romain Vimont and contributors) | Apache-2.0 | https://github.com/Genymobile/scrcpy |
+
+### Termux:Widget (`com.termux.victor.widget`)
+
+The in-app shortcuts widget is a modified, vendored copy of [termux/termux-widget](https://github.com/termux/termux-widget) (via [Victorious93/VictorWidget](https://github.com/Victorious93/VictorWidget)), licensed under GPLv3. Local changes include the `com.termux.victor.widget` package, a dark neon widget UI, execution through VictorSuite's own `TermuxService`, and a token stored in VictorSuite preferences rather than a `com.termux.widget` package context.
+
+`NaturalOrderComparator` is Copyright (C) 2003 Pierre-Luc Paour, based on work by Martin Pool, provided under the zlib-style licence included in that source file (as-is, with the three redistribution conditions). Termux altered it to a static case-insensitive `compare` method.
 
 ### Termux:API (`termux-api-lib`)
 

@@ -48,7 +48,9 @@ object CompanionCatalog {
         CompanionSpec(
             "widget", "VictorWidget", "$OWNER/VictorWidget", "termux/termux-widget",
             listOf("com.termux.widget"),
-            "Home-screen shortcuts to scripts in ~/.shortcuts.",
+            "Home-screen shortcuts to scripts in ~/.shortcuts (and ~/.shortcuts/tasks for background). Built into VictorSuite; add the VictorSuite widget or pin a shortcut from your launcher. A separate APK is not required. If Termux:Widget or VictorWidget is also installed, both can appear on the home screen — they are separate providers.",
+            builtIn = true,
+            inAppTakesPrecedence = false,
         ),
         CompanionSpec(
             "boot", "VictorBoot", "$OWNER/VictorBoot", "termux/termux-boot",

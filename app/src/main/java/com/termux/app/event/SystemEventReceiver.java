@@ -15,6 +15,7 @@ import com.termux.shared.termux.TermuxUtils;
 import com.termux.shared.termux.file.TermuxFileUtils;
 import com.termux.shared.termux.shell.command.environment.TermuxShellEnvironment;
 import com.termux.shared.termux.shell.TermuxShellManager;
+import com.termux.victor.widget.WidgetProvider;
 
 public class SystemEventReceiver extends BroadcastReceiver {
 
@@ -40,6 +41,11 @@ public class SystemEventReceiver extends BroadcastReceiver {
         switch (action) {
             case Intent.ACTION_BOOT_COMPLETED:
                 onActionBootCompleted(context, intent);
+                WidgetProvider.refreshAll(context);
+                break;
+            case Intent.ACTION_MY_PACKAGE_REPLACED:
+            case Intent.ACTION_MY_PACKAGE_UNSUSPENDED:
+                WidgetProvider.refreshAll(context);
                 break;
             case Intent.ACTION_PACKAGE_ADDED:
             case Intent.ACTION_PACKAGE_REMOVED:
