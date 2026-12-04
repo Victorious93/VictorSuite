@@ -21,14 +21,15 @@ compatibility and APK production still require an authorized smoke build.
 
 Schema version 1 is an initial machine-readable inventory for future
 DroidCommand Forge integration. A consumer must not promote the
-present_unverified state to build-ready. The diagnostic is currently a
-checkout CLI, not a menu action or packaged installer.
+present_unverified state to build-ready. The diagnostic is included in the AI Coding Agents pack. After the owner
+installs that pack, run `python3 "$PREFIX/bin/vsbuild_doctor.py" --api 36 --build-tools 36.0.0`.
+No SDK is installed by this diagnostic.
 
 ## Remaining work
 - Verify ARM64-native or compatible build tooling and package provenance.
 - Add explicit, pinned toolchain installation with storage/network approval.
 - Validate JDK/Gradle/AGP/NDK compatibility with real project builds.
-- Package the diagnostic and expose it through existing VictorSuite IPC.
+- Verify pack installation on-device and invoke the installed diagnostic through existing VictorSuite IPC.
 - Route verified Android/PC build results to DroidCommand Forge; no duplicate
   fleet scheduler. Test on rooted and unrooted physical phones.
 - Preserve existing VictorSuite terminal, permissions, and signing policy.
