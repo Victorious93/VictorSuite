@@ -77,10 +77,10 @@ pkg install -y python git >/dev/null 2>&1 || warn "could not install python/git 
 
 # --- 3. helpers into $PREFIX/bin -------------------------------------------
 for f in vsphone vstoken; do install -m 755 "$HERE/$f" "$PREFIX/bin/$f"; done
-install -m 644 "$HERE/vsbuild_doctor.py" "$PREFIX/bin/vsbuild_doctor.py"
+for f in vsbuild_doctor.py vsbuild_smoke.py; do install -m 644 "$HERE/$f" "$PREFIX/bin/$f"; done
 mkdir -p "$CFG"; chmod 700 "$CFG"
 [ -f "$CFG/vstoken.json" ] || install -m 600 "$HERE/vstoken.example.json" "$CFG/vstoken.json"
-log "Installed vsphone, vstoken and vsbuild_doctor.py; router config: $CFG/vstoken.json (router is OFF until you enable it)"
+log "Installed vsphone, vstoken, vsbuild_doctor.py and vsbuild_smoke.py; router config: $CFG/vstoken.json (router is OFF until you enable it)"
 
 # --- 4. keys (local only, mode 600) ----------------------------------------
 store_key() { # tool VAR prompt

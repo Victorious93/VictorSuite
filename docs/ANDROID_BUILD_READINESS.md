@@ -36,3 +36,13 @@ No SDK is installed by this diagnostic.
 
 Reference: https://github.com/Sanuu7/AndroidHarness (documented on-device
 Android build tooling). Original implementation; no upstream code copied.
+
+## Disposable APK execution smoke test
+
+After installing the owner-selected AI Coding Agents pack and a trusted SDK/JDK:
+
+```sh
+python3 "$PREFIX/bin/vsbuild_smoke.py" --sdk "$ANDROID_HOME" --jdk "$JAVA_HOME" --api 36 --build-tools 36.0.0
+```
+
+This runs javac, D8, AAPT2, ZIP alignment, disposable-key signing, signature verification and ZIP integrity checks against a fixed minimal Java Activity. It requires no project checkout, Gradle, downloads or root. It never installs an APK, uses production keys or retains the temporary APK/keystore. The JSON report includes the APK digest and size on success; failures identify a stage, not arbitrary compiler output. The selected executables must be trusted; this is not a sandbox. An ARM phone may lack compatible native Android SDK binaries. A host CI smoke pass does not prove ARM Android execution, Gradle compatibility, or installation. The existing build workflow is extended to test the real SDK on its Linux runner; fixture tests exercise orchestration only. No automatic remote invocation is wired yet.
