@@ -31,7 +31,7 @@ public class AiAgentsPackClickConfig extends BaseMenuClickConfig {
     private static final String SCRIPT_ASSET = "ai-agents-pack.sh";
     /** Everything the pack script needs next to it in ~/.victorsuite-ai-agents/. */
     private static final String[] ASSETS = {
-        "ai-agents-pack.sh", "ai-cli-setup.sh", "vsphone", "vstoken", "vstoken.example.json"};
+        "ai-agents-pack.sh", "ai-cli-setup.sh", "vsphone", "vstoken", "vstoken.example.json", "vsbuild_doctor.py"};
     private static final String DIR = ".victorsuite-ai-agents";
 
     @Override
