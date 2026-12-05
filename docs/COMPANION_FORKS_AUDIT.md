@@ -18,7 +18,7 @@ Part of P1 in [FLEET_REMAINING_WORK.md](FLEET_REMAINING_WORK.md). **Read-only.**
 | VictorStyling | `com.termux.styling` | `com.termux` | 28 | 2025-06-26 | 0 | `LICENSE.md` (GPLv3 only) |
 | VictorWidget | `com.termux.widget` | `${TERMUX_PACKAGE_NAME}` | 28 | 2026-01-11 | 5 | `LICENSE.md` (GPLv3 only) |
 | VictorGUI | `com.termux.gui` | `com.termux` | 31 / 34 | 2025-06-26 | 2 | `LICENSE` (GPLv3) |
-| VictorX11 | `com.termux.x11` | `com.termux` in `sharedUid` flavor; `android.uid.system` in `shell-loader` manifest | 34 default, 28 in `sharedUid` | 2026-12-01 | 0 in `lorie-app` main manifest | `LICENSE` (GPLv3) |
+| VictorX11 | `com.termux.x11` | `com.termux` in `sharedUid` flavor only | 34 default, 28 in `sharedUid` | 2026-12-01 | 5 (2 activities, 1 accessibility service, 2 unguarded receivers) | `LICENSE` (GPLv3) |
 
 "Exported components" counts `android:exported="true"` in the main app manifest only. It does not say whether each one is permission-guarded. VictorAPI's two `android:permission` guards seen in the grep (`sharedfiles.READ_WRITE` and the notification-listener binding) were not mapped to specific components.
 
@@ -31,12 +31,23 @@ Part of P1 in [FLEET_REMAINING_WORK.md](FLEET_REMAINING_WORK.md). **Read-only.**
    - Consequence: **do not pin or trust any certificate from these repos' default builds.** A key whose password is public proves nothing about who built an APK. This matches the pin-after-first-install design in #125, but a published, independently verifiable release key is still needed.
 3. **Third-party build dependency.** VictorAPI, VictorFloat and VictorWidget depend on `com.termux.termux-app:termux-shared:8aca6dbbf4` from JitPack. That artifact is built and hosted outside this account.
 4. **Staleness.** VictorFloat (2025-10-29), VictorStyling and VictorGUI (2025-06-26) have had no commit in 5 to 17 months. VictorX11 is actively updated (dependency bumps).
-5. **Different SDK/UID model.** VictorGUI targets 31/34 and VictorX11's default flavor targets 34. The tracker's requirement to verify shared-user plugins against an unrelated signing certificate applies directly, since `sharedUserId="com.termux"` only installs next to an app signed by the same key. VictorX11's `shell-loader` manifest also declares `android.uid.system`; its role was not investigated.
+5. **Different SDK/UID model.** VictorGUI targets 31/34 and VictorX11's default flavor targets 34. The tracker's requirement to verify shared-user plugins against an unrelated signing certificate applies directly, since `sharedUserId="com.termux"` only installs next to an app signed by the same key. (VictorX11's `shell-loader` manifest declaring `android.uid.system` is benign: it carries the comment "This app should not be installable" and only feeds the companion package build.)
 6. **Overlap with VictorSuite built-ins.**
    - VictorAPI: `termux-api-lib` vendors commit `7f2b91e`, which equals VictorAPI's current HEAD.
    - VictorBoot, VictorStyling, VictorWidget: now built into VictorSuite (#129, #130, #133).
    - The standalone repos for those four mostly serve users with a leftover APK.
    - Release and device work should focus first on **VictorX11, VictorGUI and VictorFloat**.
+
+## VictorX11 deeper pass (2026-12-04, read-only)
+
+- **Flavors:** `standalone` (targetSdk 34, no shared UID) and `sharedUid` (targetSdk 28, `sharedUserId="com.termux"`, every component forced into process `com.termux`; a build step fails otherwise). Only `sharedUid` can share VictorSuite's UID, and only if signed with VictorSuite's own key.
+- **Signing:** `lorie-app/build.gradle` sets `buildTypes.configureEach { signingConfig signingConfigs.debug }`. Debug **and release** use `testkey_untrusted.jks` with its password committed. CI runs `assembleDebug assembleRelease` with no secrets. An APK from this repo proves nothing about who built it.
+- **Build inputs:** the native build uses git submodules from third-party hosts (for example `alisw/libtirpc`, freedesktop.org `pixman`). I did not check whether the submodule commits are pinned.
+- **Exported entry points with no caller check:** a grep for `getCallingUid`, `checkCallingPermission`, `getSentFromUid` found nothing in the `lorie` module. Reading the code:
+  - `LoriePreferences$Receiver` (`CHANGE_PREFERENCE`): any app can list every preference (`list` extra) and set preferences. It accepts `enableAccessibilityServiceAutomatically`; whether that actually enables the key-interceptor accessibility service when `WRITE_SECURE_SETTINGS` was granted over adb was not traced.
+  - `LorieApp$Receiver`: `ACTION_START` hands in a Binder and is accepted first-come (an active connection blocks a second one, but nothing identifies the caller); `ACTION_STOP` finishes the activity.
+  - I did not compare against upstream `termux/termux-x11`, so this may be inherited upstream behaviour. It still matters because VictorSuite would ship or recommend this build.
+- **VictorSuite side:** `CompanionCatalog.kt` already lists `Victorious93/VictorX11` (package `com.termux.x11`, upstream `termux/termux-x11`). VictorSuite's `:stub` module is the X11 hidden-API stub built from source.
 
 ## Suggested next steps (not started)
 
