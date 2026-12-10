@@ -1,0 +1,69 @@
+name: BusyBox build
+
+# Phase 4 of docs/TERMINAL_ASSISTANT_BUSYBOX_PLAN.md: a reproducible static BusyBox for arm64-v8a.
+# Runs only when the pins, config, script or this workflow change. Nothing here is bundled into the APK.
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "scripts/busybox/**"
+      - "third_party/busybox/**"
+      - "tests/busybox/**"
+      - ".github/workflows/busybox.yml"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "scripts/busybox/**"
+      - "third_party/busybox/**"
+      - "tests/busybox/**"
+      - ".github/workflows/busybox.yml"
+  workflow_dispatch:
+
+jobs:
+  busybox:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Script regression tests (no network, no NDK)
+        run: |
+          shellcheck scripts/busybox/build.sh tests/busybox/test_build_script.sh
+          bash tests/busybox/test_build_script.sh
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - name: Install the pinned NDK
+        run: |
+          want="$(sed -n 's/^ndkVersion=//p' gradle.properties | head -1)"
+          sdkmanager --install "ndk;$want"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$want" >> "$GITHUB_ENV"
+
+      - name: Build BusyBox (fails if the result differs from scripts/busybox/SHA256SUMS)
+        run: scripts/busybox/build.sh --ndk "$ANDROID_NDK_HOME" --abi arm64-v8a --out "$RUNNER_TEMP/busybox"
+
+      - name: Smoke test under qemu-user (Linux emulation, not Android)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-user-static
+          B="qemu-aarch64-static $RUNNER_TEMP/busybox/busybox-arm64-v8a"
+          $B --help | head -1
+          test "$($B echo hello)" = hello
+          test "$($B awk 'BEGIN{print 6*7}')" = 42
+          test "$(echo abc | $B sha256sum | cut -d' ' -f1)" = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+          $B sh -c 'echo $((6*7))' | grep -qx 42
+
+      - name: Upload binary and corresponding source
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: busybox-arm64-v8a
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/busybox/busybox-arm64-v8a
+            ${{ runner.temp }}/busybox/cache/busybox-*.tar.bz2
+            third_party/busybox/SOURCE
+            third_party/busybox/busybox.config
