@@ -24,7 +24,7 @@ printf 'Pkg.Revision = 1.2.3\n' >"$WORK/ndk-bad/source.properties"
 
 run() { # source-file, args...
     local src="$1"; shift
-    OUTPUT="$(BUSYBOX_SOURCE_FILE="$src" BUSYBOX_GRADLE_PROPERTIES="$WORK/gradle.properties" \
+    OUTPUT="$(env -u ANDROID_NDK_HOME -u ANDROID_NDK_ROOT BUSYBOX_SOURCE_FILE="$src" BUSYBOX_GRADLE_PROPERTIES="$WORK/gradle.properties" \
         "$SCRIPT" --out "$WORK/out" "$@" 2>&1)"; RC=$?
 }
 
