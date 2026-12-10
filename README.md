@@ -135,6 +135,20 @@ VictorSuite changes in upstream Termux files are wrapped in `// VictorSuite add 
 
 VictorSuite is part of the [Victorious Framework](https://victorious-framework.pages.dev), a family of Android and PC tools by Don Victor. **It works standalone; fleet integrations are optional.** Related: [droidcommand-AI](https://github.com/Victorious93/droidcommand-AI), [VictorLinux](https://github.com/Victorious93/VictorLinux), [File-Manager](https://github.com/Victorious93/File-Manager). The roster is in [victorious-fleet](https://github.com/Victorious93/victorious-fleet) and live status is in [fleet-manifest](https://github.com/Victorious93/fleet-manifest).
 
+## VictorSuite companions (optional)
+
+VictorSuite can work with seven optional companion apps, which are Victorious forks of the Termux plugin apps. **None of them is required**, and each companion is its own app. Details: [docs/COMPANION_ECOSYSTEM.md](docs/COMPANION_ECOSYSTEM.md).
+
+| Companion | Package id | Built into VictorSuite | Status |
+|:--|:--|:--|:--|
+| [VictorX11](https://github.com/Victorious93/VictorX11) | `com.termux.x11` | No | public fork; no GitHub Release; not device-tested |
+| [VictorGUI](https://github.com/Victorious93/VictorGUI) | `com.termux.gui` | No | public fork; no GitHub Release; not device-tested |
+| [VictorFloat](https://github.com/Victorious93/VictorFloat) | `com.termux.window` | No | public fork; no GitHub Release; not device-tested |
+| [VictorWidget](https://github.com/Victorious93/VictorWidget) | `com.termux.widget` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |
+| [VictorBoot](https://github.com/Victorious93/VictorBoot) | `com.termux.boot` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |
+| [VictorStyling](https://github.com/Victorious93/VictorStyling) | `com.termux.styling` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |
+| [VictorAPI](https://github.com/Victorious93/VictorAPI) | `com.termux.api` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |
+
 ## Contributing
 
 This repository is private. If you have access:
