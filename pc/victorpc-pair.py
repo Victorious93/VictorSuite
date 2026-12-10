@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""One-shot victorpc v1 enrollment listener (docs/specs/VICTORPC_PAIRING.md section 3).
+
+Python 3 standard library only. Secrets are read from the environment, never argv:
+  VICTORPC_TOKEN       QR token, base64url of 16 bytes (the `t` value)
+  VICTORPC_MANUAL_KEY  manual-code key, 10 base32 chars (optional)
+
+It binds only the addresses given with --bind (never 0.0.0.0 / ::), handles one
+request line at a time, and exits on the first success, after 3 failed MACs, or
+at --expires. On success it appends one line to ~user/.ssh/authorized_keys.
+"""
+import argparse
+import base64
+import binascii
+import hashlib
+import hmac
+import ipaddress
+import json
+import os
+import re
+import select
+import socket
+import struct
+import sys
+import tempfile
+import time
+
+MAX_LINE = 8192
+MAX_BAD_MACS = 3
+CONN_TIMEOUT = 10.0
+APPS = ("victorsuite", "filemanager", "droidcommand")
+PUB_TYPES = ("ecdsa-sha2-nistp256", "ssh-ed25519")
+# The spec 3.1 example ids/keys contain the digit 9, which is not RFC 4648 base32,
+# so accept [A-Z0-9] to reproduce the frozen test vector.
+B32 = re.compile(r"^[A-Z0-9]+$")
+B64URL = re.compile(r"^[A-Za-z0-9_-]+$")
+USER_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
+
+
+def b64url(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def b64url_decode(text):
+    if not B64URL.match(text):
+        raise ValueError("not base64url")
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+
+
+def normalize_manual_key(text):
+    """Spec 2.1: uppercase, drop '-' and spaces, map 0->O, 1->I, 8->B."""
+    t = text.upper().replace("-", "").replace(" ", "")
+    return t.translate(str.maketrans("018", "OIB"))
+
+
+def hmac_b64url(key, message):
+    return b64url(hmac.new(key, message.encode("ascii"), hashlib.sha256).digest())
+
+
+def _read_string(blob, off):
+    if off + 4 > len(blob):
+        raise ValueError("truncated")
+    (n,) = struct.unpack(">I", blob[off:off + 4])
+    off += 4
+    if off + n > len(blob):
+        raise ValueError("truncated")
+    return blob[off:off + n], off + n
+
+
+def parse_pub(pub):
+    """Validate `<type> <base64 blob>` (no comment). Returns (type, blob)."""
+    parts = pub.split(" ")
+    if len(parts) != 2 or parts[0] not in PUB_TYPES:
+        raise ValueError("bad key type or shape")
+    try:
+        blob = base64.b64decode(parts[1], validate=True)
+    except (binascii.Error, ValueError):
+        raise ValueError("bad base64")
+    name, off = _read_string(blob, 0)
+    if name.decode("ascii", "replace") != parts[0]:
+        raise ValueError("blob type mismatch")
+    if parts[0] == "ssh-ed25519":
+        key, off = _read_string(blob, off)
+        if len(key) != 32:
+            raise ValueError("bad ed25519 key")
+    else:
+        curve, off = _read_string(blob, off)
+        point, off = _read_string(blob, off)
+        if curve != b"nistp256" or len(point) != 65 or point[0] != 4:
+            raise ValueError("bad ecdsa key")
+    if off != len(blob):
+        raise ValueError("trailing bytes")
+    return parts[0], blob
+
+
+def host_key_form(key_type, blob):
+    digest = base64.b64encode(hashlib.sha256(blob).digest()).decode("ascii").rstrip("=")
+    return "%s:SHA256:%s" % (key_type, digest)
+
+
+def request_transcript(id_, dev, app, pub, nc):
+    return "victorpc-v1|c|%s|%s|%s|%s|%s" % (id_, dev, app, pub, nc)
+
+
+def response_transcript(id_, nc, fp, hk):
+    return "victorpc-v1|s|%s|%s|%s|%s" % (id_, nc, fp, hk)
+
+
+def _clean_field(value, name):
+    if not isinstance(value, str) or not value or any(c in value for c in "|\r\n"):
+        raise ValueError("bad " + name)
+    return value
+
+
+def validate_request(req, profile_id):
+    """Return (dev, app, pub, nc, mac) or raise ValueError (-> bad_request)."""
+    if not isinstance(req, dict) or req.get("v") != 1 or req.get("id") != profile_id:
+        raise ValueError("bad v/id")
+    dev = _clean_field(req.get("dev"), "dev")
+    app = _clean_field(req.get("app"), "app")
+    pub = _clean_field(req.get("pub"), "pub")
+    nc = _clean_field(req.get("nc"), "nc")
+    mac = _clean_field(req.get("mac"), "mac")
+    if len(dev) != 16 or not B32.match(dev) or app not in APPS:
+        raise ValueError("bad dev/app")
+    if len(b64url_decode(nc)) != 16:
+        raise ValueError("bad nc")
+    parse_pub(pub)
+    return dev, app, pub, nc, mac
+
+
+def authorized_keys_line(pub, dev, app, container_ip=None):
+    opts = "restrict,pty"
+    if container_ip:
+        opts += ',port-forwarding,permitopen="%s:5555",permitopen="%s:7007"' % (
+            container_ip, container_ip)
+    return "%s %s victorpc:%s:%s" % (opts, pub, dev, app)
+
+
+def install_key(home, line, comment, owner=None):
+    """Append `line` to authorized_keys, replacing any line ending with `comment`."""
+    ssh_dir = os.path.join(home, ".ssh")
+    os.makedirs(ssh_dir, mode=0o700, exist_ok=True)
+    path = os.path.join(ssh_dir, "authorized_keys")
+    existing = []
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            existing = f.read().splitlines()
+    kept = [l for l in existing if l.split(" ")[-1] != comment]
+    kept.append(line)
+    fd, tmp = tempfile.mkstemp(dir=ssh_dir, prefix=".authorized_keys.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write("\n".join(kept) + "\n")
+        os.chmod(tmp, 0o600)
+        if owner is not None and os.geteuid() == 0:
+            os.chown(tmp, owner[0], owner[1])
+            os.chown(ssh_dir, owner[0], owner[1])
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+class Pairing:
+    def __init__(self, profile_id, token, manual_key, host_keys, expires,
+                 install, clock=time.time):
+        self.id = profile_id
+        self.keys = [k for k in (token, manual_key) if k]
+        self.host_keys = host_keys  # already ';'-joined
+        self.expires = expires
+        self.install = install  # callable(pub, dev, app)
+        self.clock = clock
+        self.bad_macs = 0
+        self.used = False
+
+    @property
+    def done(self):
+        return self.used or self.bad_macs >= MAX_BAD_MACS or self.clock() >= self.expires
+
+    def handle(self, line):
+        """Process one request line (bytes). Returns the reply dict."""
+        if self.used:
+            return {"v": 1, "ok": False, "err": "used"}
+        if self.bad_macs >= MAX_BAD_MACS:
+            return {"v": 1, "ok": False, "err": "too_many_attempts"}
+        if self.clock() >= self.expires:
+            return {"v": 1, "ok": False, "err": "expired"}
+        try:
+            req = json.loads(line.decode("utf-8"))
+            dev, app, pub, nc, mac = validate_request(req, self.id)
+        except (ValueError, UnicodeDecodeError):
+            return {"v": 1, "ok": False, "err": "bad_request"}
+        c = request_transcript(self.id, dev, app, pub, nc)
+        matched = None
+        for key in self.keys:  # no early exit: constant work per key
+            if hmac.compare_digest(hmac_b64url(key, c), mac) and matched is None:
+                matched = key
+        if matched is None:
+            self.bad_macs += 1
+            return {"v": 1, "ok": False,
+                    "err": "too_many_attempts" if self.bad_macs >= MAX_BAD_MACS else "bad_mac"}
+        try:
+            self.install(pub, dev, app)
+        except Exception:
+            return {"v": 1, "ok": False, "err": "internal"}
+        self.used = True
+        ktype, blob = parse_pub(pub)
+        s = response_transcript(self.id, nc, host_key_form(ktype, blob), self.host_keys)
+        return {"v": 1, "ok": True, "hk": self.host_keys, "mac": hmac_b64url(matched, s)}
+
+
+def read_line(conn):
+    conn.settimeout(CONN_TIMEOUT)
+    buf = b""
+    while b"\n" not in buf:
+        chunk = conn.recv(1024)
+        if not chunk:
+            break
+        buf += chunk
+        if len(buf) > MAX_LINE:
+            return None
+    line = buf.split(b"\n", 1)[0]
+    return line if 0 < len(line) <= MAX_LINE else None
+
+
+def serve(pairing, listeners, log=lambda m: None):
+    """Serve until the pairing is done. Returns True on a successful enrollment."""
+    try:
+        while not pairing.done:
+            remaining = max(0.0, pairing.expires - pairing.clock())
+            ready, _, _ = select.select(listeners, [], [], min(1.0, remaining))
+            for ls in ready:
+                conn, addr = ls.accept()
+                with conn:
+                    try:
+                        line = read_line(conn)
+                        reply = ({"v": 1, "ok": False, "err": "bad_request"} if line is None
+                                 else pairing.handle(line))
+                        conn.sendall((json.dumps(reply, separators=(",", ":")) + "\n").encode())
+                        log("%s -> %s" % (addr[0], reply.get("err", "ok")))
+                    except (OSError, socket.timeout):
+                        pass
+                if pairing.done:
+                    break
+    finally:
+        for ls in listeners:
+            ls.close()
+    return pairing.used
+
+
+def open_listeners(binds, port):
+    out = []
+    for text in binds:
+        ip = ipaddress.ip_address(text)
+        if ip.is_unspecified:
+            raise SystemExit("refusing to bind a wildcard address")
+        s = socket.socket(socket.AF_INET6 if ip.version == 6 else socket.AF_INET,
+                          socket.SOCK_STREAM)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind((text, port))
+        s.listen(4)
+        out.append(s)
+    return out
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--id", required=True, help="profile id (12 base32 chars)")
+    p.add_argument("--user", required=True, help="login user whose authorized_keys is updated")
+    p.add_argument("--home", help="override the user's home (tests)")
+    p.add_argument("--host-keys", required=True, help="host key list, ';'-joined (spec 1)")
+    p.add_argument("--bind", action="append", required=True, help="specific IP; repeatable")
+    p.add_argument("--port", type=int, default=47022)
+    p.add_argument("--expires", type=int, required=True, help="Unix epoch seconds")
+    p.add_argument("--container-ip", help="Waydroid/AVD IP; adds permitopen for 5555/7007")
+    a = p.parse_args(argv)
+
+    if not (len(a.id) == 12 and B32.match(a.id)) or not USER_RE.match(a.user):
+        p.error("bad --id or --user")
+    if not 1024 <= a.port <= 65535:
+        p.error("--port must be 1024-65535")
+    token = os.environ.get("VICTORPC_TOKEN")
+    manual = os.environ.get("VICTORPC_MANUAL_KEY")
+    if token:
+        if len(b64url_decode(token)) != 16:
+            p.error("VICTORPC_TOKEN must decode to 16 bytes")
+        token = b64url_decode(token)
+    if manual:
+        manual = normalize_manual_key(manual)
+        if len(manual) != 10 or not B32.match(manual):
+            p.error("VICTORPC_MANUAL_KEY must be 10 base32 chars")
+        manual = manual.encode("ascii")
+    if not token and not manual:
+        p.error("set VICTORPC_TOKEN and/or VICTORPC_MANUAL_KEY")
+    for hk in a.host_keys.split(";"):
+        if not re.match(r"^[a-z0-9-]+:SHA256:[A-Za-z0-9+/]{43}$", hk):
+            p.error("bad host key form: " + hk)
+
+    owner = None
+    home = a.home
+    if home is None:
+        import pwd
+        pw = pwd.getpwnam(a.user)
+        home, owner = pw.pw_dir, (pw.pw_uid, pw.pw_gid)
+
+    def install(pub, dev, app):
+        comment = "victorpc:%s:%s" % (dev, app)
+        install_key(home, authorized_keys_line(pub, dev, app, a.container_ip), comment, owner)
+
+    pairing = Pairing(a.id, token, manual, a.host_keys, a.expires, install)
+    listeners = open_listeners(a.bind, a.port)
+    ok = serve(pairing, listeners, log=lambda m: print(m, file=sys.stderr))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
