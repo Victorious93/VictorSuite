@@ -53,7 +53,7 @@ jobs:
           $B --help | head -1
           test "$($B echo hello)" = hello
           test "$($B awk 'BEGIN{print 6*7}')" = 42
-          test "$(echo abc | $B sha256sum | cut -d' ' -f1)" = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+          test "$(printf abc | $B sha256sum | cut -d' ' -f1)" = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
           $B sh -c 'echo $((6*7))' | grep -qx 42
 
       - name: Upload binary and corresponding source
