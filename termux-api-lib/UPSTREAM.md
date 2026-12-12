@@ -20,6 +20,8 @@ the items below that are files removed or added as a whole.
   enables them at runtime. `ReportActivity` entries are left to the app manifest. The
   `LocationAPI$LocationService` added in VictorAPI `255bc40` is declared the same way
   (`android:enabled="false"`, `android:exported="false"`).
+- `KeystoreAPI` hides and refuses aliases that start with `victorpc.` (My PC pairing keys,
+  `docs/specs/VICTORPC_PAIRING.md` section 4). The rule is in the added `apis/KeystoreAliasGuard.java`.
 - `SocketListener` and `TermuxApiReceiver` refuse requests while the setting is off.
 - The `termux-api` shell helper (separate MIT package) is retargeted to
   `com.termux/com.termux.api.TermuxApiReceiver` so commands reach this embed, not a
