@@ -42,6 +42,17 @@ removed when pairing ends (not if the process is killed with `SIGKILL`). The pro
 configuration, so **password login stays as it was**. The phone side (scanner and client) is not
 built yet, so this has only been exercised against a test client over loopback.
 
+### `--unpair`
+
+```sh
+./pc/victor-pc-setup.sh --unpair 'victorpc:*:victorsuite' --dry-run   # list, change nothing
+./pc/victor-pc-setup.sh --unpair 'victorpc:*:victorsuite'
+```
+
+Removes the lines `--pair` added to `~/.ssh/authorized_keys` whose `victorpc:<dev>:<app>` comment matches.
+The pattern must start with `victorpc:`; all other lines are left as they are. It does not close
+SSH sessions that are already open.
+
 SSH hardening, Tailscale install, Waydroid and uninstall are part of the wider plan in
 [`docs/REMOTE_PC_PLAN.md`](../docs/REMOTE_PC_PLAN.md) and are not implemented here.
 
