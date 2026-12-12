@@ -48,11 +48,10 @@ class FileBrowserClickConfig : BaseMenuClickConfig(){
                 if (msg.what == VsEngineManage.INSTALL_COMPLETE) {
                     val smsBashrcFile = File(FileUrl.smsBashrcFile)
                     var fileString = UUtils.getFileString(smsBashrcFile)
-                    if(!fileString.contains("filebrowser")){
-                        fileString += "\n cd ~ > /dev/null && ./.filebrowser/filebrowser -a 0.0.0.0 -p 19951 -r "+FileUrl.mainFilesUrl+" & > /dev/null"
-                        fileString += "\n echo '" + UUtils.getString(R.string.vs_filebrowser_is_running_port_19951_accoun) + "'"
-                        UUtils.setFileString(smsBashrcFile,fileString)
-                    }
+                    // Victorious Framework: loopback-only start line (see FileBrowserLauncher).
+                    fileString = com.termux.victor.utils.FileBrowserLauncher.rewrite(
+                        fileString, FileUrl.mainFilesUrl, UUtils.getString(R.string.vs_filebrowser_running_local))
+                    UUtils.setFileString(smsBashrcFile, fileString)
                     if (msg?.obj != null) {
                         com.termux.victor.utils.SingletonCommunicationUtils.getInstance().getmSingletonCommunicationListener().sendTextToTerminal(msg!!.obj as String?)
                     }
