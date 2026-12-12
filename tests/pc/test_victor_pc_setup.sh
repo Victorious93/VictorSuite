@@ -115,6 +115,53 @@ OUT="$(env HOME="$T_HOME" VICTOR_PC_TESTING=1 VICTOR_PC_OS_RELEASE="$WORK/os-ubu
     "${FIXTURE_ENV[@]}" bash "$SCRIPT" --scrcpy 2>&1)"; RC=$?
 check "foreign scrcpy is not clobbered" '[ "$RC" -ne 0 ] && [ "$("$T_HOME/.local/bin/scrcpy")" = "mine" ]'
 
+# --- pairing (--pair) -------------------------------------------------------------------------
+# A throwaway ed25519 host key blob (public half only, built here), and a fake `ip` listing.
+mkdir -p "$WORK/ssh" "$WORK/ssh-empty"
+python3 - "$WORK/ssh/ssh_host_ed25519_key.pub" <<'EOF'
+import base64, os, struct, sys
+blob = struct.pack(">I", 11) + b"ssh-ed25519" + struct.pack(">I", 32) + os.urandom(32)
+open(sys.argv[1], "w").write("ssh-ed25519 %s root@fixture\n" % base64.b64encode(blob).decode())
+EOF
+printf 'Subsystem sftp /usr/lib/openssh/sftp-server\n' >"$WORK/ssh/sshd_config"
+cat >"$WORK/ip-addr" <<'EOF'
+2: tailscale0    inet 100.101.7.12/32 scope global tailscale0
+3: enp3s0    inet 192.168.1.42/24 brd 192.168.1.255 scope global enp3s0
+4: docker0    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0
+5: eth9    inet 203.0.113.7/24 scope global eth9
+EOF
+PATH_FOR_RUN="$WORK/shims:$PATH"
+PAIR_ENV=(VICTOR_PC_SSH_DIR="$WORK/ssh" VICTOR_PC_IP_ADDR_FILE="$WORK/ip-addr")
+
+run pair_dry env "${PAIR_ENV[@]}" bash "$SCRIPT" --pair --dry-run
+check "--pair --dry-run lists LAN then tailnet only" '[ "$RC" -eq 0 ] && grep -q "listen on 192.168.1.42 100.101.7.12 port 47022" <<<"$OUT"'
+check "--pair --dry-run writes nothing" '[ -z "$(ls -A "$T_HOME")" ]'
+run pair_nokeys env VICTOR_PC_SSH_DIR="$WORK/ssh-empty" bash "$SCRIPT" --pair --pair-host 127.0.0.1
+check "--pair without host keys explains openssh-server" '[ "$RC" -ne 0 ] && grep -q "openssh-server" <<<"$OUT"'
+run pair_badport env "${PAIR_ENV[@]}" bash "$SCRIPT" --pair --pair-port 22
+check "--pair-port below 1024 is refused" '[ "$RC" -ne 0 ] && grep -q "1024-65535" <<<"$OUT"'
+run pair_public env "${PAIR_ENV[@]}" bash "$SCRIPT" --pair --pair-host 203.0.113.7
+check "--pair refuses a public address" '[ "$RC" -ne 0 ] && grep -q "not a LAN or Tailscale" <<<"$OUT"'
+run pair_wild env "${PAIR_ENV[@]}" bash "$SCRIPT" --pair --pair-host 0.0.0.0
+check "--pair refuses a wildcard address" '[ "$RC" -ne 0 ] && grep -q "not a LAN or Tailscale" <<<"$OUT"'
+
+# End to end over loopback: the script offers, a fake phone enrolls with the printed manual code.
+export T_HOME="$WORK/home-pair-e2e"; mkdir -p "$T_HOME"
+PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
+env HOME="$T_HOME" VICTOR_PC_TESTING=1 VICTOR_PC_OS_RELEASE="$WORK/os-ubuntu2404" PATH="$PATH_FOR_RUN" \
+    "${PAIR_ENV[@]}" timeout 60 bash "$SCRIPT" --pair --pair-host 127.0.0.1 --pair-port "$PORT" \
+    >"$WORK/pair.out" 2>&1 &
+PAIR_PID=$!
+for _ in $(seq 100); do grep -q "Listening on:" "$WORK/pair.out" && break; sleep 0.1; done
+CLIENT_OUT="$(python3 "$ROOT/tests/pc/fake_phone.py" "$PORT" "$WORK/pair.out" 2>&1)"
+wait "$PAIR_PID"; RC=$?
+OUT="$(cat "$WORK/pair.out")"
+check "phone is answered ok with a valid response MAC" '[ "$CLIENT_OUT" = "verified" ]'
+check "--pair exits 0 after enrollment" '[ "$RC" -eq 0 ]'
+check "one restricted key line is installed" '[ "$(grep -c "^restrict,pty ecdsa-sha2-nistp256 .* victorpc:K3VQ7M2XH9PDT4WA:victorsuite$" "$T_HOME/.ssh/authorized_keys")" -eq 1 ]'
+check "QR image does not outlive pairing" '[ ! -e "$T_HOME/victorpc-pair.png" ]'
+check "profile id is persisted" 'grep -Eq "^[A-Z2-7]{12}$" "$T_HOME/.config/victorpc/id"'
+
 # --- guard rails in the script itself --------------------------------------------------------
 check "test hooks are gated behind VICTOR_PC_TESTING" 'grep -q '\''VICTOR_PC_TESTING:-0}" = "1"'\'' "$SCRIPT"'
 check "pinned SHA-256 is 64 hex chars" 'grep -Eq '\''^SCRCPY_SHA256="[0-9a-f]{64}"$'\'' "$SCRIPT"'
