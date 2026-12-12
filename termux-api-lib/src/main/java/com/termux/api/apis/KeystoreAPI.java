@@ -85,9 +85,12 @@ public class KeystoreAPI {
 
                 out.beginArray();
                 while (aliases.hasMoreElements()) {
-                    out.beginObject();
-
                     String alias = aliases.nextElement();
+                    // VictorSuite add {@
+                    if (KeystoreAliasGuard.isReserved(alias)) continue;
+                    // @}
+
+                    out.beginObject();
                     out.name("alias").value(alias);
 
                     Entry entry = keyStore.getEntry(alias, null);
@@ -157,6 +160,12 @@ public class KeystoreAPI {
     private static void deleteKey(TermuxApiReceiver apiReceiver, final Intent intent) {
         ResultReturner.returnData(apiReceiver, intent, out -> {
             String alias = intent.getStringExtra("alias");
+            // VictorSuite add {@
+            if (KeystoreAliasGuard.isReserved(alias)) {
+                out.println(KeystoreAliasGuard.REFUSAL);
+                return;
+            }
+            // @}
             // unfortunately this statement does not return anything
             // nor does it throw an exception if the alias does not exist
             getKeyStore().deleteEntry(alias);
@@ -197,6 +206,12 @@ public class KeystoreAPI {
     private static void generateKey(TermuxApiReceiver apiReceiver, final Intent intent) {
         ResultReturner.returnData(apiReceiver, intent, out -> {
             String alias = intent.getStringExtra("alias");
+            // VictorSuite add {@
+            if (KeystoreAliasGuard.isReserved(alias)) {
+                out.println(KeystoreAliasGuard.REFUSAL);
+                return;
+            }
+            // @}
             String algorithm = intent.getStringExtra("algorithm");
             int purposes = intent.getIntExtra("purposes", 0);
             String[] digests = intent.getStringArrayExtra("digests");
@@ -251,6 +266,12 @@ public class KeystoreAPI {
                 String alias = intent.getStringExtra("alias");
                 String algorithm = intent.getStringExtra("algorithm");
                 byte[] input = readStream(in);
+                // VictorSuite add {@
+                if (KeystoreAliasGuard.isReserved(alias)) {
+                    out.println(KeystoreAliasGuard.REFUSAL);
+                    return;
+                }
+                // @}
 
                 PrivateKeyEntry key = (PrivateKeyEntry) getKeyStore().getEntry(alias, null);
                 Signature signature = Signature.getInstance(algorithm);
@@ -287,6 +308,12 @@ public class KeystoreAPI {
                 String alias = intent.getStringExtra("alias");
                 String algorithm = intent.getStringExtra("algorithm");
                 byte[] input = readStream(in);
+                // VictorSuite add {@
+                if (KeystoreAliasGuard.isReserved(alias)) {
+                    out.println(KeystoreAliasGuard.REFUSAL);
+                    return;
+                }
+                // @}
                 File signatureFile = new File(intent.getStringExtra("signature"));
 
                 byte[] signatureData = new byte[(int) signatureFile.length()];
