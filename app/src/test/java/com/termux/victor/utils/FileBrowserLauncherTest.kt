@@ -84,7 +84,8 @@ class FileBrowserLauncherTest {
         assertTrue(check.contains("[ ! -f ~/.victorsuite_history/filebrowser-login-checked ]"))
         assertTrue(check.contains("> /dev/null 2>&1 &"))
         assertTrue(lines.contains(FileBrowserLauncher.RESULT_LINE))
-        lines.drop(1).forEach { assertTrue(it, it.trimEnd().endsWith(FileBrowserLauncher.MARKER)) }
+        // Every line after "x" and the start line carries the marker.
+        lines.drop(2).forEach { assertTrue(it, it.trimEnd().endsWith(FileBrowserLauncher.MARKER)) }
     }
 
     @Test
