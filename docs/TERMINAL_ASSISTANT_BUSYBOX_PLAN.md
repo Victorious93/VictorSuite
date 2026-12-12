@@ -563,6 +563,11 @@ binaries?**
 
 ## 6. Phased milestones (later PRs, each needs Don's yes)
 
+> **Status update (2026-12-10).** Phases 1 to 3 (`??` matcher, settings, classifier, `MANUAL.md` section) are in the
+> app (`victor/assistant/`, `docs/MANUAL.md`); the "not written in this PR" note in 3.9 is out of date for the `??`
+> section, but the BusyBox section is still unwritten. Phase 4 (BusyBox build) now has a script, pins and config under
+> `scripts/busybox/` and `third_party/busybox/` (see its README). Phases 5 and 6 are not started.
+
 Docs only today. Suggested cuts, each its own branch and PR, no merge
 without a later yes, no version bump until a feature actually ships:
 
