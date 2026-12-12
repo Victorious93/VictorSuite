@@ -76,7 +76,7 @@ All URLs go into **one file**: `app/src/main/java/com/termux/victor/config/VsLin
 | Online scripts feed | `…/remote/on_line_sh/main.json` | `…github.io/VictorSuite/feeds/scripts.json` |
 | Plugin feed | `remote/plugins` | `…github.io/VictorSuite/feeds/plugins.json` |
 | Release badge (404) | broken badge | `img.shields.io/github/v/release/Victorious93/VictorSuite?include_prereleases` |
-| Sister apps | `Victorious93/File-Manager`, `droidcommand-ai`, `rootforge-os`, `android-code-studio` | keep, move into VsLinks |
+| Sister apps | `Victorious93/VictorFiles`, `droidcommand-ai`, `rootforge-os`, `android-code-studio` | keep, move into VsLinks |
 
 Third-party project links (filebrowser, swiftp, MyServer, Termux-ADB, termux RUN_COMMAND wiki) stay as credits, also moved into VsLinks.
 
