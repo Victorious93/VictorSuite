@@ -73,6 +73,34 @@ object SshWire {
 
     fun isHostKeyForm(text: String): Boolean = HOST_KEY_FORM.matches(text)
 
+    /**
+     * SSH signature blob (RFC 5656 section 3.1.2) from the DER `SEQUENCE { INTEGER r, INTEGER s }` that
+     * `SHA256withECDSA` returns: `string "ecdsa-sha2-nistp256" || string (mpint r || mpint s)`.
+     * Null unless the input is exactly that shape: minimal, positive, at most 256-bit integers and no
+     * trailing bytes. A minimal positive DER INTEGER has the same content bytes as an SSH mpint.
+     */
+    fun ecdsaP256Signature(der: ByteArray): ByteArray? {
+        // Two 33-byte integers give at most 70 content bytes, so every DER length here is one byte.
+        if (der.size < 8 || der.size > 72 || der[0] != 0x30.toByte() || der[1].toInt() != der.size - 2) return null
+        val r = derInteger(der, 2) ?: return null
+        val rEnd = 4 + r.size
+        val s = derInteger(der, rEnd) ?: return null
+        if (rEnd + 2 + s.size != der.size) return null
+        return string(ECDSA_P256.toByteArray()) + string(string(r) + string(s))
+    }
+
+    private fun derInteger(der: ByteArray, at: Int): ByteArray? {
+        if (at + 2 > der.size || der[at] != 0x02.toByte()) return null
+        val length = der[at + 1].toInt()
+        if (length < 1 || length > 33 || at + 2 + length > der.size) return null
+        val value = der.copyOfRange(at + 2, at + 2 + length)
+        val first = value[0].toInt()
+        if (first < 0) return null // negative
+        if (first == 0 && (length == 1 || value[1] >= 0)) return null // zero or non-minimal
+        if (length == 33 && first != 0) return null // wider than 256 bits
+        return value
+    }
+
     private fun string(data: ByteArray): ByteArray {
         val n = data.size
         return byteArrayOf((n ushr 24).toByte(), (n ushr 16).toByte(), (n ushr 8).toByte(), n.toByte()) + data
