@@ -37,19 +37,22 @@ class FileBrowserLauncherTest {
         assertFalse(after.contains("admin password"))
         assertTrue(after.startsWith("export A=1\nalias ll='ls -l'\nexport B=2\n"))
         assertTrue(after.contains(FileBrowserLauncher.startLine(root)))
-        assertTrue(after.endsWith(" echo 'File Browser on this phone only'"))
+        assertTrue(after.endsWith(" echo 'File Browser on this phone only' # victorsuite-filebrowser"))
     }
 
     @Test
     fun rewriteIsIdempotent() {
-        val once = FileBrowserLauncher.rewrite("x$oldLines", root, "n")
-        assertEquals(once, FileBrowserLauncher.rewrite(once, root, "n"))
+        // The real notice says "File Browser" (with a space), so the marker is what finds it again.
+        val notice = "File Browser runs on this phone only: http://127.0.0.1:19957"
+        val once = FileBrowserLauncher.rewrite("x$oldLines", root, notice)
+        assertEquals(once, FileBrowserLauncher.rewrite(once, root, notice))
+        assertEquals(1, once.split("\n").count { it.contains("echo '") })
     }
 
     @Test
     fun aQuoteInTheNoticeCannotBreakTheEchoLine() {
         val after = FileBrowserLauncher.rewrite("x", root, "it's local")
-        assertTrue(after.endsWith(" echo 'its local'"))
+        assertTrue(after.endsWith(" echo 'its local' # victorsuite-filebrowser"))
     }
 
     @Test
