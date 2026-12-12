@@ -46,7 +46,7 @@ object VsLinks {
     const val FEED_REPOSITORY_BROWSE = "$REPO/tree/main/remote/repository"
 
     // --- Sister apps ---
-    const val FILE_MANAGER_REPO = "https://github.com/Victorious93/File-Manager"
+    const val FILE_MANAGER_REPO = "https://github.com/Victorious93/VictorFiles"
     const val ANDROID_CODE_STUDIO_REPO = "https://github.com/Victorious93/android-code-studio"
     const val ROOTFORGE_RELEASES = "https://github.com/Victorious93/rootforge-os/releases"
     const val DROIDCOMMAND_RELEASES = "https://github.com/Victorious93/droidcommand-ai/releases"

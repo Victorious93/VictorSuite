@@ -34,7 +34,7 @@ class VictorFilesPanelTest {
     fun legacyContractIsUnchanged() {
         assertEquals("ai.victorious.filemanager.action.PANEL", VictorFilesPanel.ACTION_PANEL)
         assertEquals("ai.victorious.filemanager.extra.OPEN_PATH", VictorFilesPanel.EXTRA_OPEN_PATH)
-        assertEquals("https://github.com/Victorious93/File-Manager", VsLinks.FILE_MANAGER_REPO)
+        assertEquals("https://github.com/Victorious93/VictorFiles", VsLinks.FILE_MANAGER_REPO)
     }
 
     @Test
