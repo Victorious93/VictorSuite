@@ -58,6 +58,20 @@ Part of P1 in [FLEET_REMAINING_WORK.md](FLEET_REMAINING_WORK.md). **Read-only.**
 - **Install compatibility (unverified):** `targetSdk 34` with `sharedUserId="com.termux"` must be signed with the same key as the `com.termux` app to install at all, so it only works if VictorSuite and VictorGUI share a VictorSuite-owned key. Whether Android accepts this combination with VictorSuite's targetSdk 28 on current Android versions was not tested.
 - **Dependencies:** Gson 2.9.1, AndroidX security-crypto `1.1.0-alpha03` (an alpha), protobuf-javalite 3.19.4, Material 1.6.1. These are older versions; no vulnerability check was run.
 
+## VictorFloat deeper pass (2026-12-12, read-only)
+
+Read from the depth-1 clone (HEAD `75352bd`): manifest, `app/build.gradle`, and the service/activity entry points. Nothing was built or run.
+
+- **Exported surface is small.** Only `TermuxFloatActivity` (launcher, `Theme.NoDisplay`) is exported. `TermuxFloatPermissionActivity` has no intent filter and `TermuxFloatService` is `exported="false"`. The service reads intent actions only for its own start and exit intents; the activity ignores incoming extras. No caller-identity gap found, unlike VictorX11. [Likely: I read the entry points, not every line of the 1,315-line source.]
+- **Shares Termux's UID.** `sharedUserId="com.termux"` with `TERMUX_PACKAGE_NAME` hard-coded to `com.termux`, so it installs only with a matching signature. It runs a Termux terminal session in-process, so it has the same file and `$PREFIX` access as Termux itself. That is by design, but it makes the signing key (below) the real trust boundary.
+- **Signing.** The `debug` config uses the committed `testkey_untrusted.jks`, whose name and committed store/key passwords suggest a deliberately public key (the keystore was not opened and the password is not repeated here). The `release` build type has no `signingConfig`, so release APKs come out unsigned. Same pattern as VictorGUI.
+- **`allowBackup="true"`.** VictorSuite sets it to `false`. For Float the backed-up data is the Float app's own data dir, not Termux's `$HOME`, so the exposure looks smaller than it would for Termux itself. I did not enumerate what Float stores. [Guessing: little of value.]
+- **Permissions.** `SYSTEM_ALERT_WINDOW` (overlay), `INTERNET`, `VIBRATE`. The source notes that `Settings.canDrawOverlays()` always returns false, "perhaps due to sharedUserId", and works around it.
+- **Dependencies.** `com.termux.termux-app:termux-shared:8aca6dbbf4` from JitPack (same third-party dependency as API and Widget); `minSdk 24`, `targetSdk 28`, `minifyEnabled true` on release.
+- **Not established:** whether the app installs and the overlay works next to VictorSuite on a real device; whether VictorSuite can open the Float window at all (no bridge was found in this pass).
+
+Assessment: lower risk than VictorX11. The main open items are the signing decision and device behaviour, not a code-level exposure.
+
 ## Suggested next steps (not started)
 
 1. Get fork parentage and the full diff against each upstream (needs full clones or API access) to confirm there are no local changes.
