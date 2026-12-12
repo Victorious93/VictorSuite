@@ -8,6 +8,7 @@
 #                   mirror and control the phone over ADB on Wi-Fi or Tailscale.
 #   * --pair      : OPTIONAL, OFF BY DEFAULT. Show a one-time pairing code and wait up to 10
 #                   minutes for the phone to enroll its SSH key (victorpc-pair.py).
+#   * --unpair    : remove phone keys that --pair added.
 #
 # A run without --scrcpy installs nothing. SSH hardening, Tailscale, Waydroid and
 # uninstall belong to the wider Remote PC plan (docs/REMOTE_PC_PLAN.md section 6) and are not
@@ -54,6 +55,8 @@ SCRCPY_METHOD="release"
 FORCE=0
 WANT_STATUS=0
 WANT_PAIR=0
+WANT_UNPAIR=0
+UNPAIR_GLOB=""
 PAIR_PORT=47022
 SSH_PORT=22
 PAIR_HOSTS=()
@@ -86,6 +89,9 @@ Options:
   --pair-host IP           Listen on this LAN/Tailscale address (repeatable). Default: detect.
   --pair-port PORT         Pairing listener port, 1024-65535 (default 47022).
   --ssh-port PORT          Port sshd listens on, told to the phone (default 22).
+  --unpair GLOB            Remove paired keys whose comment matches GLOB, which must start with
+                           'victorpc:' (quote it: 'victorpc:*:victorsuite'). Other keys are
+                           left alone. With --dry-run it only lists them.
   --status                 Show whether scrcpy and adb are installed, then exit.
   --dry-run                Print what would be done; change nothing, download nothing.
   --force                  Continue on an unsupported OS (anything but Ubuntu 22.04 / 24.04).
@@ -123,6 +129,12 @@ parse_args() {
                     --pair-port) PAIR_PORT="$2" ;;
                     --ssh-port) SSH_PORT="$2" ;;
                 esac
+                shift
+                ;;
+            --unpair)
+                [ $# -ge 2 ] || die "--unpair needs a pattern such as 'victorpc:*:victorsuite'"
+                WANT_UNPAIR=1
+                UNPAIR_GLOB="$2"
                 shift
                 ;;
             --status) WANT_STATUS=1 ;;
@@ -438,6 +450,17 @@ pair_phone() {
         "${keys[@]}" "${args[@]}" "${PAIR_EXTRA[@]}"
 }
 
+unpair_phone() {
+    local helper args=()
+    helper="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/victorpc-pair.py"
+    [ -r "$helper" ] || die "victorpc-pair.py not found next to this script; copy the whole pc/ folder."
+    command -v python3 >/dev/null 2>&1 || die "python3 is required (sudo apt install python3)."
+    if [ "$DRY_RUN" = "1" ]; then
+        args+=(--dry-run)
+    fi
+    python3 "$helper" --user "$(id -un)" --home "$HOME" --unpair "$UNPAIR_GLOB" "${args[@]}"
+}
+
 next_steps() {
     cat <<'EOF'
 
@@ -456,6 +479,14 @@ EOF
 main() {
     parse_args "$@"
     preflight
+
+    if [ "$WANT_UNPAIR" = "1" ]; then
+        if [ "$WANT_PAIR" = "1" ] || [ "$WANT_SCRCPY" = "1" ] || [ "$WANT_STATUS" = "1" ]; then
+            die "--unpair cannot be combined with --pair, --scrcpy or --status."
+        fi
+        unpair_phone
+        return
+    fi
 
     if [ "$WANT_STATUS" = "1" ]; then
         show_status
