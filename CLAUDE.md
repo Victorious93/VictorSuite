@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+Also read [`ARCHITECTURE.md`](ARCHITECTURE.md) (modules, inbound/outbound surfaces, trust model) and [`ROADMAP.md`](ROADMAP.md) (ordered phase queue).
+
 ## Build commands
 
 ```sh

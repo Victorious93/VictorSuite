@@ -1,0 +1,41 @@
+# Roadmap — VictorSuite
+
+Phase plan that pulls the separate plan documents into one ordered queue. Status: **done** ·
+**in progress** · **next** · **queued** · **owner** (needs the owner: device, decision, release) ·
+**hold**. Nothing has been verified on a device. Part of the
+[Victorious Framework](https://victorious-framework.pages.dev) fleet. Written 2026-12-12 at `f02962d`.
+
+Sources: `docs/FLEET_REMAINING_WORK.md` (fleet and companions; master tracker is droidcommand-AI
+`docs/FLEET_REMAINING_WORK.md`), `docs/REMOTE_PC_PLAN.md`, `docs/SUITE_PLAN.md`,
+`docs/AI_CODING_AGENTS.md`, `docs/HAK5_COMPANION_PLAN.md`. Keep those as the detail; update this
+table when an item moves.
+
+## Done (summary)
+
+Shell broker with caller-aware capabilities and per-request approval; fleet envelope v1.1 over
+TERMUX_IPC; Companion Apps manager with signer pinning; built-in VictorBoot, VictorStyling,
+VictorWidget and embedded Termux:API; fleet theme client; Hak5 companion phases 1–2; AI Coding
+Agents pack (`vsphone`, `vstoken`); My PC guidance screen; Remote PC PRs 1–2 and most of PR 3.
+
+## Queue
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| S1 | Fix the File Browser LAN exposure and port clash (see `ARCHITECTURE.md` §6) | next | Bind to loopback or require an owner-set password; move off port 19951. Own PR. |
+| R3 | Remote PC PR 3 remainder: `PcConsumerPins`, sshlib dependency and notices | in progress | Per PR #147 description. Another agent is working this today. |
+| R4 | Remote PC PR 4: `PcKeyStore`, `PairingClient`, `PairPcActivity`, `PcProfileStore`, drawer entry | queued | Owner device test after this PR. |
+| R5 | Remote PC PR 5: discovery (NSD + scan), My PC list with reachability | queued | |
+| R6 | Remote PC PR 6: `VictorSshAgent`, one-tap terminal, remote path selection | queued | Owner device test after this PR. |
+| R7 | Remote PC PR 7: SFTP browser | queued | |
+| R8 | Remote PC PR 8: `PcProfileProvider`, `PcEnrollService`, consent, `OPEN_PC` | queued | Unblocks File Manager and droidcommand-AI. Owner device test after. |
+| R9 | Remote PC PR 9: ADB over SSH forward, `OPEN_PC mode=mirror` | queued | |
+| C1 | Companion forks: audit one fork, reproducible signed release, verify install through the manager | queued | One fork at a time (`docs/FLEET_REMAINING_WORK.md` P1). |
+| P0 | Device verification: shell broker pairing with droidcommand-AI, `victor-fleet doctor`/`exec`, denial and revocation paths, companion install/update | owner | Only the owner can run this. |
+| H3 | Hak5 companion later phases | queued | Per `docs/HAK5_COMPANION_PLAN.md`. |
+| SU | VictorSuite × RootForge two-app suite prerequisites | owner | `docs/SUITE_PLAN.md` §2.1 needs owner approval. |
+
+Version bumps publish a pre-release on push to `main` (see `CLAUDE.md`, CI). Bump only when the
+owner asks.
+
+---
+_Victorious Framework · VictorSuite_
