@@ -674,7 +674,7 @@ Reset successfully</string>
     <string name="vs_please_wait">Please wait</string>
     <string name="vs_please_install_vim_first_under_remote_co">Please install vim first under remote control, otherwise the program will not create sms.txt and phone.txt</string>
     <string name="vs_network_dir_linux">Network DIR</string>
-    <string name="vs_filebrowser_is_running_port_19951_accoun">filebrowser is running, port 19951, account: admin password: admin</string>
+    <string name="vs_filebrowser_running_local">File Browser runs on this phone only: http://127.0.0.1:19957</string>
     <string name="WinXp">Windows Xp</string>
 
     <string name="msg_add_termux_debug_info">Add termux debug info to report?</string>
