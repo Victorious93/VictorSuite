@@ -162,6 +162,27 @@ check "one restricted key line is installed" '[ "$(grep -c "^restrict,pty ecdsa-
 check "QR image does not outlive pairing" '[ ! -e "$T_HOME/victorpc-pair.png" ]'
 check "profile id is persisted" 'grep -Eq "^[A-Z2-7]{12}$" "$T_HOME/.config/victorpc/id"'
 
+# --- unpair (--unpair) ------------------------------------------------------------------------
+export T_HOME="$WORK/home-unpair"; mkdir -p "$T_HOME/.ssh"
+KEYS="$T_HOME/.ssh/authorized_keys"
+printf '%s\n' '# keep me victorpc:AAAA:victorsuite' 'ssh-ed25519 AAAA1 me@laptop' \
+    'restrict,pty ecdsa-sha2-nistp256 AAAA2 victorpc:AAAA:victorsuite' \
+    'restrict,pty ecdsa-sha2-nistp256 AAAA3 victorpc:AAAA:files' >"$KEYS"
+chmod 600 "$KEYS"; cp "$KEYS" "$WORK/keys.orig"
+run unpair bash "$SCRIPT" --unpair 'victorpc:*:victorsuite' --dry-run
+check "--unpair --dry-run lists and changes nothing" '[ "$RC" -eq 0 ] && grep -q "would remove victorpc:AAAA:victorsuite" <<<"$OUT" && cmp -s "$KEYS" "$WORK/keys.orig"'
+run unpair bash "$SCRIPT" --unpair '*'
+check "--unpair refuses a pattern that could hit other keys" '[ "$RC" -ne 0 ] && cmp -s "$KEYS" "$WORK/keys.orig"'
+run unpair bash "$SCRIPT" --unpair 'victorpc:*:victorsuite' --pair
+check "--unpair refuses to run with --pair" '[ "$RC" -ne 0 ] && cmp -s "$KEYS" "$WORK/keys.orig"'
+run unpair bash "$SCRIPT" --unpair 'victorpc:*:victorsuite'
+check "--unpair removes only the matching key" '[ "$RC" -eq 0 ] && diff <(grep -v "AAAA2" "$WORK/keys.orig") "$KEYS" >/dev/null'
+check "authorized_keys stays 0600" '[ "$(stat -c %a "$KEYS")" = "600" ]'
+run unpair bash "$SCRIPT" --unpair 'victorpc:nobody:*'
+check "--unpair with no match says so" '[ "$RC" -eq 0 ] && grep -q "nothing changed" <<<"$OUT"'
+run unpair_empty bash "$SCRIPT" --unpair 'victorpc:*'
+check "--unpair without authorized_keys creates nothing" '[ "$RC" -eq 0 ] && [ -z "$(ls -A "$T_HOME")" ]'
+
 # --- guard rails in the script itself --------------------------------------------------------
 check "test hooks are gated behind VICTOR_PC_TESTING" 'grep -q '\''VICTOR_PC_TESTING:-0}" = "1"'\'' "$SCRIPT"'
 check "pinned SHA-256 is 64 hex chars" 'grep -Eq '\''^SCRCPY_SHA256="[0-9a-f]{64}"$'\'' "$SCRIPT"'

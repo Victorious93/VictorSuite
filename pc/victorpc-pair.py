@@ -16,6 +16,7 @@ at --expires. On success it appends one line to ~user/.ssh/authorized_keys.
 import argparse
 import base64
 import binascii
+import fnmatch
 import hashlib
 import hmac
 import ipaddress
@@ -175,6 +176,46 @@ def install_key(home, line, comment, owner=None):
         if os.path.exists(tmp):
             os.unlink(tmp)
         raise
+
+
+def remove_keys(home, pattern, dry_run=False):
+    """Remove the paired-key lines whose comment matches the glob `pattern`; returns those comments.
+
+    Only comments starting with `victorpc:` can match, so keys added any other way stay. Every
+    other line is kept byte for byte.
+    """
+    if not pattern.startswith("victorpc:"):
+        raise ValueError("the pattern must start with 'victorpc:'")
+    path = os.path.realpath(os.path.join(home, ".ssh", "authorized_keys"))
+    try:
+        with open(path, "rb") as f:
+            lines = f.read().splitlines(keepends=True)
+    except FileNotFoundError:
+        return []
+    kept, removed = [], []
+    for line in lines:
+        fields = line.split()
+        comment = fields[-1].decode("utf-8", "replace") if fields else ""
+        if (comment.startswith("victorpc:") and not fields[0].startswith(b"#")
+                and fnmatch.fnmatchcase(comment, pattern)):
+            removed.append(comment)
+        else:
+            kept.append(line)
+    if removed and not dry_run:
+        st = os.stat(path)
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".authorized_keys.")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(b"".join(kept))
+            os.chmod(tmp, 0o600)
+            if os.geteuid() == 0:
+                os.chown(tmp, st.st_uid, st.st_gid)
+            os.replace(tmp, path)
+        except BaseException:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            raise
+    return removed
 
 
 class Pairing:
@@ -384,7 +425,9 @@ def main(argv=None):
     p.add_argument("--user", required=True, help="login user whose authorized_keys is updated")
     p.add_argument("--home", help="override the user's home (tests)")
     p.add_argument("--host-keys", help="host key list, ';'-joined (spec 1); not with --offer")
-    p.add_argument("--bind", action="append", required=True, help="specific IP; repeatable")
+    p.add_argument("--bind", action="append", help="specific IP; repeatable (required to pair)")
+    p.add_argument("--unpair", metavar="GLOB", help="remove paired keys, e.g. victorpc:*:<app>")
+    p.add_argument("--dry-run", action="store_true", help="--unpair: only list what would go")
     p.add_argument("--port", type=int, default=47022)
     p.add_argument("--expires", type=int, help="Unix epoch seconds (default with --offer: now+600)")
     p.add_argument("--offer", action="store_true",
@@ -412,6 +455,22 @@ def main(argv=None):
         import pwd
         pw = pwd.getpwnam(a.user)
         home, owner = pw.pw_dir, (pw.pw_uid, pw.pw_gid)
+
+    if a.unpair is not None:
+        try:
+            removed = remove_keys(home, a.unpair, a.dry_run)
+        except ValueError as e:
+            p.error(str(e))
+        except OSError as e:
+            print("ERROR: cannot update authorized_keys: %s" % e, file=sys.stderr)
+            return 1
+        for comment in removed:
+            print(("would remove " if a.dry_run else "removed ") + comment)
+        if not removed:
+            print("No paired key matches %s; nothing changed." % a.unpair)
+        return 0
+    if not a.bind:
+        p.error("--bind is required")
 
     if a.offer:
         if a.host_keys or not a.host_key_file or not 1 <= a.ssh_port <= 65535:
