@@ -69,8 +69,11 @@ public class TermuxApplication extends Application {
         // @}
         // VictorSuite add {@
         // File Browser used to listen on every interface (0.0.0.0:19951). Move an existing start
-        // line in bash.bashrc to loopback only (idempotent, errors ignored).
+        // line in bash.bashrc to loopback only and add the one-time login check (idempotent, errors ignored).
         try {
+            // One-time check that replaces a File Browser admin/admin login (see FileBrowserLauncher).
+            com.termux.victor.utils.FileBrowserLauncher.INSTANCE.writeLoginCheck(
+                new java.io.File(com.termux.victor.url.FileUrl.INSTANCE.getMainHomeUrl()));
             com.termux.victor.utils.FileBrowserLauncher.INSTANCE.migrate(
                 new java.io.File(com.termux.victor.url.FileUrl.INSTANCE.getSmsBashrcFile()),
                 com.termux.victor.url.FileUrl.INSTANCE.getMainFilesUrl(),
