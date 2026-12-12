@@ -67,6 +67,18 @@ public class TermuxApplication extends Application {
         // Move settings and files saved under the old "xinhao" names (idempotent, errors ignored).
         com.termux.victor.utils.LegacyNameMigration.run(mContext);
         // @}
+        // VictorSuite add {@
+        // File Browser used to listen on every interface (0.0.0.0:19951). Move an existing start
+        // line in bash.bashrc to loopback only (idempotent, errors ignored).
+        try {
+            com.termux.victor.utils.FileBrowserLauncher.INSTANCE.migrate(
+                new java.io.File(com.termux.victor.url.FileUrl.INSTANCE.getSmsBashrcFile()),
+                com.termux.victor.url.FileUrl.INSTANCE.getMainFilesUrl(),
+                getString(com.termux.R.string.vs_filebrowser_running_local));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        // @}
         // z_file's module dialog "download" button opens the owned plugins page.
         // catalog.json remains the machine-readable feed (VsLinks.PLUGIN_CATALOG).
         com.zp.z_file.ui.dialog.InstallModuleDialog.setModuleDownloadUrl(com.termux.victor.config.VsLinks.PLUGIN_PAGE);

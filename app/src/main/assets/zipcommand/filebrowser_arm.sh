@@ -1,24 +1,32 @@
 #!/data/data/com.termux/files/usr/bin/sh
-echo "欢迎安装filebrowser(arm)"
-echo "作者地址:https://github.com/filebrowser/filebrowser"
-echo "安装成功后开机自启"
-echo "端口:19951"
-echo "十秒钟后开始安装，请阅读"
-sleep 10
-echo "[*]开始安装"
-
-cd ~ || exit 1
-
-cd .filebrowser || exit 1
-
-tar zxvf linux-armv7.tar.gz
-
-rm linux-armv7.tar.gz
-
-chmod 777 filebrowser
-
-
-
-echo "安装完成！重启后运行"
-sleep 2
-
+# Victorious Framework · VictorSuite: File Browser installer (arm).
+# Downloads the official release over HTTPS, checks its SHA-256, and creates a random admin
+# password. File Browser then listens on this phone only (127.0.0.1:19957).
+set -e
+VERSION=v2.63.23
+ASSET=linux-armv7-filebrowser.tar.gz
+SHA256=dee508c90f30434cb7cce0cac5359dece2e938792bbcaff03cbccb7f8e37bd8c
+URL="https://github.com/filebrowser/filebrowser/releases/download/$VERSION/$ASSET"
+echo "File Browser $VERSION (arm) from https://github.com/filebrowser/filebrowser"
+echo "It will listen on this phone only: http://127.0.0.1:19957"
+cd "$HOME"
+rm -rf .filebrowser
+mkdir .filebrowser
+cd .filebrowser
+command -v curl > /dev/null 2>&1 || pkg install -y curl
+curl -fL --proto '=https' --tlsv1.2 -o "$ASSET" "$URL"
+echo "$SHA256  $ASSET" | sha256sum -c -
+tar xzf "$ASSET" filebrowser
+rm -f "$ASSET"
+chmod 700 filebrowser
+DB="$HOME/filebrowser.db"
+if [ ! -f "$DB" ]; then
+  PASS=$(head -c 24 /dev/urandom | base64 | tr -d '/+=' | cut -c1-16)
+  ./filebrowser -d "$DB" config init > /dev/null
+  ./filebrowser -d "$DB" users add admin "$PASS" --perm.admin > /dev/null
+  echo "Login: admin / $PASS (shown once; you can change it in File Browser's settings)"
+else
+  echo "Kept the existing File Browser database ($DB) and its login."
+  echo "If it still uses admin/admin, change the password in File Browser's settings."
+fi
+echo "Installed. It starts with each new terminal session."

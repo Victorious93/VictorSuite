@@ -662,7 +662,7 @@
     <string name="vs_please_install_vim_first_under_remote_co">远程控制下请先安装vim,否则程序不会创建sms.txt以及phone.txt</string>
 
     <string name="vs_network_dir_linux">网络linux目录</string>
-    <string name="vs_filebrowser_is_running_port_19951_accoun">filebrowser已运行,端口19951,账户:admin 密码:admin</string>
+    <string name="vs_filebrowser_running_local">File Browser 仅在本机运行: http://127.0.0.1:19957</string>
     <string name="WinXp">Windows Xp</string>
 
     <string name="vs_win7_simulation">Win7模拟</string>
