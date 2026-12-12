@@ -16,6 +16,8 @@ object FileBrowserLauncher {
     const val PORT = 19957
     const val HOST = "127.0.0.1"
     private const val BINARY = "./.filebrowser/filebrowser"
+    /** Trailing comment on the notice line, so a later rewrite can find and replace it. */
+    const val MARKER = "# victorsuite-filebrowser"
 
     /** The line every new shell runs. Starts only if the binary is installed; output is discarded. */
     fun startLine(root: String): String =
@@ -24,7 +26,7 @@ object FileBrowserLauncher {
 
     /** Lines this launcher (or the inherited code) wrote: the start line and its notice. */
     private fun isOurs(line: String): Boolean {
-        if (line.contains(BINARY)) return true
+        if (line.contains(BINARY) || line.trimEnd().endsWith(MARKER)) return true
         val t = line.trim()
         return t.startsWith("echo '") && t.contains("filebrowser", ignoreCase = true) &&
             (t.contains("19951") || t.contains("$PORT"))
@@ -37,7 +39,7 @@ object FileBrowserLauncher {
     fun rewrite(bashrc: String, root: String, notice: String): String {
         val kept = bashrc.split("\n").filterNot(::isOurs).joinToString("\n").trimEnd('\n')
         val safeNotice = notice.replace("'", "")
-        return kept + "\n" + startLine(root) + "\n echo '" + safeNotice + "'"
+        return kept + "\n" + startLine(root) + "\n echo '" + safeNotice + "' " + MARKER
     }
 
     /** True if [bashrc] still has the inherited all-interfaces start line. */
