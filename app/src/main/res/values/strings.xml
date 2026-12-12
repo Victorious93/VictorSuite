@@ -33,7 +33,7 @@
     <string name="vs_headscale_status">Status</string>
     <string name="vs_headscale_disconnect">Disconnect</string>
     <string name="vs_catalog_empty">Nothing here yet: this catalog is empty.</string>
-    <string name="vs_file_manager_not_installed">Victorious File Manager is not installed. Install it from its Releases page (github.com/Victorious93/File-Manager).</string>
+    <string name="vs_file_manager_not_installed">Victorious File Manager is not installed. Install it from its Releases page (github.com/Victorious93/VictorFiles).</string>
     <string name="application_name">&TERMUX_APP_NAME;</string>
     <string name="shared_user_label">VictorSuite user</string>
 

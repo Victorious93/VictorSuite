@@ -5,7 +5,7 @@ Verified against source on 2026-11-13 (VictorSuite `db65677`, droidcommand-AI `2
 arm64 runtime. Every status is therefore "source-verified / JVM-tested", never "device-verified".
 
 Naming: user-facing text says **Victorious File Manager**; the repository is
-[`Victorious93/File-Manager`](https://github.com/Victorious93/File-Manager). Legacy identifiers
+[`Victorious93/VictorFiles`](https://github.com/Victorious93/VictorFiles). Legacy identifiers
 (`VictorFilesPanel`, `victorfiles_*` resources, the `victorfiles_panel` preference file, `ai.victorious.filemanager.*`
 package/action/extra strings) are real technical contracts and are intentionally **not** renamed.
 

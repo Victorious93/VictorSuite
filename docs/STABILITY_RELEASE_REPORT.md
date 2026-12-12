@@ -61,7 +61,7 @@ after merge (CI step "Verify release APKs and write SHA256SUMS" now produces `SH
    depends on the other app's manifest, so treat as hardening.*
 2. **Stale user-facing names** ("VictorFiles") in en and zh-CN strings → "Victorious File Manager" (+ File-Manager
    link in the not-installed message). Technical ids and the `victorfiles_panel` preference file are unchanged
-   (tested). The repository link `VsLinks.FILE_MANAGER_REPO` was already correct (`Victorious93/File-Manager`).
+   (tested). The repository link `VsLinks.FILE_MANAGER_REPO` was already correct (`Victorious93/VictorFiles`).
 3. **Fleet-envelope path was a no-op on the DroidCommand side** (`UnwiredTermuxIpcSender`). Repaired in the
    DroidCommand change; see the integration doc. VictorSuite's side (`TermuxRemoteEnvelopeBinding`) needed no change:
    it already runs `runStartForeground()` before handling, replies on a worker thread and catches `Throwable`.

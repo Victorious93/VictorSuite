@@ -14,7 +14,7 @@ import com.termux.shared.logger.Logger
 
 /**
  * Hand-off to Victorious File Manager's right-edge sheet, which replaces the built-in file window of
- * the right drawer. Victorious File Manager (https://github.com/Victorious93/File-Manager) is a
+ * the right drawer. Victorious File Manager (https://github.com/Victorious93/VictorFiles) is a
  * separate APK, so the sheet is launched (never embedded); it is a translucent activity that slides
  * over this app. Contract: File-Manager docs/VICTORSUITE_PANEL.md.
  *
