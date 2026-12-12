@@ -6,8 +6,10 @@
 #   * --status    : report what is installed
 #   * --scrcpy    : OPTIONAL, OFF BY DEFAULT. Install Genymobile/scrcpy so this PC can
 #                   mirror and control the phone over ADB on Wi-Fi or Tailscale.
+#   * --pair      : OPTIONAL, OFF BY DEFAULT. Show a one-time pairing code and wait up to 10
+#                   minutes for the phone to enroll its SSH key (victorpc-pair.py).
 #
-# A run without --scrcpy installs nothing. SSH hardening, Tailscale, pairing, Waydroid and
+# A run without --scrcpy installs nothing. SSH hardening, Tailscale, Waydroid and
 # uninstall belong to the wider Remote PC plan (docs/REMOTE_PC_PLAN.md section 6) and are not
 # implemented here.
 #
@@ -35,9 +37,15 @@ if [ "${VICTOR_PC_TESTING:-0}" = "1" ]; then
     SCRCPY_BASE_URL="${VICTOR_PC_SCRCPY_BASE_URL:-$SCRCPY_BASE_URL}"
     OS_RELEASE_FILE="${VICTOR_PC_OS_RELEASE:-/etc/os-release}"
     ARCH_OVERRIDE="${VICTOR_PC_ARCH:-}"
+    SSH_DIR="${VICTOR_PC_SSH_DIR:-/etc/ssh}"
+    IP_ADDR_FILE="${VICTOR_PC_IP_ADDR_FILE:-}"
+    PAIR_EXTRA=(--allow-loopback)
 else
     OS_RELEASE_FILE="/etc/os-release"
     ARCH_OVERRIDE=""
+    SSH_DIR="/etc/ssh"
+    IP_ADDR_FILE=""
+    PAIR_EXTRA=()
 fi
 
 DRY_RUN=0
@@ -45,6 +53,10 @@ WANT_SCRCPY=0
 SCRCPY_METHOD="release"
 FORCE=0
 WANT_STATUS=0
+WANT_PAIR=0
+PAIR_PORT=47022
+SSH_PORT=22
+PAIR_HOSTS=()
 TMP_DIR=""
 
 log()  { printf '%s\n' "$*"; }
@@ -67,6 +79,13 @@ Options:
                                       and the GPG signature is checked when gpg is available.
                              apt      Ubuntu package (needs sudo). Genymobile marks the distro
                                       package obsolete; it may not work with recent Android.
+  --pair                   Pair the phone with this PC over SSH. OFF by default. Shows a QR and a
+                           manual code, then listens for 10 minutes on LAN/Tailscale addresses.
+                           Needs openssh-server and python3 (qrencode for the QR); installs
+                           nothing and does not change the sshd configuration.
+  --pair-host IP           Listen on this LAN/Tailscale address (repeatable). Default: detect.
+  --pair-port PORT         Pairing listener port, 1024-65535 (default 47022).
+  --ssh-port PORT          Port sshd listens on, told to the phone (default 22).
   --status                 Show whether scrcpy and adb are installed, then exit.
   --dry-run                Print what would be done; change nothing, download nothing.
   --force                  Continue on an unsupported OS (anything but Ubuntu 22.04 / 24.04).
@@ -96,6 +115,16 @@ parse_args() {
                 shift
                 ;;
             --scrcpy-method=*) SCRCPY_METHOD="${1#*=}" ;;
+            --pair) WANT_PAIR=1 ;;
+            --pair-host|--pair-port|--ssh-port)
+                [ $# -ge 2 ] || die "$1 needs a value"
+                case "$1" in
+                    --pair-host) PAIR_HOSTS+=("$2") ;;
+                    --pair-port) PAIR_PORT="$2" ;;
+                    --ssh-port) SSH_PORT="$2" ;;
+                esac
+                shift
+                ;;
             --status) WANT_STATUS=1 ;;
             --dry-run) DRY_RUN=1 ;;
             --force) FORCE=1 ;;
@@ -108,6 +137,12 @@ parse_args() {
         release|apt) ;;
         *) die "--scrcpy-method must be 'release' or 'apt', got '$SCRCPY_METHOD'" ;;
     esac
+    valid_port "$PAIR_PORT" 1024 || die "--pair-port must be 1024-65535, got '$PAIR_PORT'"
+    valid_port "$SSH_PORT" 1 || die "--ssh-port must be 1-65535, got '$SSH_PORT'"
+}
+
+valid_port() { # value minimum
+    [[ "$1" =~ ^[1-9][0-9]{0,4}$ ]] && [ "$1" -ge "$2" ] && [ "$1" -le 65535 ]
 }
 
 # Prints "<id>|<version_id>" from the os-release file.
@@ -338,6 +373,71 @@ show_status() {
     fi
 }
 
+# Prints this PC's LAN IPv4 addresses first, then Tailscale (100.64.0.0/10) ones. Container and
+# VM bridges are skipped: the phone cannot reach them.
+detect_pair_hosts() {
+    local listing ifname cidr ip lan="" tailnet=""
+    if [ -n "$IP_ADDR_FILE" ]; then
+        listing="$(cat "$IP_ADDR_FILE")"
+    else
+        command -v ip >/dev/null 2>&1 || die "'ip' not found; pass --pair-host <address>."
+        listing="$(ip -4 -o addr show scope global)"
+    fi
+    while read -r _ ifname _ cidr _; do
+        case "$ifname" in
+            docker*|br-*|veth*|virbr*|waydroid*|lxc*|lxdbr*) continue ;;
+        esac
+        ip="${cidr%%/*}"
+        case "$ip" in
+            10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*) lan+="$ip"$'\n' ;;
+            100.6[4-9].*|100.[7-9][0-9].*|100.1[01][0-9].*|100.12[0-7].*) tailnet+="$ip"$'\n' ;;
+        esac
+    done <<<"$listing"
+    printf '%s%s' "$lan" "$tailnet" | head -n 8
+}
+
+pair_phone() {
+    local helper file host args=() keys=()
+    helper="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/victorpc-pair.py"
+    [ -r "$helper" ] || die "victorpc-pair.py not found next to this script; copy the whole pc/ folder."
+    command -v python3 >/dev/null 2>&1 || die "python3 is required (sudo apt install python3)."
+    for file in "$SSH_DIR"/ssh_host_ed25519_key.pub "$SSH_DIR"/ssh_host_ecdsa_key.pub \
+        "$SSH_DIR"/ssh_host_rsa_key.pub; do
+        if [ -r "$file" ]; then
+            keys+=(--host-key-file "$file")
+        fi
+    done
+    [ "${#keys[@]}" -gt 0 ] || die "no SSH host keys in $SSH_DIR. Install the SSH server first: sudo apt install openssh-server"
+    if [ "${#PAIR_HOSTS[@]}" -eq 0 ]; then
+        mapfile -t PAIR_HOSTS < <(detect_pair_hosts)
+    fi
+    if [ "${#PAIR_HOSTS[@]}" -eq 0 ] || [ -z "${PAIR_HOSTS[0]}" ]; then
+        die "no LAN or Tailscale IPv4 address found; pass --pair-host <address>."
+    fi
+    for host in "${PAIR_HOSTS[@]}"; do
+        args+=(--bind "$host")
+    done
+    # The capability is only advertised when the main sshd config enables SFTP (Ubuntu's default).
+    if grep -Eqs '^[[:space:]]*Subsystem[[:space:]]+sftp[[:space:]]' "$SSH_DIR/sshd_config"; then
+        args+=(--cap sftp)
+    fi
+
+    if [ "$DRY_RUN" = "1" ]; then
+        log "[dry-run] would pair: listen on ${PAIR_HOSTS[*]} port $PAIR_PORT (sshd port $SSH_PORT)"
+        log "[dry-run] would add one key to $HOME/.ssh/authorized_keys after the phone proves the code"
+        return 0
+    fi
+    if command -v systemctl >/dev/null 2>&1 \
+        && ! systemctl is-active --quiet ssh && ! systemctl is-active --quiet ssh.socket; then
+        warn "the SSH server does not look active; the phone's login check will fail (sudo systemctl enable --now ssh)."
+    fi
+    log "If a firewall is on, allow TCP $SSH_PORT and $PAIR_PORT from your LAN or tailnet only."
+    log "Pairing adds a key; it does not turn password login off."
+    python3 "$helper" --offer --user "$(id -un)" --home "$HOME" --port "$PAIR_PORT" \
+        --ssh-port "$SSH_PORT" --qr-png "$HOME/victorpc-pair.png" \
+        "${keys[@]}" "${args[@]}" "${PAIR_EXTRA[@]}"
+}
+
 next_steps() {
     cat <<'EOF'
 
@@ -363,6 +463,10 @@ main() {
     fi
 
     if [ "$WANT_SCRCPY" != "1" ]; then
+        if [ "$WANT_PAIR" = "1" ]; then
+            pair_phone
+            return
+        fi
         log "Nothing to do: scrcpy is optional and off by default. Re-run with --scrcpy to install it (see --help)."
         return 0
     fi
@@ -383,6 +487,10 @@ main() {
     next_steps
     log
     log "scrcpy is Apache-2.0, (c) Genymobile: https://github.com/Genymobile/scrcpy"
+
+    if [ "$WANT_PAIR" = "1" ]; then
+        pair_phone
+    fi
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
