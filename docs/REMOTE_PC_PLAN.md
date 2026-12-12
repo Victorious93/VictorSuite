@@ -7,6 +7,7 @@
 > Update (scrcpy PR): `pc/victor-pc-setup.sh` now exists with only `--scrcpy`, `--status` and `--dry-run`, and a small My PC
 > screen (`victor/pc/MyPcActivity`) covers PC-mirrors-phone over wireless ADB. Everything else below is still planned.
 > Update (PR 2 slices): `pc/victorpc-pair.py` (enrollment listener, spec 3.1 vector tests) and `victor-pc-setup.sh --pair` (QR + manual code, spec 2/2.1) exist, tested over loopback only, never against a phone. Still planned in the setup script: sshd hardening, firewall, avahi, Tailscale, `--adb`, `--unpair`/`--uninstall`. Note: the spec's example ids/keys contain `9`, which is not RFC 4648 base32, so the listener validates `[A-Z0-9]`.
+> Update (PR 3 slice): `victor/pc/model/PairingPayload.kt`, `crypto/PairingTranscript.kt` and `crypto/SshWire.kt` (public key and host-key forms) exist with spec 3.1 vector tests. Nothing calls them yet. Still planned in PR 3: DER→SSH signature encoding, `PcConsumerPins`, the sshlib dependency and notices, and the `KeystoreAPI` alias guard.
 > Written Nov 10, 2026 against `main` @ `ea51fad` (v0.118.3.61). **[unverified]** = not confirmed in the repo or upstream.
 
 ## 0. Goal
