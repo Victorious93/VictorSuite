@@ -25,8 +25,12 @@ if [ ! -f "$DB" ]; then
   ./filebrowser -d "$DB" config init > /dev/null
   ./filebrowser -d "$DB" users add admin "$PASS" --perm.admin > /dev/null
   echo "Login: admin / $PASS (shown once; you can change it in File Browser's settings)"
+  # New database, new password: the one-time admin/admin check has nothing to do.
+  mkdir -p "$HOME/.victorsuite_history"
+  touch "$HOME/.victorsuite_history/filebrowser-login-checked"
 else
   echo "Kept the existing File Browser database ($DB) and its login."
-  echo "If it still uses admin/admin, change the password in File Browser's settings."
+  echo "If it still uses admin/admin, VictorSuite replaces it in your next terminal session"
+  echo "and saves the new login in ~/.victorsuite_history/filebrowser-login.txt"
 fi
 echo "Installed. It starts with each new terminal session."
