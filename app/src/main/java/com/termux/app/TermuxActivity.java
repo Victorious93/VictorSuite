@@ -2088,7 +2088,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     // VictorSuite add {@
     /**
      * "File Manager" drawer button handler. Victorious File Manager
-     * (<a href="https://github.com/Victorious93/File-Manager">Victorious93/File-Manager</a>,
+     * (<a href="https://github.com/Victorious93/VictorFiles">Victorious93/VictorFiles</a>,
      * {@code ai.victorious.filemanager}) is a standalone app — not a library — so it is launched,
      * never embedded. If it is not installed, falls back to the existing in-app
      * {@code ZFileListFragment} (the {@code z_file.aar} browser this button opened before) so the
