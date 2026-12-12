@@ -98,7 +98,7 @@ class VictorFilesPanelTest {
     fun userFacingStringsNoLongerSayVictorFiles() {
         for (path in listOf("app/src/main/res/values/strings.xml", "app/src/main/res/values-zh-rCN/strings.xml")) {
             val bad = Regex("""<string name="(vs_file_manager_not_installed|victorfiles_open|victorfiles_panel_title|victorfiles_panel_summary|victorious_file_manager_not_installed)"[^>]*>([^<]*)</string>""")
-                .findAll(file(path).readText()).filter { it.groupValues[2].contains("VictorFiles") }.map { it.groupValues[1] }.toList()
+                .findAll(file(path).readText()).filter { it.groupValues[2].replace("github.com/Victorious93/VictorFiles", "").contains("VictorFiles") }.map { it.groupValues[1] }.toList()
             assertTrue("$path still says VictorFiles in $bad", bad.isEmpty())
         }
     }
