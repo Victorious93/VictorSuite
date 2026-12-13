@@ -9,6 +9,7 @@
 > Update (PR 2 slices): `pc/victorpc-pair.py` (enrollment listener, spec 3.1 vector tests) and `victor-pc-setup.sh --pair` (QR + manual code, spec 2/2.1) exist, tested over loopback only, never against a phone. `--unpair <comment-glob>` exists too (limited to `victorpc:` comments, tested on fixtures only). Still planned in the setup script: sshd hardening, firewall, avahi, Tailscale, `--adb`, `--uninstall`. Note: the spec's example ids/keys contain `9`, which is not RFC 4648 base32, so the listener validates `[A-Z0-9]`.
 > Update (PR 3 slice): `victor/pc/model/PairingPayload.kt`, `crypto/PairingTranscript.kt` and `crypto/SshWire.kt` (public key and host-key forms) exist with spec 3.1 vector tests. Nothing calls them yet. Still planned in PR 3: `PcConsumerPins` and the sshlib dependency and notices.
 > Update (PR 3 slice 2): `SshWire.ecdsaP256Signature` (DER→SSH) and the `termux-keystore` `victorpc.` alias guard (`KeystoreAliasGuard`) exist, with JVM tests. Neither has run on a device; nothing calls the signature encoder yet.
+> Update (PR 3 slice 3): `victor/pc/share/PcConsumerPins.kt` holds the spec §8 consumer table, with JVM tests. Nothing calls it yet, and the certificate values are still unverified against the apps' APKs. Still planned in PR 3: the sshlib dependency and notices.
 > Written Nov 10, 2026 against `main` @ `ea51fad` (v0.118.3.61). **[unverified]** = not confirmed in the repo or upstream.
 
 ## 0. Goal
