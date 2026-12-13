@@ -67,11 +67,8 @@ authorizer; VictorSuite still checks every request itself.
 
 ## 6. Known gaps found while writing this (2026-12-12)
 
-- **File Browser menu item exposes files on the LAN.** `FileBrowserClickConfig.kt` starts
-  `filebrowser -a 0.0.0.0 -p 19951`, and the string it shows the owner says the login is
-  `admin` / `admin`. That listens on every interface, not just loopback, with a well-known password.
-  It also uses the same port as the loopback `zt` socket (`VsSocketService`, 19951), so the two
-  cannot both bind. [Certain] from the source; not run on a device. Fix belongs in its own PR.
+- The File Browser LAN exposure (all interfaces, `admin` / `admin`, port 19951 shared with `zt`)
+  was fixed in #151: loopback only, random login. Not run on a device.
 - No device verification of the shell broker, envelope, embedded API or companion installs is
   recorded (`docs/FLEET_REMAINING_WORK.md` P0).
 - `checkstyle` is defined but not applied (per `CLAUDE.md`).
