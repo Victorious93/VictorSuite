@@ -35,11 +35,11 @@ class PairingPayload(
         private const val MAX_LENGTH = 4096
         private const val CLOCK_SKEW_SECONDS = 120L
         // The spec's example id contains '9', so this matches the listener's [A-Z0-9] rather than strict base32.
-        private val PROFILE_ID = Regex("[A-Z0-9]{12}")
-        private val USER = Regex("[a-z_][a-z0-9_-]{0,31}")
+        internal val PROFILE_ID = Regex("[A-Z0-9]{12}")
+        internal val USER = Regex("[a-z_][a-z0-9_-]{0,31}")
         private val DNS_LABEL = Regex("[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
         private val IPV6 = Regex("\\[[0-9A-Fa-f:.]{2,45}]")
-        private val KNOWN_CAPABILITIES = setOf("sftp", "adb")
+        internal val KNOWN_CAPABILITIES = setOf("sftp", "adb")
 
         fun parse(uri: String, nowSeconds: Long): Result {
             if (uri.length > MAX_LENGTH || !uri.startsWith(PREFIX)) return Result.Invalid("uri")
@@ -80,12 +80,12 @@ class PairingPayload(
             return text.toInt().takeIf { it in min..max }
         }
 
-        private fun isDisplayName(text: String): Boolean {
+        internal fun isDisplayName(text: String): Boolean {
             val length = text.codePointCount(0, text.length)
             return length in 1..64 && text.none { Character.isISOControl(it) }
         }
 
-        private fun isHost(host: String): Boolean {
+        internal fun isHost(host: String): Boolean {
             if (host.startsWith("[")) return IPV6.matches(host)
             if (host.isEmpty() || host.length > 253) return false
             val labels = host.split(".")
