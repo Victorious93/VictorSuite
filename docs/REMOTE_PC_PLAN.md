@@ -10,6 +10,8 @@
 > Update (PR 3 slice): `victor/pc/model/PairingPayload.kt`, `crypto/PairingTranscript.kt` and `crypto/SshWire.kt` (public key and host-key forms) exist with spec 3.1 vector tests. Nothing calls them yet. Still planned in PR 3: `PcConsumerPins` and the sshlib dependency and notices.
 > Update (PR 3 slice 2): `SshWire.ecdsaP256Signature` (DER→SSH) and the `termux-keystore` `victorpc.` alias guard (`KeystoreAliasGuard`) exist, with JVM tests. Neither has run on a device; nothing calls the signature encoder yet.
 > Update (PR 3 slice 3): `victor/pc/share/PcConsumerPins.kt` holds the spec §8 consumer table, with JVM tests. Nothing calls it yet, and the certificate values are still unverified against the apps' APKs. Still planned in PR 3: the sshlib dependency and notices.
+> Update (PR 4 slice 1, Dec 13): `victor/pc/pairing/PairingClient.kt` sends the §3 request and checks the reply, tested on the JVM against a loopback stand-in with the §3.1 values. Never run against `victorpc-pair.py` or a PC; nothing calls it yet.
+> **Owner decision needed (found Dec 13):** the POM published for `org.connectbot:sshlib` 2.2.51, the library chosen below, says it is **deprecated, unsupported and receives no security fixes**, and names [cbssh](https://github.com/kruton/cbssh) (`org.connectbot.sshlib:sshlib`) as the replacement. 2.2.53 exists; its notice, and cbssh's license, API, minSdk and Keystore-key support, were not checked. The dependency has not been added. PRs 6 and 7 wait on this choice.
 > Written Nov 10, 2026 against `main` @ `ea51fad` (v0.118.3.61). **[unverified]** = not confirmed in the repo or upstream.
 
 ## 0. Goal
