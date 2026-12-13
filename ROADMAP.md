@@ -21,8 +21,8 @@ Agents pack (`vsphone`, `vstoken`); My PC guidance screen; Remote PC PRs 1–2 a
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| S1 | Fix the File Browser LAN exposure and port clash (see `ARCHITECTURE.md` §6) | next | Bind to loopback or require an owner-set password; move off port 19951. Own PR. |
-| R3 | Remote PC PR 3 remainder: `PcConsumerPins`, sshlib dependency and notices | in progress | Per PR #147 description. Another agent is working this today. |
+| S1 | Fix the File Browser LAN exposure and port clash (see `ARCHITECTURE.md` §6) | done | #151: loopback only, pinned HTTPS download, random login. Not tried on a device. |
+| R3 | Remote PC PR 3 remainder: sshlib dependency and notices | in progress | Core, `SshWire`, Keystore alias guard and `PcConsumerPins` are written. Verify the consumer certificates (`apksigner`) before PR 8. |
 | R4 | Remote PC PR 4: `PcKeyStore`, `PairingClient`, `PairPcActivity`, `PcProfileStore`, drawer entry | queued | Owner device test after this PR. |
 | R5 | Remote PC PR 5: discovery (NSD + scan), My PC list with reachability | queued | |
 | R6 | Remote PC PR 6: `VictorSshAgent`, one-tap terminal, remote path selection | queued | Owner device test after this PR. |
