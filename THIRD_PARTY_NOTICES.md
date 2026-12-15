@@ -110,6 +110,7 @@ source code are known. GPLv3 §6 requires that we can offer the corresponding so
 Declared in `app/build.gradle`; licences as published by each project.
 
 - `org.slf4j:slf4j-api:1.7.36` – MIT – https://www.slf4j.org/ – replaces bundled `slf4j-api-1.7.21.jar`.
+- `com.github.mwiede:jsch:2.28.9` – Revised BSD (JSch, JZlib) and ISC (jBCrypt) – https://github.com/mwiede/jsch – Remote PC SSH and SFTP client. Licence texts ship inside the jar (`META-INF/LICENSE*.txt`). GPLv3-compatible.
 - `org.slf4j:slf4j-android:1.7.36` – MIT (GPLv3-compatible) – https://www.slf4j.org/ – slf4j → Android `Log` binding, replaces log4j 1.2.17.
 
 | Library | Licence |
