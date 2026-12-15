@@ -67,6 +67,20 @@ public class TermuxFloatAppSharedPreferences extends AppSharedPreferences {
 
 
 
+    // VictorSuite add {@
+    /**
+     * Get {@link TermuxFloatAppSharedPreferences} stored in the calling app's own data, for the
+     * floating terminal built into VictorSuite ({@code com.termux.victor.floating}). It never needs
+     * the standalone {@link TermuxConstants#TERMUX_FLOAT_PACKAGE_NAME} app to be installed.
+     */
+    @NonNull
+    public static TermuxFloatAppSharedPreferences buildForThisApp(@NonNull final Context context) {
+        return new TermuxFloatAppSharedPreferences(context.getApplicationContext());
+    }
+    // @}
+
+
+
     public int getWindowX() {
         return SharedPreferenceUtils.getInt(mSharedPreferences, TERMUX_FLOAT_APP.KEY_WINDOW_X, 200);
 

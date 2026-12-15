@@ -30,7 +30,7 @@ Agents pack (`vsphone`, `vstoken`); My PC guidance screen; Remote PC PRs 1–2 a
 | R7 | Remote PC PR 7: SFTP browser | queued | |
 | R8 | Remote PC PR 8: `PcProfileProvider`, `PcEnrollService`, consent, `OPEN_PC` | queued | Unblocks File Manager and droidcommand-AI. Owner device test after. |
 | R9 | Remote PC PR 9: ADB over SSH forward, `OPEN_PC mode=mirror` | queued | |
-| C1 | Companion forks: audit one fork, reproducible signed release, verify install through the manager | queued | One fork at a time (`docs/FLEET_REMAINING_WORK.md` P1). |
+| C1 | Companion forks: audit one fork, reproducible signed release, verify install through the manager | in progress | Dec 15: VictorFloat audited (plain upstream mirror, `sharedUserId com.termux`, Termux test key, Actions off on the fork) and built in instead, like Boot, Styling, Widget and API (`com.termux.victor.floating`). A standalone signed companion release still needs the owner's release key and Actions turned on per fork. One fork at a time (`docs/FLEET_REMAINING_WORK.md` P1). |
 | P0 | Device verification: shell broker pairing with droidcommand-AI, `victor-fleet doctor`/`exec`, denial and revocation paths, companion install/update | owner | Only the owner can run this. |
 | H3 | Hak5 companion later phases | queued | Per `docs/HAK5_COMPANION_PLAN.md`. |
 | SU | VictorSuite × RootForge two-app suite prerequisites | owner | `docs/SUITE_PLAN.md` §2.1 needs owner approval. |
