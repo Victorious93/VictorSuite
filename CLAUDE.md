@@ -101,6 +101,10 @@ Under `app/src/main/java/com/termux/`:
 
 All three follow the same envelope: `{ "code": 200, "data": [...], "ip": "<raw base URL>", ... }`. Edits to these files are the normal path for publishing new plugins, modules, or scripts — no code change needed.
 
+## Upstream Termux sync
+
+Base: Termux 0.118.x via ZeroTermux. Last sync against `termux/termux-app` `master` at `29e2f15` (2026-12-11), 2026-12-15. Ported bug and security fixes only: `2375652` (declare MANAGE_EXTERNAL_STORAGE), `3b66f87` (RunCommandService result before allow-external-apps check), `b4a2c32`, `084d709`, `30ebb2d`, `401bbe5`, `47c473f`, `74ab512`, `4584488`, `5b507a8` (terminal output delayed after long use), `72b82e6` (line-wrap reset only), `73ad780`, `1021b58`, `8b72226`. Already present: `4de0caa` (hiddenapibypass 6.1, Android 16 QPR1 crash), `da3a0ac`, `a988383`, `7d87ed7`, `ef4775b`. Not taken: terminal bitmaps/Sixel/iTerm images and the OSC fast path (`3b27013`, `fd2ab4f`, `5dbc6ec`, `29e2f15`, `432440c`: features), the 2026.02.12 bootstrap update (`5f578d5`: changes every installed package; needs its own PR and device test), Gradle/AGP and CI bumps, `0a60d2d` (Android 5 only; minSdk is 23), `3f0dec3` (extractNativeLibs; kept as is). Next sync: `git log 29e2f15..master` upstream.
+
 ## Code conventions
 
 VictorSuite changes to upstream Termux files are wrapped in comment markers so they are easy to identify and revert:
@@ -121,7 +125,7 @@ The codebase is mixed Java and Kotlin. New `victor` features should be written i
 
 ## Gotchas
 - `allowBackup` is `false`: Android backup (Auto Backup / `adb backup`) would otherwise copy `$HOME` (SSH keys, `zt.token`). The in-app backup/restore under `victor/back/` is unaffected.
-- `applicationId` is `com.termux`: VictorSuite cannot be installed alongside upstream Termux.
+- `applicationId` is `com.termux`: VictorSuite cannot be installed alongside upstream Termux. **Decision (2026-12-15, owner left it to Claude): keep `com.termux`.** The bootstrap (`downloadBootstraps` in `app/build.gradle`) and every package in the Termux apt repos are compiled with the prefix `/data/data/com.termux/files/usr`. A different package id would need the whole bootstrap and every package rebuilt from termux-packages for the new prefix and a self-hosted apt repo, and it would break `RUN_COMMAND` callers and Termux plugin apps that use `com.termux`. Revisit only together with a plan for that package repo.
 - Signing: debug builds use the committed `app/victorsuite-debug.keystore` (public `android` passwords, deliberately not a secret, so debug fingerprints are stable across machines/CI). Release builds sign only when `SIGNING_KEYSTORE_FILE` or `SIGNING_KEYSTORE_BASE64` plus `KEY_ALIAS`, `KEY_PASSWORD`, `STORE_PASSWORD` are set in the environment; otherwise release APKs are unsigned. Never commit real release keys or passwords.
 
 ## Don's standing rules (apply to every change)
