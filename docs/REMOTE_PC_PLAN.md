@@ -16,7 +16,7 @@
 > Update (PR 5 slice 1, Dec 14): `victor/pc/discovery/SubnetScanner.kt` is the §5 fallback scan (private LAN only, never wider than the /24 around the phone, SSH banner check, nothing sent), tested on the JVM against loopback servers. Never run on a phone or a real network; nothing calls it yet. It does not check host keys. `NsdManager` discovery and the My PC list remain.
 > Update (PR 5 slice 2, Dec 14): `victor/pc/discovery/PcServiceFilter.kt` decides which mDNS records are usable (private LAN IPv4; `_victorpc._tcp` needs `v=1` and a valid `id`) and in what order to try hosts for a profile. JVM tests only; no `NsdManager` code calls it yet, and the PC script does not advertise the service yet.
 > The PR 4 pairing screen waits on the library decision below as well: the spec (§3) forbids saving a profile before a host-key-pinned SSH login with the new key, and the app has no way to make one yet.
-> **Owner decision needed (found Dec 13):** the POM published for `org.connectbot:sshlib` 2.2.51, the library chosen below, says it is **deprecated, unsupported and receives no security fixes**, and names [cbssh](https://github.com/kruton/cbssh) (`org.connectbot.sshlib:sshlib`) as the replacement. 2.2.53 exists; its notice, and cbssh's license, API, minSdk and Keystore-key support, were not checked. The dependency has not been added. PRs 6 and 7 wait on this choice.
+> **Decided (Dec 15, owner left the choice to Claude):** the SSH library is **JSch** (`com.github.mwiede:jsch` 2.28.9, the maintained fork; released 2026-12-02; Revised BSD + ISC; no required dependencies; Java 8 bytecode). It replaces the planned `org.connectbot:sshlib` 2.2.51, whose POM says it is deprecated with no security fixes. Why JSch: its `Identity` interface signs through our own code, so the Keystore key is used without ever being exported (`ssh/PcSshIdentity.kt`, with `SshWire.ecdsaP256Signature`), and JSch has SFTP (`ChannelSftp`), local port forwarding (ADB, §7), `ProxyHTTP` (userspace Tailscale, §5) and a pluggable `HostKeyRepository` for the pin. sshj (0.50.0, also maintained) was the other candidate; it pulls in BouncyCastle and prefers it as its JCA provider, which likely needs extra setup before AndroidKeyStore keys sign through it (not tested). ConnectBot's suggested replacement, cbssh, was not evaluated. JSch does **not** supply AVNC's missing `com.trilead.ssh2` classes; that gap is unchanged. PRs 6 and 7 build on `PcSshIdentity`.
 > Written Nov 10, 2026 against `main` @ `ea51fad` (v0.118.3.61). **[unverified]** = not confirmed in the repo or upstream.
 
 ## 0. Goal
@@ -40,7 +40,7 @@ the shared spec.
 
 | Area | Finding | Use |
 |---|---|---|
-| SSH/SFTP library | **None on the classpath.** No sshj / JSch / MINA sshd / `org.connectbot:sshlib` in `app/build.gradle`. `app/libs/mina-core-2.0.16.jar` is MINA *core* (FTP server). `avnc.aar` references `com.trilead.ssh2` (`SshTunnel`) and ships `sshlib.txt`, but the classes are not in the aar and no dependency is declared, so AVNC's SSH tunnel is probably broken **[unverified at runtime]**. `proguard-rules.pro` already keeps `com.trilead.ssh2.**`. The existing "quick SSH" feature shells out to Termux's `ssh`/`sshpass` (see §9). | Add `org.connectbot:sshlib` 2.2.51 (trilead-ssh2 fork, BSD-style, GPLv3-compatible); this also supplies AVNC's missing classes |
+| SSH/SFTP library | **None on the classpath.** No sshj / JSch / MINA sshd / `org.connectbot:sshlib` in `app/build.gradle`. `app/libs/mina-core-2.0.16.jar` is MINA *core* (FTP server). `avnc.aar` references `com.trilead.ssh2` (`SshTunnel`) and ships `sshlib.txt`, but the classes are not in the aar and no dependency is declared, so AVNC's SSH tunnel is probably broken **[unverified at runtime]**. `proguard-rules.pro` already keeps `com.trilead.ssh2.**`. The existing "quick SSH" feature shells out to Termux's `ssh`/`sshpass` (see §9). | Add JSch (`com.github.mwiede:jsch`, Revised BSD + ISC, GPLv3-compatible). Decided Dec 15; see the note above. AVNC's missing `com.trilead.ssh2` classes stay missing |
 | QR | `victor/util/ScanActivity.java` (BGAQRCode ZXingView, Apache-2.0); `com.google.zxing:core:3.5.3` | Reuse for pairing |
 | Terminal launch | `SingletonCommunicationUtils…sendTextToTerminal(...)` (e.g. `DistroLoginClickConfig`). `TerminalSession` is pty/subprocess-bound. | Terminal = Termux session running OpenSSH (§4) |
 | Drawer | `MainMenuConfig.init()`, `*ClickConfig`, `assets/mainmenu/{en,cn}/zt_menu_config.xml`, `MenuDefaultsMerger` | `MyPcClickConfig` |
@@ -70,13 +70,14 @@ the shared spec.
 - `discovery/PcDiscovery.kt` (NsdManager), `discovery/SubnetScanner.kt`
 - `ui/MyPcActivity.kt` + `res/layout/victor_activity_my_pc.xml` (fleet chrome via `FleetThemeApplier`, neon theme)
 - `agent/VictorSshAgent.kt` — ssh-agent protocol on a Unix socket in `$PREFIX/var/run/victorpc/`
-- `ssh/PcSshClient.kt` — sshlib wrapper, host-key pin verifier, path selection (LAN → official Tailscale VPN → userspace proxy)
+- `ssh/PcSshIdentity.kt` — JSch `Identity` over the Keystore key (written Dec 15)
+- `ssh/PcSshClient.kt` — JSch wrapper, host-key pin verifier, path selection (LAN → official Tailscale VPN → userspace proxy)
 - `sftp/SftpBrowserActivity.kt`
 - `share/PcProfileProvider.kt`, `share/PcEnrollService.kt`, `ui/PcConsentActivity.kt`, `ui/OpenPcActivity.kt`
 - `config/mainmenu/config/MyPcClickConfig.kt` + `MainMenuConfig` + menu XML (en/cn) + strings (en/zh-rCN)
 - Manifest: activities, exported provider `com.termux.victor.pc`, exported service (`…pc.action.ENROLL`), `OPEN_PC` / `PC_CONSENT` intent filters, `<queries>` for consumers (inert at targetSdk 28)
 - `termux-api-lib/.../KeystoreAPI.java`: refuse `victorpc.*` aliases (note in `UPSTREAM.md`)
-- `app/build.gradle`: `org.connectbot:sshlib:2.2.51`; `THIRD_PARTY_NOTICES.md`, `docs/LICENSE_AUDIT.md`
+- `app/build.gradle`: `com.github.mwiede:jsch:2.28.9`; `THIRD_PARTY_NOTICES.md`, `docs/LICENSE_AUDIT.md`
 - Tests: `app/src/test/java/com/termux/victor/pc/`
 
 ## 4. Keys, SSH, terminal, SFTP
@@ -84,16 +85,16 @@ the shared spec.
 - **Key:** Android Keystore EC P-256 → SSH `ecdsa-sha2-nistp256`, `SHA256withECDSA`, Keystore DER signature re-encoded as SSH `mpint r, mpint s`. API 23+ (matches minSdk). StrongBox tried first (API 28+), TEE fallback; `setUnlockedDeviceRequired(true)` where available.
 - **No biometric by default** (Don's decision). Opt-in toggle in My PC generates a new key with `setUserAuthenticationRequired(true)` and re-enrolls it.
 - **No Ed25519 in Keystore** on most devices (needs Android 13+ KeyMint support; Moto G Play **[unverified]**); ConnectBot also keeps Ed25519 software-only.
-- **sshlib + non-exportable keys:** trilead-ssh2 commit 8ddc2cf (2020) removed private-key casts so `KeyPair`s from `AndroidKeyStore` work; ConnectBot ships Keystore EC keys. **[re-verify on 2.2.51 in PR 3; also its minSdk and transitive deps]**.
+- **JSch + non-exportable keys:** `PcSshIdentity` implements JSch's `Identity`; JSch hands it the data to sign and gets back the SSH signature, so the private key is never read. JVM tests check that JSch's own ECDSA verifier accepts the signatures. Not yet run with a Keystore key on a device.
 - **Terminal:** a Termux session runs real OpenSSH:
   `ssh -o IdentityAgent=$PREFIX/var/run/victorpc/agent.sock -o IdentitiesOnly=yes -o UserKnownHostsFile=~/.ssh/victorpc_known_hosts -o StrictHostKeyChecking=yes -p <port> <user>@<host>`
   `VictorSshAgent` signs with the Keystore key, runs only while a My PC session is live, and only signs data shaped like an SSH userauth request. known_hosts is written from the pinned `host_keys`. Needs `pkg install openssh` (My PC offers it).
-- **SFTP:** sshlib `SFTPv3Client`, minimal browser (list, download, upload, rename, delete with confirm). File Manager owns the full PC pane.
+- **SFTP:** JSch `ChannelSftp`, minimal browser (list, download, upload, rename, delete with confirm). File Manager owns the full PC pane.
 - **Host-key change:** hard-stop screen, no override. The only action is "Re-pair".
 
 ## 5. Remote path and discovery
 
-- **Order:** LAN host (last-seen first) → if the official Tailscale VPN is up, the 100.x / MagicDNS host directly → else, if the built-in userspace `tailscaled` is running (default remote path), connect through `127.0.0.1:1055` (sshlib `HTTPProxyData`; OpenSSH `ProxyCommand` via `nc -X connect` **[check which nc Termux ships]**). LAN never depends on Tailscale.
+- **Order:** LAN host (last-seen first) → if the official Tailscale VPN is up, the 100.x / MagicDNS host directly → else, if the built-in userspace `tailscaled` is running (default remote path), connect through `127.0.0.1:1055` (JSch `ProxyHTTP`; OpenSSH `ProxyCommand` via `nc -X connect` **[check which nc Termux ships]**). LAN never depends on Tailscale.
 - Detecting the official app: an active VPN transport on `ConnectivityManager` plus a reachable 100.64.0.0/10 address **[heuristic, unverified]**.
 - `127.0.0.1:1055` is **not** a fleet contract (spec §9).
 - **Discovery:** `NsdManager` for `_victorpc._tcp` (TXT `v=1`, `id`) then `_ssh._tcp`, only while My PC is visible. Fallback: on-demand TCP scan of the Wi-Fi prefix (from `LinkProperties`), port 22, 300 ms timeout, ~32 concurrent, read the `SSH-2.0-` banner. A host is "my PC" only if its key matches the pin.
@@ -142,7 +143,7 @@ About 13–15 dev-days, plus Don's device tests after PRs 4, 6 and 8. The separa
 - **Battery / background:** no persistent service; discovery, agent and listener run only while in use.
 - **Android 16 local-network permission:** expected not to apply at targetSdk 28 **[unverified]**.
 - **Consumer pins** were reported by the other apps' bots, not verified; a blank pin never authorizes. `ai.droidcommand.app.debug` is an open item (spec §8).
-- **Licensing:** sshlib (BSD-style), Tink if pulled in (Apache-2.0) — GPLv3-compatible; recorded in notices. No AGPL code.
+- **Licensing:** JSch (Revised BSD + ISC) — GPLv3-compatible; recorded in notices. No AGPL code.
 - **Never** expose SSH/ADB/VNC to the internet.
 
 ## 9. Separate security fix (not part of Remote PC)
