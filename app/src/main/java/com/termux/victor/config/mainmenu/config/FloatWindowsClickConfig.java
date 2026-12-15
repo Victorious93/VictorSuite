@@ -28,13 +28,17 @@ public class FloatWindowsClickConfig extends BaseMenuClickConfig {
 
     @Override
     public void onClick(View view, Context context) {
+        // VictorSuite modify {@
+        // Open the built-in floating terminal instead of the separate ZeroTermux float plug-in
+        // ("com.zero_float.action.ENTER"), which no fleet app provides.
         try {
-            Intent intent1 = new Intent();
-            intent1.setAction("com.zero_float.action.ENTER");
-            context.startActivity(intent1);
+            Intent intent = new Intent(context, com.termux.victor.floating.FloatLauncherActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
         } catch (Exception e) {
             e.printStackTrace();
-            UUtils.showMsg(UUtils.getString(R.string.vs_install_float));
+            UUtils.showMsg(UUtils.getString(R.string.victor_float_open_failed));
         }
+        // @}
     }
 }

@@ -7,4 +7,5 @@
     <dimen name="content_padding">8dip</dimen>
     <dimen name="content_padding_double">16dip</dimen>
     <dimen name="content_padding_half">4dip</dimen>
+    <dimen name="victor_float_bubble_outline_stroke_width">1dp</dimen>
 </resources>
