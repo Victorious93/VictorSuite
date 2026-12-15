@@ -106,6 +106,8 @@ android {
         implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs')
         implementation project(':z_file') // ZFileManager + ZeroTermux changes, built from source (was libs/z_file.aar)
         implementation project(':stub') // termux-x11 hidden-API stubs, built from source (was libs/stub.aar)
+        // Remote PC SSH and SFTP (docs/REMOTE_PC_PLAN.md §2, owner left the choice to Claude 2026-12-15). Revised BSD + ISC.
+        implementation "com.github.mwiede:jsch:2.28.9"
         implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
         implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
         implementation('cn.hotapk:fastandrutils:0.8.0') {
