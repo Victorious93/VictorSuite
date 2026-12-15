@@ -500,6 +500,24 @@
             </intent-filter>
         </receiver>
         <!-- VictorSuite add: built-in boot runner (port of VictorBoot / Termux:Boot, GPLv3) -->
+        <!-- VictorSuite add {@ Built-in floating terminal (vendored from VictorFloat / termux-float).
+             Not exported; opened only from the drawer. Uses the existing SYSTEM_ALERT_WINDOW permission. -->
+        <activity
+            android:name=".victor.floating.FloatLauncherActivity"
+            android:exported="false"
+            android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".victor.floating.TermuxFloatPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material" />
+        <service
+            android:name=".victor.floating.TermuxFloatService"
+            android:exported="false" />
+        <!-- @} -->
+
         <receiver
             android:name=".victor.boot.BootReceiver"
             android:exported="false">
