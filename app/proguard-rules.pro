@@ -142,3 +142,12 @@
 # Jsoup
 -keep class org.jsoup.** { *; }
 -dontwarn org.jsoup.**
+
+# JSch (Remote PC SSH/SFTP): algorithms are loaded by class name from JSch.config.
+-keep class com.jcraft.jsch.** { *; }
+# Optional JSch integrations that VictorSuite does not ship.
+-dontwarn org.bouncycastle.**
+-dontwarn com.sun.jna.**
+-dontwarn org.apache.logging.log4j.**
+-dontwarn org.newsclub.net.unix.**
+-dontwarn org.ietf.jgss.**
