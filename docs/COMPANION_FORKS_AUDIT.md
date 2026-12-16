@@ -1,5 +1,7 @@
 # Companion forks — first audit (2026-12-03)
 
+> A second pass on 2026-12-16 is in [COMPANION_FORK_AUDIT.md](COMPANION_FORK_AUDIT.md) (all seven forks, exports with their permission guards, Actions status, and the X11 export fix).
+
 Part of P1 in [FLEET_REMAINING_WORK.md](FLEET_REMAINING_WORK.md). **Read-only.** Nothing was built, signed, installed or changed.
 
 ## Method and limits
