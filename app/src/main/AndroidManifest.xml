@@ -500,6 +500,40 @@
             </intent-filter>
         </receiver>
         <!-- VictorSuite add: built-in boot runner (port of VictorBoot / Termux:Boot, GPLv3) -->
+        <!-- VictorSuite add {@ Built-in floating terminal (vendored from VictorFloat / termux-float).
+             Not exported; opened only from the drawer. Uses the existing SYSTEM_ALERT_WINDOW permission. -->
+        <activity
+            android:name=".victor.floating.FloatLauncherActivity"
+            android:exported="false"
+            android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".victor.floating.TermuxFloatPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material" />
+        <service
+            android:name=".victor.floating.TermuxFloatService"
+            android:exported="false" />
+        <!-- @} -->
+
+        <!-- VictorSuite add {@ The bundled termux-x11.aar declares these exported with no permission,
+             so any installed app could change Termux:X11 settings (and read them all back through the
+             receiver's "list" reply) or open the demo activity. VictorSuite only opens them itself,
+             by explicit intent, so they stay in-app. -->
+        <receiver
+            android:name="com.termux.x11.LoriePreferences$Receiver"
+            android:exported="false"
+            tools:node="merge"
+            tools:replace="android:exported" />
+        <activity
+            android:name="com.termux.x11.DemoActivity"
+            android:exported="false"
+            tools:node="merge"
+            tools:replace="android:exported" />
+        <!-- @} -->
+
         <receiver
             android:name=".victor.boot.BootReceiver"
             android:exported="false">
