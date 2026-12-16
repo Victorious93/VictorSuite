@@ -85,7 +85,7 @@ source code are known. GPLv3 §6 requires that we can offer the corresponding so
 | File | Package | Licence | Source / notes | Status |
 |---|---|---|---|---|
 | `avnc.aar` | `com.gaurav.avnc` | GPL-3.0 (bundles Apache-2.0, BSD libjpeg-turbo, X11, sshlib licence texts in `assets/license/`) | https://github.com/gujjwal00/avnc | OK – licence texts inside the aar |
-| `termux-x11.aar` | `com.termux.x11` | GPL-3.0 | https://github.com/termux/termux-x11 | No licence text inside the aar; source public |
+| `termux-x11.aar` | `com.termux.x11` | GPL-3.0 | Modified build of https://github.com/termux/termux-x11 (embeddable `MainActivity` view); built elsewhere, version unknown | ⚠️ **No licence text inside the aar and no corresponding source found for the modifications** (see [docs/LICENSE_AUDIT.md](docs/LICENSE_AUDIT.md)) |
 | `stub/` module (was `stub.aar`) | `com.termux.x11.stub` | GPL-3.0 | Vendored source from https://github.com/termux/termux-x11 `shell-loader/stub` @ `6dfb8b4` | OK – source in repo (`stub/`) |
 | `z_file/` module (was `z_file.aar`) | `com.zp.z_file` (contains `com.zp.z_file.victor.*`) | Apache-2.0 base (ZFileManager, zippo88888888) + GPL-3.0 ZeroTermux changes (hanxinhao000), GPL-3.0 as a whole | Vendored source from the `z_file/` module of https://github.com/msmt2017/new_ZeroTermux @ `f68fd87`; upstream base https://github.com/zippo88888888/ZFileManager. See `z_file/NOTICE.md` | OK – source in repo (`z_file/`) |
 | `FHttpServer.aar` | `cn.hotapk.fhttpserver` | Unknown (hotapk FHttpServer) | https://github.com/hotapk/FHttpServer | ⚠️ **No licence text inside the aar – verify** |
@@ -105,6 +105,7 @@ source code are known. GPLv3 §6 requires that we can offer the corresponding so
 2. `FHttpServer.aar` and `jlan-5.jar` licences must be confirmed against upstream.
 3. ~~`log4j-1.2.17.jar` is end-of-life with published CVEs.~~ Done: log4j 1.2.17 and `slf4j-log4j12` were removed; the only
    user was the slf4j binding for Apache FtpServer/MINA. slf4j now binds to `org.slf4j:slf4j-android` (MIT, logs to logcat).
+4. `termux-x11.aar` is a modified Termux:X11 build with no corresponding source found; it cannot be rebuilt from upstream as-is (details in [docs/LICENSE_AUDIT.md](docs/LICENSE_AUDIT.md)).
 
 ## Libraries resolved from Maven / JitPack
 

@@ -1,6 +1,6 @@
 # Companion fork audit (2026-12-15/16)
 
-Read-only audit of the seven Termux companion forks for `docs/FLEET_REMAINING_WORK.md` P1, item "Audit
+Second-pass, read-only audit of the seven Termux companion forks (the first pass, 2026-12-03, is [COMPANION_FORKS_AUDIT.md](COMPANION_FORKS_AUDIT.md)) for `docs/FLEET_REMAINING_WORK.md` P1, item "Audit
 each fork". Checked at each fork's default branch on 2026-12-16. Nothing here was run on a device.
 
 ## Summary
@@ -37,9 +37,9 @@ column.
 2. **VictorGUI targets SDK 34** while VictorSuite stays on 28 on purpose. It is also the only plug-in not
    built in. Building it in would mean protobuf code generation and a large UI surface; a standalone
    release needs VictorSuite's release key. Left for the owner to prioritise.
-3. **VictorX11 source vs the bundled aar.** `termux-x11.aar` has no version in its manifest and no licence
-   text (already listed in `THIRD_PARTY_NOTICES.md`). Rebuilding it from VictorX11 source would close that
-   compliance item; not done here.
+3. **VictorX11 source vs the bundled aar.** `termux-x11.aar` is a modified build (embeddable `MainActivity`
+   view) with no version, no licence text and no corresponding source found, so it cannot simply be rebuilt
+   from VictorX11. Details and options: [LICENSE_AUDIT.md](LICENSE_AUDIT.md#termux-x11aar).
 4. **Standalone releases.** A signed standalone companion needs (a) Actions turned on in that fork and
    (b) VictorSuite's release key as that fork's secrets, because of the shared user. Both are owner
    steps. Until then, built-in is the supported path.
