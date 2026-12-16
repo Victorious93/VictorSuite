@@ -74,8 +74,30 @@ we have to be able to give out the corresponding source for every GPL object cod
      This also finishes the debranding, but it is a big change that needs on-device testing.
   3. Ask hanxinhao000 (ZeroTermux author) to publish xh_lib's source and licence it explicitly.
 
+## termux-x11.aar
+
+Checked 2026-12-16 while planning to rebuild it from Victorious93/VictorX11 source.
+
+- **What it is:** a modified Termux:X11 build, not upstream. VictorSuite uses `com.termux.x11.MainActivity`
+  as an embeddable view (`VictorSuiteBackLayout` adds it with `addView`) and calls a static
+  `MainActivity.isConnected()`. Upstream termux-x11, and so VictorX11, has neither: there `MainActivity` is
+  an activity. The aar's `libXlorie.so` (arm64-v8a only, 3.4 MB) embeds build paths from another developer's
+  machine (`/home/meizu/HomeWork/code/termux-x11/app/src/main/cpp/...`), an older upstream layout. The aar
+  manifest carries no version. It came in with the ZeroTermux base; the archived Victorious93/ZeroTermux
+  fork ships the same prebuilt aar and no X11 source.
+- **Corresponding source:** none found. A web search and the ZeroTermux fork turned up no published source
+  for this modified build. As a GPLv3 binary that VictorSuite redistributes, this is an open §6 item.
+- **Why it can't simply be rebuilt from VictorX11:** that would drop the embedded X11 view that the
+  drawer, `TermuxActivity` and `TermuxActivityRootView` rely on. Replacing it means porting VictorSuite's X11
+  integration to upstream's activity-based design (and building the native X server, with its freedesktop
+  submodules, in CI). That is a feature port, not a rebuild.
+- **Options for Don:** (1) find or request the modified source from the ZeroTermux author and vendor it as a
+  module; (2) port VictorSuite to upstream termux-x11 built from VictorX11 (larger; changes how X11 shows in
+  the app); (3) keep the prebuilt and record it as an open item (current state).
+
 ## Decisions for Don
 
 1. xh_lib: option 1 (vendor), 2 (rewrite) or 3 (ask upstream).
 2. ~~z_file: approve vendoring `new_ZeroTermux/z_file` as a module.~~ Done.
 3. Also still open from THIRD_PARTY_NOTICES: `FHttpServer.aar` licence and `jlan-5.jar` licence.
+4. termux-x11.aar: no corresponding source found for the modified build; options in the section above.
