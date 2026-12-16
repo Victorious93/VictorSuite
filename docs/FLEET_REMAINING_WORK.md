@@ -13,6 +13,7 @@
 - [x] VictorStyling colour and font picker built into VictorSuite (`com.termux.victor.styling`); long-press Style uses the in-app picker even if `com.termux.styling` is installed — [PR #130](https://github.com/Victorious93/VictorSuite/pull/130), merged as `41f4925`. Six fonts are bundled (Cascadia Code, Fira Code, Hack, JetBrains Mono, Source Code Pro, Ubuntu Mono) plus the Default built-in font option; all colour schemes are kept. A Style session on a device and actual font rendering are not claimed as verified here.
 - [x] Termux:API embed (`termux-api-lib` / `TermuxApiEmbed`) updated from `v0.53.0` / `6c8eaa22` to Victorious93/VictorAPI `7f2b91e8` — [PR #131](https://github.com/Victorious93/VictorSuite/pull/131), merged as `d3f7e57`. No new manifest permissions. Device `termux-*` commands are not claimed as verified here.
 - [x] VictorWidget home-screen shortcuts built into VictorSuite (`com.termux.victor.widget`); list widget, pinned/static shortcuts, and Device Controls on Android 11+ (this PR). Standalone `com.termux.widget` can coexist. Device widget use is not claimed as verified here.
+- [x] VictorFloat floating terminal built into VictorSuite (`com.termux.victor.floating`): the drawer's **Floating Window** entry now opens it instead of the missing ZeroTermux float plug-in. Window position, size and font size are kept in VictorSuite's own data; no new permission (SYSTEM_ALERT_WINDOW was already declared); nothing exported. The standalone `com.termux.window` app can coexist. Device use is not claimed as verified here.
 
 ## P0 — Real Android verification (not proven by green CI)
 
@@ -30,13 +31,13 @@
 |---|---|
 | [VictorX11](https://github.com/Victorious93/VictorX11) | ABI, standalone cert pin, X11 launch |
 | [VictorGUI](https://github.com/Victorious93/VictorGUI) | GUI plugin package/shared-user/signature |
-| [VictorFloat](https://github.com/Victorious93/VictorFloat) | Floating terminal, overlay permission |
+| [VictorFloat](https://github.com/Victorious93/VictorFloat) | Floating terminal, overlay permission. **Built into VictorSuite (`com.termux.victor.floating`, Dec 15).** The standalone repo stays a plain upstream mirror; its own APK would need VictorSuite's signing key to install beside it (`sharedUserId com.termux`), so the built-in window is the supported path. Device use is still untested. |
 | [VictorWidget](https://github.com/Victorious93/VictorWidget) | Home-screen shortcuts and scoped execution. **In-app widget is in VictorSuite (this PR).** The standalone repo remains; both providers can coexist. Device use is still untested. |
 | [VictorBoot](https://github.com/Victorious93/VictorBoot) | Boot-time scripts with clear consent. **In-app runner is in VictorSuite (PR #129).** The standalone repo remains for a leftover APK. |
 | [VictorStyling](https://github.com/Victorious93/VictorStyling) | Themes/fonts and compatibility. **In-app picker is in VictorSuite (PR #130).** The standalone repo remains for a leftover APK. Device Style use is still untested. |
 | [VictorAPI](https://github.com/Victorious93/VictorAPI) | Audit overlap with bundled Termux API. **In-app embed is in VictorSuite (`termux-api-lib`, PR #131), pinned to `7f2b91e8`.** The standalone repo remains for a leftover APK. Device API commands are still untested. |
 
-- [ ] Audit each fork (source, upstream license, dependencies, exports, package ID, `sharedUserId`, signature, target SDK) **before** changing build identities.
+- [x] Audit each fork (source, upstream license, dependencies, exports, package ID, `sharedUserId`, signature, target SDK) **before** changing build identities. Done 2026-12-16: [COMPANION_FORK_AUDIT.md](COMPANION_FORK_AUDIT.md). Dependency supply chain was not audited beyond the manifests and build files.
 - [ ] Establish reproducible tests/CI, artifact signing, provenance, independently verifiable signing fingerprints and GitHub releases.
 - [ ] Verify real APK compatibility with VictorSuite; shared-user plugins cannot be installed under an unrelated signing certificate.
 - [ ] Integrate robust resumable downloads, verified update-all, multi-split APK support only after the signed-release trust path is working.

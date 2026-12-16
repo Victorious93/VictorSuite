@@ -1435,7 +1435,13 @@
     <string name="vs_distro_choose">安装 Linux</string>
     <string name="vs_distro_choose_title">选择一个 Linux 发行版</string>
     <string name="vs_distro_skip">以后再说</string>
+    <!-- VictorSuite add: 内置悬浮终端 -->
+    <string name="victor_float_initial_instruction_toast">长按窗口可移动或调整大小\n\n双击后上下拖动手指可调整字体大小</string>
+    <string name="victor_float_after_long_press">拖动以移动位置，双指缩放以调整大小</string>
+    <string name="victor_float_overlay_permission_explanation">悬浮终端需要“显示在其他应用上层”的权限。</string>
+    <string name="victor_float_grant_permission">授予权限</string>
+    <string name="victor_float_notification_action_exit">退出</string>
+    <string name="victor_float_notification_message_visible">点击隐藏窗口。</string>
+    <string name="victor_float_notification_message_hidden">点击显示窗口。</string>
+    <string name="victor_float_open_failed">无法打开悬浮终端。</string>
 </resources>
-
-
-
