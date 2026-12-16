@@ -37,7 +37,7 @@
 | [VictorStyling](https://github.com/Victorious93/VictorStyling) | Themes/fonts and compatibility. **In-app picker is in VictorSuite (PR #130).** The standalone repo remains for a leftover APK. Device Style use is still untested. |
 | [VictorAPI](https://github.com/Victorious93/VictorAPI) | Audit overlap with bundled Termux API. **In-app embed is in VictorSuite (`termux-api-lib`, PR #131), pinned to `7f2b91e8`.** The standalone repo remains for a leftover APK. Device API commands are still untested. |
 
-- [ ] Audit each fork (source, upstream license, dependencies, exports, package ID, `sharedUserId`, signature, target SDK) **before** changing build identities.
+- [x] Audit each fork (source, upstream license, dependencies, exports, package ID, `sharedUserId`, signature, target SDK) **before** changing build identities. Done 2026-12-16: [COMPANION_FORK_AUDIT.md](COMPANION_FORK_AUDIT.md). Dependency supply chain was not audited beyond the manifests and build files.
 - [ ] Establish reproducible tests/CI, artifact signing, provenance, independently verifiable signing fingerprints and GitHub releases.
 - [ ] Verify real APK compatibility with VictorSuite; shared-user plugins cannot be installed under an unrelated signing certificate.
 - [ ] Integrate robust resumable downloads, verified update-all, multi-split APK support only after the signed-release trust path is working.
