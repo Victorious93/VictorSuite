@@ -49,6 +49,7 @@ VictorSuite is a Termux fork (keeps `applicationId com.termux` and the `RUN_COMM
 | `terminal-view` | Android `View` that renders a `TerminalEmulator` and handles input. Depends on `:terminal-emulator`. |
 | `termux-shared` | Shared utilities used by both `:app` and companion Termux apps (file utils, logger, settings, crash handling, JNI helpers, local Unix socket). |
 | `termux-api-lib` | Vendored copy of the Termux:API app (`termux/termux-api` via Victorious93/VictorAPI `7f2b91e8`, GPLv3) built as a library so it runs inside the `com.termux` APK. See "Embedded Termux:API" below and `termux-api-lib/UPSTREAM.md`. |
+| `termux-gui-lib`, `termux-gui-hbuffers` | Vendored copy of the Termux:GUI app (`termux/termux-gui` via Victorious93/VictorGUI `50f128a`, GPLv3) built as libraries, off by default. See "Built-in Termux:GUI" below and `termux-gui-lib/UPSTREAM.md`. |
 | `app` | The main application. Contains all VictorSuite additions under `com.termux.victor`. |
 
 ### `app` source layout
@@ -91,6 +92,16 @@ Under `app/src/main/java/com/termux/`:
 - The manifest merges Termux:API's 33 permissions (SMS send, call, camera, mic, location, all-files, ...) into the APK whether or not the switch is on. Not Play-compatible.
 - Helper: after `pkg install termux-api`, enabling the embed installs the APK's customized `libtermux-api-helper.so` executable into `$PREFIX/libexec`. Its receiver target is the embedded `com.termux` component, including the Android 14+ broadcast path. `buildTermuxApiHelper` is an explicit dependency of each app variant's JNI source merge, and APK checks require its output in every ABI. The standalone companion app is not the embedded helper's target.
 - Build/JVM/packaging validation does not establish that embedded API commands work on a device. Device execution is still unverified; see `docs/STABILITY_REPAIRS.md`.
+
+### Built-in Termux:GUI
+
+`:termux-gui-lib` (with `:termux-gui-hbuffers`) replaces the separate `com.termux.gui` app.
+
+- Off by default, same pattern as the Termux:API embed: every `com.termux.gui.*` component is `android:enabled="false"`, `TermuxGuiEmbed` (`com.termux.gui`) switches them, `TermuxApplication.onCreate()` calls `TermuxGuiEmbed.init()`, and the switch plus a "Termux:GUI settings" row are in `VictorSuiteSettingsActivity`.
+- Scripts are not changed. The client libraries send `termux-am broadcast -n com.termux.gui/.GUIReceiver`; `GuiBroadcastRoute` (`termux-shared`, called from `AmSocketServer`) rewrites that target to `com.termux/com.termux.gui.GUIReceiver` while the built-in receiver is enabled. The plain `am` fallback is not rerouted.
+- Builds two native libraries (`libgui.so`, `libhbuffers.so`) with CMake and generates protocol classes with protoc (`protobuf-gradle-plugin` in the root `build.gradle`). APK checks require both libraries in every ABI.
+- Notification channels made by scripts are namespaced (`GuiNotificationChannels`). Do not rename resources back to upstream names: `app_name`, `ic_service_notification` and `TermuxAlertDialogStyle` clash with the app's.
+- Device behaviour is unverified: nothing here has been run on a phone.
 
 ### Remote JSON manifests
 

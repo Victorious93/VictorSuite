@@ -6,7 +6,7 @@ VictorSuite can work with seven optional companion apps, which are Victorious fo
 | Companion | Fork repo | Upstream | Package id we look for | Shares VictorSuite's user id |
 |---|---|---|---|---|
 | VictorX11 | `Victorious93/VictorX11` | termux/termux-x11 | `com.termux.x11` | No |
-| VictorGUI | `Victorious93/VictorGUI` | termux/termux-gui | `com.termux.gui` | Yes |
+| VictorGUI (also built in, see below) | `Victorious93/VictorGUI` | termux/termux-gui | `com.termux.gui` | Yes |
 | VictorFloat | `Victorious93/VictorFloat` | termux/termux-float | `com.termux.window` | Yes |
 | VictorWidget (also built in, see below) | `Victorious93/VictorWidget` | termux/termux-widget | `com.termux.widget` | Yes |
 | VictorBoot (also built in, see below) | `Victorious93/VictorBoot` | termux/termux-boot | `com.termux.boot` | Yes |
@@ -80,3 +80,11 @@ The home-screen shortcut widget from VictorWidget (GPLv3, derived from Termux:Wi
 - **Coexistence:** if the standalone Termux:Widget or VictorWidget app (`com.termux.widget`) is installed, both widgets can be on the home screen. They are separate `AppWidgetProvider`s in different packages and do not share shortcut tokens. You do not need the standalone APK.
 - The standalone companion stays in the catalog so a leftover APK can still be detected; it is not required.
 - Licence: GPLv3, see `LICENSE.md` and `THIRD_PARTY_NOTICES.md`.
+
+## Built-in Termux:GUI
+
+The Termux:GUI plugin is vendored as `:termux-gui-lib` and `:termux-gui-hbuffers` (`com.termux.gui.*`) and runs
+inside the VictorSuite APK, off by default. Turn it on in VictorSuite Settings ("Termux:GUI (built in)") and install
+a client library in the terminal (for example `pip install termuxgui`). Existing termux-gui scripts work without
+changes: their `termux-am broadcast -n com.termux.gui/.GUIReceiver` is sent to the built-in receiver while it is on.
+A separate Termux:GUI or VictorGUI APK is not required. See `termux-gui-lib/UPSTREAM.md`. Not tested on a device yet.

@@ -1385,6 +1385,12 @@
     <string name="termux_api_embed_summary">让 termux-* 命令(pkg install termux-api)直接与 VictorSuite 通信,无需另装 Termux:API 应用。默认关闭。命令首次需要某项权限时,Android 会逐项询问。VictorSuite 每次启动时会用自带的副本替换 termux-api 辅助程序,更新 termux-api 软件包后请重新打开 VictorSuite。</string>
     <string name="termux_api_embed_on_toast">已开启 Termux:API。如尚未安装,请在终端运行:pkg install termux-api,然后重新打开 VictorSuite</string>
     <string name="termux_api_embed_off_toast">已关闭 Termux:API</string>
+    <string name="termux_gui_embed_title">Termux:GUI(内置)</string>
+    <string name="termux_gui_embed_summary">让 termux-gui 脚本(Python、C 和 Bash 库)通过 VictorSuite 显示原生 Android 界面、对话框、小部件和通知,无需另装 Termux:GUI 应用。默认关闭。脚本通过 termux-am 连接,请保持 termux-am 套接字服务开启(默认开启)。</string>
+    <string name="termux_gui_embed_on_toast">Termux:GUI 已开启。请在终端中安装库,例如:pip install termuxgui</string>
+    <string name="termux_gui_embed_off_toast">Termux:GUI 已关闭</string>
+    <string name="termux_gui_settings_title">Termux:GUI 设置</string>
+    <string name="termux_gui_settings_off_toast">请先开启 Termux:GUI</string>
     <string name="rootforge_category">RootForge</string>
     <string name="rootforge_open_title">打开 RootForge</string>
     <string name="rootforge_missing_title">未安装 RootForge</string>
