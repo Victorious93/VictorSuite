@@ -19,6 +19,7 @@ import com.termux.shared.logger.Logger;
 import com.termux.shared.termux.TermuxBootstrap;
 import com.termux.shared.termux.TermuxConstants;
 import com.termux.api.TermuxApiEmbed;
+import com.termux.gui.TermuxGuiEmbed; // VictorSuite add
 import com.termux.shared.termux.crash.TermuxCrashUtils;
 import com.termux.shared.termux.file.TermuxFileUtils;
 import com.termux.shared.termux.settings.preferences.TermuxAppSharedPreferences;
@@ -141,6 +142,8 @@ public class TermuxApplication extends Application {
         onCreateInit();
         // Embedded Termux:API: syncs component state with the setting (off by default)
         TermuxApiEmbed.init(this);
+        // Built-in Termux:GUI: syncs component state with the setting (off by default)
+        TermuxGuiEmbed.init(this);
         // @}
     }
 

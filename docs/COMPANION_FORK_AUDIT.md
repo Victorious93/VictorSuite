@@ -19,7 +19,7 @@ the seven forks (GitHub leaves workflows off on a new fork until the owner turns
 | VictorStyling | termux/termux-styling | `com.termux.styling` | `com.termux` | 21 / 28 | none | 0 | Built in: `victor/styling` (#130) |
 | VictorWidget | termux/termux-widget | `com.termux.widget` | `com.termux` | 24 / 28 | 4 activities (launcher, main, create/launch shortcut) | 0 | Built in: `victor/widget` |
 | VictorFloat | termux/termux-float | `com.termux.window` | `com.termux` | 24 / 28 | none | 0 | Built in: `victor/floating` (#162) |
-| VictorGUI | termux/termux-gui | `com.termux.gui` | `com.termux` | 24 / **34** | `GUIConfigActivity`, `GUIWidget` receiver | 0 | Not built in |
+| VictorGUI | termux/termux-gui | `com.termux.gui` | `com.termux` | 24 / **34** | `GUIConfigActivity`, `GUIWidget` receiver | 0 | Built in: `termux-gui-lib` @ `50f128a` (Dec 17) |
 | VictorX11 | termux/termux-x11 | `com.termux.x11` | none | 24 / 34 | `MainActivity`, `LoriePreferences`, two receivers | 0 | Bundled as prebuilt `app/libs/termux-x11.aar` |
 
 Licences: all GPLv3 (upstream). Components guarded by a system permission (accessibility,
@@ -34,9 +34,9 @@ column.
    app could change Termux:X11 settings and read every setting back through the receiver's `list` reply.
    VictorSuite only opens `LoriePreferences` itself, by explicit intent, so both are now overridden to
    `exported="false"` (`X11ExportOverrideTest`). Same-UID callers (VictorSuite's own shell) are unaffected.
-2. **VictorGUI targets SDK 34** while VictorSuite stays on 28 on purpose. It is also the only plug-in not
-   built in. Building it in would mean protobuf code generation and a large UI surface; a standalone
-   release needs VictorSuite's release key. Left for the owner to prioritise.
+2. **VictorGUI targets SDK 34** while VictorSuite stays on 28 on purpose. Dec 17: the owner chose to build it
+   in. `termux-gui-lib` builds with VictorSuite's SDK levels, off by default; existing scripts reach it through
+   termux-am (`GuiBroadcastRoute`), so the standalone app and its release key are no longer needed.
 3. **VictorX11 source vs the bundled aar.** `termux-x11.aar` is a modified build (embeddable `MainActivity`
    view) with no version, no licence text and no corresponding source found, so it cannot simply be rebuilt
    from VictorX11. Details and options: [LICENSE_AUDIT.md](LICENSE_AUDIT.md#termux-x11aar).

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VictorSuite: Termux:GUI built in as a library (upstream termux/termux-gui via Victorious93/VictorGUI, see ../../../UPSTREAM.md).
+     Every component below is declared android:enabled="false"; the Termux:GUI setting in VictorSuite enables
+     them at runtime (com.termux.gui.TermuxGuiEmbed). Differences from upstream:
+     - no sharedUserId (the host app is com.termux itself) and no <application> attributes (the host app owns them);
+     - GUIConfigActivity has no launcher entry and is not exported; VictorSuite Settings opens it;
+     - each activity names its theme, because the host app's theme is not an AppCompat theme for these screens. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- According to google surveys EGL2.0 should be available on all devices anyways, but you should declare it in the manifest. -->
+    <uses-feature
+        android:glEsVersion="0x00020000"
+        android:required="false" />
+
+    <!-- Used to keep the app from getting killed even when no clients how Activities in the foreground. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Used for overlay Activities. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Used to turn on the display. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Used on Android 13 for the foreground service notification. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <activity
+            android:name="com.termux.gui.GUIConfigActivity"
+            android:enabled="false"
+            android:exported="false"
+            android:label="@string/app_settings"
+            android:theme="@style/Theme.TermuxGUI" />
+
+        <receiver
+            android:name="com.termux.gui.PendingIntentReceiver"
+            android:enabled="false"
+            android:exported="false" />
+        <!-- Exported as upstream: the launcher's app-widget host must be able to send it updates. -->
+        <receiver
+            android:name="com.termux.gui.GUIWidget"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/termux_gui_app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget" />
+        </receiver>
+        <receiver
+            android:name="com.termux.gui.ServiceShutdownReceiver"
+            android:enabled="false"
+            android:exported="false" />
+
+        <activity
+            android:name="com.termux.gui.GUIWidgetConfigurationActivity"
+            android:enabled="false"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:theme="@style/Theme.TermuxGUI">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.termux.gui.GUIActivity"
+            android:enabled="false"
+            android:configChanges="uiMode|locale|screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:alwaysRetainTaskState="true"
+            android:persistableMode="persistNever"
+            android:theme="@style/Theme.TermuxGUI" />
+        <activity
+            android:name="com.termux.gui.GUIActivityLockscreen"
+            android:enabled="false"
+            android:configChanges="uiMode|locale|screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false"
+            android:showOnLockScreen="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:supportsPictureInPicture="true"
+            android:alwaysRetainTaskState="true"
+            android:persistableMode="persistNever"
+            android:theme="@style/Theme.TermuxGUI"
+            tools:targetApi="o_mr1" />
+        <activity
+            android:name="com.termux.gui.GUIActivityDialog"
+            android:enabled="false"
+            android:configChanges="uiMode|locale|screenSize|smallestScreenSize|screenLayout|orientation"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/TermuxGuiAlertDialogStyle" />
+        <activity
+            android:name="com.termux.gui.GUIWebViewJavascriptDialog"
+            android:enabled="false"
+            android:exported="false"
+            android:theme="@style/TermuxGuiAlertDialogStyle" />
+
+        <service
+            android:name="com.termux.gui.GUIService"
+            android:enabled="false"
+            android:foregroundServiceType="specialUse"
+            android:exported="false" />
+
+        <receiver
+            android:name="com.termux.gui.GUIReceiver"
+            android:enabled="false"
+            android:exported="false" />
+    </application>
+
+</manifest>
