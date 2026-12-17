@@ -90,7 +90,7 @@ class HandleNotification(val main: OutputStream, val remoteviews: MutableMap<Int
                     val bmp = BitmapFactory.decodeByteArray(bin, 0, bin.size)
                     val style = NotificationCompat.BigPictureStyle().bigPicture(bmp)
                     if (m.bigImage.asThumbnail) {
-                        style.bigLargeIcon(null)
+                        style.bigLargeIcon(null as android.graphics.Bitmap?) // VictorSuite modify: newer androidx.core also has an Icon overload
                         b.setLargeIcon(bmp)
                     }
                     b.setStyle(style)

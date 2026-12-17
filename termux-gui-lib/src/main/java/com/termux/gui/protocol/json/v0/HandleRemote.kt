@@ -291,7 +291,7 @@ class HandleRemote {
                             val bmp = BitmapFactory.decodeByteArray(bin, 0, bin.size)
                             val style = NotificationCompat.BigPictureStyle().bigPicture(bmp)
                             if (largeImageAsThumbnail) {
-                                style.bigLargeIcon(null)
+                                style.bigLargeIcon(null as android.graphics.Bitmap?) // VictorSuite modify: newer androidx.core also has an Icon overload
                                 b.setLargeIcon(bmp)
                             }
                             b.setStyle(style)
