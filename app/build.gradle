@@ -101,6 +101,7 @@ android {
         implementation project(":terminal-view")
         implementation project(":termux-shared")
         implementation project(":termux-api-lib") // VictorSuite add: embedded Termux:API (off by default)
+        implementation project(":termux-gui-lib") // VictorSuite add: built-in Termux:GUI (off by default)
         //VictorSuite {@
         def libsuVersion = '5.2.1'
         implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs')

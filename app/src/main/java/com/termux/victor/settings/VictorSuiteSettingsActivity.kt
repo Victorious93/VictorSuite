@@ -9,6 +9,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import com.termux.victor.util.UUtils
 import com.termux.api.TermuxApiEmbed
+import com.termux.gui.GUIConfigActivity // VictorSuite add: built-in Termux:GUI
+import com.termux.gui.TermuxGuiEmbed // VictorSuite add: built-in Termux:GUI
 import com.termux.R
 import com.termux.victor.victorfiles.VictorFilesPanel
 import com.termux.victor.assistant.AssistantSettings
@@ -56,6 +58,11 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
 
     private val termuxApiEmbedSwitch by lazy {findViewById<SwitchCompat>(R.id.termux_api_embed_switch)}
     private val termuxApiEmbedLl by lazy {findViewById<LinearLayout>(R.id.termux_api_embed_ll)}
+    // VictorSuite add {@ built-in Termux:GUI
+    private val termuxGuiEmbedSwitch by lazy {findViewById<SwitchCompat>(R.id.termux_gui_embed_switch)}
+    private val termuxGuiEmbedLl by lazy {findViewById<LinearLayout>(R.id.termux_gui_embed_ll)}
+    private val termuxGuiSettingsLl by lazy {findViewById<LinearLayout>(R.id.termux_gui_settings_ll)}
+    // @}
 
     private val victorFilesPanelSwitch by lazy {findViewById<SwitchCompat>(R.id.victorfiles_panel_switch)}
     private val victorFilesPanelLl by lazy {findViewById<LinearLayout>(R.id.victorfiles_panel_ll)}
@@ -103,6 +110,8 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
         setSwitchStatus(foldMenuCloseSwitch, foldMenuCloseLl)
         setSwitchStatus(mainMenuConfigCloseSwitch, mainMenuConfigCloseLl)
         setSwitchStatus(termuxApiEmbedSwitch, termuxApiEmbedLl)
+        setSwitchStatus(termuxGuiEmbedSwitch, termuxGuiEmbedLl) // VictorSuite add: built-in Termux:GUI
+        termuxGuiSettingsLl.setOnClickListener { openTermuxGuiSettings() } // VictorSuite add
         setSwitchStatus(victorFilesPanelSwitch, victorFilesPanelLl)
         setSwitchStatus(assistantSwitch, assistantLl) // VictorSuite add: ?? assistant
         setSwitchStatus(bootRunnerSwitch, bootRunnerLl) // VictorSuite add: boot runner
@@ -123,11 +132,22 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
         foldMenuCloseSwitch.isChecked = vsUserBean.isCloseFoldMenu
         mainMenuConfigCloseSwitch.isChecked = vsUserBean.isDisableMainConfigMenu
         termuxApiEmbedSwitch.isChecked = TermuxApiEmbed.isEnabled(this)
+        termuxGuiEmbedSwitch.isChecked = TermuxGuiEmbed.isEnabled(this) // VictorSuite add
         victorFilesPanelSwitch.isChecked = VictorFilesPanel.isEnabled(this)
         assistantSwitch.isChecked = AssistantSettings.isEnabled(this) // VictorSuite add
         bootRunnerSwitch.isChecked = BootSettings.isEnabled(this) // VictorSuite add
         remoteControlSwitch.isChecked = RemoteControlSettings.isExternalControlEnabled(this) // VictorSuite add
     }
+
+    // VictorSuite add {@ built-in Termux:GUI: its own settings screen (service timeout, log level, channels)
+    private fun openTermuxGuiSettings() {
+        if (!TermuxGuiEmbed.isEnabled(this)) {
+            Toast.makeText(this, UUtils.getString(R.string.termux_gui_settings_off_toast), Toast.LENGTH_LONG).show()
+            return
+        }
+        startActivity(android.content.Intent(this, GUIConfigActivity::class.java))
+    }
+    // @}
 
     private fun setSwitchStatus(switchCompat: SwitchCompat, linearLayout: LinearLayout) {
         linearLayout.setOnClickListener {
@@ -217,6 +237,19 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
                         ).show()
                     }
                 }
+                // VictorSuite add {@ built-in Termux:GUI
+                termuxGuiEmbedSwitch -> {
+                    // Also fires while the screen sets its initial state; only act on a real change.
+                    if (isChecked != TermuxGuiEmbed.isEnabled(this)) {
+                        TermuxGuiEmbed.setEnabled(this, isChecked)
+                        Toast.makeText(
+                            this,
+                            UUtils.getString(if (isChecked) R.string.termux_gui_embed_on_toast else R.string.termux_gui_embed_off_toast),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                // @}
                 termuxApiEmbedSwitch -> {
                     // Also fires while the screen sets its initial state; only act on a real change.
                     if (isChecked != TermuxApiEmbed.isEnabled(this)) {
