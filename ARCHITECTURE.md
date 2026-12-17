@@ -14,6 +14,7 @@ modules, the ways other apps reach VictorSuite, and the trust model on each path
 | `:terminal-view` | Android `View` that renders the emulator. |
 | `:termux-shared` | Shared Termux utilities (files, logging, settings, crash handling, local sockets). |
 | `:termux-api-lib` | Embedded Termux:API (from Victorious93/VictorAPI `7f2b91e8`), off by default. |
+| `:termux-gui-lib`, `:termux-gui-hbuffers` | Built-in Termux:GUI (from Victorious93/VictorGUI `50f128a`), off by default. |
 | `:stub` | termux-x11 shell-loader stub, built from source (was `app/libs/stub.aar`). |
 | `:z_file` | ZFileManager file picker as modified for ZeroTermux, built from source. |
 
@@ -31,6 +32,7 @@ authorizer; VictorSuite still checks every request itself.
 | Shell broker (AIDL) | `victor/shellbroker/` + `app/src/main/aidl/.../shellbroker/` (`IShellBroker`, `IShellSessionCallback`, `IRemoteTerminalTransport`, `IRemoteTerminalCallback`); exported `ShellBrokerService` | Callers with a pinned certificate and granted scopes (`TERMINAL`, `ONESHOT`, `PRIVILEGED`) | Binder calling UID → package → certificate pin (`CallerTrust`), scope grants, broker switch, per-request on-device owner approval (`BrokerShellExecApprover`). See `docs/FLEET_SHELL_CAPABILITIES.md`. |
 | `zt` command socket | `victor/config/vscommand/VsSocketService` | Local processes | Loopback only (`127.0.0.1:19951`), per-install token in `~/.termux/zt.token`. |
 | Embedded Termux:API | `:termux-api-lib` (`TermuxApiReceiver`, `SocketListener`) | `termux-api` helper inside `$PREFIX` | Off by default; every component disabled until the switch is on. |
+| Built-in Termux:GUI | `:termux-gui-lib` (`GUIReceiver`, not exported; `ConnectionHandler` checks socket peer UID) | termux-gui libraries in the shell, via termux-am (`GuiBroadcastRoute`) | Off by default; every component disabled until the switch is on. Only the app-widget receiver is exported, as upstream. |
 | Plugins | `victor/plugin/` | Owner-installed plugins from `remote/plugins/main.json` | `register → acknowledgeAuthorizedUse → enable`, enforced in registry and launcher; JSONL audit log. |
 | Fleet theme | `victor/theme/` | Reads VictorLaunch's provider | Read-only; provider package + certificate pin checked before and after each query. |
 | Widgets / Device Controls | `victor/widget/` | Launcher, system controls | Built-in VictorWidget shortcuts. |

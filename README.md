@@ -142,7 +142,7 @@ VictorSuite can work with seven optional companion apps, which are Victorious fo
 | Companion | Package id | Built into VictorSuite | Status |
 |:--|:--|:--|:--|
 | [VictorX11](https://github.com/Victorious93/VictorX11) | `com.termux.x11` | No | public fork; no GitHub Release; not device-tested |
-| [VictorGUI](https://github.com/Victorious93/VictorGUI) | `com.termux.gui` | No | public fork; no GitHub Release; not device-tested |
+| [VictorGUI](https://github.com/Victorious93/VictorGUI) | `com.termux.gui` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |
 | [VictorFloat](https://github.com/Victorious93/VictorFloat) | `com.termux.window` | No | public fork; no GitHub Release; not device-tested |
 | [VictorWidget](https://github.com/Victorious93/VictorWidget) | `com.termux.widget` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |
 | [VictorBoot](https://github.com/Victorious93/VictorBoot) | `com.termux.boot` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |

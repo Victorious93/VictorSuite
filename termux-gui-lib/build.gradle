@@ -1,0 +1,79 @@
+// Termux:GUI sources (GPLv3) vendored from termux/termux-gui via Victorious93/VictorGUI, see UPSTREAM.md.
+// Built as a library so the plugin runs inside the VictorSuite APK (applicationId com.termux).
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+apply plugin: 'com.google.protobuf'
+
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:4.29.3'
+    }
+    generateProtoTasks {
+        all().forEach {
+            it.builtins {
+                java {
+                    option "lite"
+                }
+            }
+        }
+    }
+}
+
+// Upstream's gen-proto-keycodes / ensure-sources tasks (refresh the KeyCode enum in GUIProt0.proto from the
+// SDK sources) are left out: they need the SDK sources package and only matter when moving to a new compileSdk.
+
+android {
+    namespace = "com.termux.gui"
+
+    compileSdkVersion project.properties.compileSdkVersion.toInteger()
+    ndkVersion = System.getenv("JITPACK_NDK_VERSION") ?: project.properties.ndkVersion
+
+    defaultConfig {
+        minSdkVersion project.properties.minSdkVersion.toInteger()
+        targetSdkVersion project.properties.targetSdkVersion.toInteger()
+        consumerProguardFiles "consumer-rules.pro"
+        externalNativeBuild {
+            cmake {
+                abiFilters 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a'
+            }
+        }
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    externalNativeBuild {
+        cmake {
+            path file('src/main/cpp/CMakeLists.txt')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.9.1'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.activity:activity-ktx:1.5.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+    implementation 'com.google.protobuf:protobuf-javalite:3.19.4'
+    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation project(':termux-gui-hbuffers')
+}
