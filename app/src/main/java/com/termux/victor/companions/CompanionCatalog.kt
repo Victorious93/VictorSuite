@@ -38,7 +38,9 @@ object CompanionCatalog {
         CompanionSpec(
             "gui", "VictorGUI", "$OWNER/VictorGUI", "termux/termux-gui",
             listOf("com.termux.gui"),
-            "Native Android views driven from scripts.",
+            "Native Android views driven from scripts. Built into VictorSuite; turn it on in Settings and install a termux-gui library (for example pip install termuxgui). A separate Termux:GUI APK is not required, and the built-in copy answers scripts even if one is installed.",
+            builtIn = true,
+            inAppTakesPrecedence = true,
         ),
         CompanionSpec(
             "float", "VictorFloat", "$OWNER/VictorFloat", "termux/termux-float",

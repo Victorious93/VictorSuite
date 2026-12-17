@@ -105,6 +105,8 @@ public class AmSocketServer {
         }
 
         String[] amCommandArray = amCommandList.toArray(new String[0]);
+        // VictorSuite add: Termux:GUI connection broadcasts go to the built-in copy while it is on
+        amCommandArray = GuiBroadcastRoute.apply(localSocketManager.getContext(), amCommandArray);
 
         Logger.logDebug(LOG_TAG, "am command received from peer " + clientSocket.getPeerCred().getMinimalString() +
             "\n" + ExecutionCommand.getArgumentsLogString("am command", amCommandArray));

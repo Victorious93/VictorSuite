@@ -14,6 +14,7 @@ unchanged; this file adds credits, it does not replace any of them.
 | Termux:Styling (`com.termux.victor.styling`, colour and font picker; via the Victorious93/VictorStyling fork) | Termux developers | GPLv3 | https://github.com/termux/termux-styling |
 | Termux:Widget (`com.termux.victor.widget`, home-screen shortcuts; via the Victorious93/VictorWidget fork) | Termux developers | GPLv3 | https://github.com/termux/termux-widget |
 | Termux:Float (`com.termux.victor.floating`, floating terminal window; via the Victorious93/VictorFloat fork @ `c01283f`) | Termux developers | GPLv3 | https://github.com/termux/termux-float |
+| Termux:GUI (`termux-gui-lib`, `termux-gui-hbuffers`; via Victorious93/VictorGUI `50f128a`) | tareksander and the Termux developers | GPLv3 | https://github.com/termux/termux-gui |
 | ZFileManager (base of the `z_file/` module) | zippo88888888 | Apache-2.0 | https://github.com/zippo88888888/ZFileManager |
 | ZeroTermux (`com.termux.zerocore` code, now `com.termux.victor`; drawer tools, management features) | hanxinhao000 | GPLv3 only | https://github.com/hanxinhao000/ZeroTermux |
 | Terminal Emulator for Android (`terminal-view`, `terminal-emulator`) | Jack Palevich | Apache-2.0 | https://github.com/jackpal/Android-Terminal-Emulator |
@@ -30,6 +31,10 @@ The in-app shortcuts widget is a modified, vendored copy of [termux/termux-widge
 ### Termux:API (`termux-api-lib`)
 
 The in-app Termux:API embed is a modified, vendored copy of [termux/termux-api](https://github.com/termux/termux-api) (currently pinned to the Victorious93/VictorAPI tip `7f2b91e8af23035138cb4fdf00de305259601824`). Upstream **states GPLv3 in its README** and does **not** ship a `LICENSE` file in the tree. VictorSuite treats that code as GPLv3, keeps original copyright notices in the source files, and records the licence here. Local embed changes (the Settings toggle, disabled-by-default components, and the helper retarget to `com.termux`) are described in `termux-api-lib/UPSTREAM.md`.
+
+### Termux:GUI (`termux-gui-lib`, `termux-gui-hbuffers`)
+
+The built-in Termux:GUI is a modified, vendored copy of [termux/termux-gui](https://github.com/termux/termux-gui) (via the Victorious93/VictorGUI fork, `50f128af2fd17ad2f3fbc4a912c3f3285730d4fd`), GPLv3 (`LICENSE` in the upstream tree). It is off by default. Local changes (the Settings toggle, disabled-by-default components, namespaced notification channels, renamed resources) are described in `termux-gui-lib/UPSTREAM.md`. Its protocol classes are generated at build time with protoc (BSD-3-Clause) and use the protobuf-javalite runtime (BSD-3-Clause).
 
 ### scrcpy (Genymobile)
 

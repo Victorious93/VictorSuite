@@ -1,1 +1,1 @@
-include ':app', ':stub', ':z_file', ':termux-shared', ':terminal-emulator', ':terminal-view', ':termux-api-lib'
+include ':app', ':stub', ':z_file', ':termux-shared', ':terminal-emulator', ':terminal-view', ':termux-api-lib', ':termux-gui-lib', ':termux-gui-hbuffers'
