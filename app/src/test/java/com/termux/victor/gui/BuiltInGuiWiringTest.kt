@@ -73,7 +73,10 @@ class GuiNotificationChannelsTest {
 
 class BuiltInGuiWiringTest {
 
-    private val manifest by lazy { repoFile("termux-gui-lib", "src", "main", "AndroidManifest.xml").readText() }
+    // XML comments removed: the header comment names what was taken out (sharedUserId, launcher).
+    private val manifest by lazy {
+        repoFile("termux-gui-lib", "src", "main", "AndroidManifest.xml").readText().replace(Regex("<!--[\\s\\S]*?-->"), "")
+    }
 
     private fun componentBlocks(): List<String> =
         Regex("""<(activity|receiver|service)\b[\s\S]*?(/>|</\1>)""").findAll(manifest).map { it.value }.toList()
