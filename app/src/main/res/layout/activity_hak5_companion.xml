@@ -66,6 +66,23 @@
             android:textSize="12sp"
             android:paddingBottom="8dp" />
 
+        <!-- Hak5 devices (plan D4: every Hak5 device lives here) -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hak5_devices_section"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:paddingTop="12dp"
+            android:paddingBottom="6dp" />
+
+        <LinearLayout
+            android:id="@+id/hak5_devices_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="8dp" />
+
         <!-- Connection settings -->
         <TextView
             android:layout_width="match_parent"
@@ -243,40 +260,6 @@
             android:orientation="vertical"
             android:paddingBottom="8dp" />
 
-        <!-- Plunder Bug tile -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/hak5_plunder_section"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:paddingTop="8dp"
-            android:paddingBottom="6dp" />
-
-        <LinearLayout
-            android:id="@+id/hak5_plunder_tile"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="#2200BCD4"
-            android:padding="12dp"
-            android:clickable="true"
-            android:focusable="true">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/hak5_plunder_title"
-                android:textStyle="bold"
-                android:textSize="15sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/hak5_plunder_message"
-                android:paddingTop="4dp"
-                android:textSize="12sp" />
-        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
