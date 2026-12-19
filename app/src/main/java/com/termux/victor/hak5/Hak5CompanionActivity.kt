@@ -39,6 +39,8 @@ class Hak5CompanionActivity : AppCompatActivity() {
     private lateinit var statusDetail: TextView
     private lateinit var progress: ProgressBar
     private lateinit var devicesContainer: LinearLayout
+    private lateinit var usbScanButton: Button
+    private lateinit var usbStatus: TextView
     private lateinit var revokeButton: Button
 
     private var lastCapabilities: CapabilityMap? = null
@@ -79,6 +81,8 @@ class Hak5CompanionActivity : AppCompatActivity() {
         statusDetail = findViewById(R.id.hak5_status_detail)
         progress = findViewById(R.id.hak5_progress)
         devicesContainer = findViewById(R.id.hak5_devices_container)
+        usbScanButton = findViewById(R.id.hak5_usb_scan_button)
+        usbStatus = findViewById(R.id.hak5_usb_status)
         revokeButton = findViewById(R.id.hak5_revoke_button)
         statusDevice = findViewById(R.id.hak5_status_device)
         connectButton = findViewById(R.id.hak5_connect_button)
@@ -106,6 +110,7 @@ class Hak5CompanionActivity : AppCompatActivity() {
         saveButton.isEnabled = featuresEnabled
         checkButton.isEnabled = featuresEnabled
         connectButton.isEnabled = featuresEnabled
+        usbScanButton.isEnabled = featuresEnabled
         revokeButton.isEnabled = ack
         if (ack) {
             val at = Hak5AuthGate.acknowledgedAt(this) ?: 0L
@@ -143,6 +148,7 @@ class Hak5CompanionActivity : AppCompatActivity() {
         saveButton.setOnClickListener { saveSettings() }
         checkButton.setOnClickListener { runConnectionCheck() }
         revokeButton.setOnClickListener { confirmRevoke() }
+        usbScanButton.setOnClickListener { runUsbScan() }
         connectButton.setOnClickListener { runLogin() }
         commandLogButton.setOnClickListener {
             startActivity(Intent(this, Hak5CommandLogActivity::class.java))
@@ -332,6 +338,39 @@ class Hak5CompanionActivity : AppCompatActivity() {
             })
             row.setOnClickListener { onDeviceTapped(device) }
             devicesContainer.addView(row)
+        }
+    }
+
+    /** Plan H2: read-only look at USB Ethernet interfaces; never sends anything. */
+    private fun runUsbScan() {
+        if (!Hak5AuthGate.isAcknowledged(this)) return
+        usbScanButton.isEnabled = false
+        executor.execute {
+            val matches = try {
+                Hak5UsbNicClassifier.classifyAll(SysfsUsbNicReader().read())
+            } catch (_: Exception) {
+                emptyList()
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                usbScanButton.isEnabled = Hak5AuthGate.isAcknowledged(this)
+                Hak5AuditLog.log(this, event = "HAK5_USB_SCAN", detail = "found=${matches.size}")
+                matches.forEach {
+                    Hak5AuditLog.log(this, event = "HAK5_USB_MATCH", detail = Hak5UsbNicClassifier.auditDetail(it))
+                }
+                usbStatus.text = if (matches.isEmpty()) {
+                    getString(R.string.hak5_usb_none)
+                } else {
+                    matches.joinToString("\n") { m ->
+                        val id = m.usbIdLabel() ?: getString(R.string.hak5_usb_id_unknown)
+                        when (m.guess) {
+                            UsbNicGuess.LIKELY_PLUNDER_BUG -> getString(R.string.hak5_usb_likely_plunder, m.snapshot.name, id)
+                            UsbNicGuess.LIKELY_LAN_TURTLE -> getString(R.string.hak5_usb_likely_turtle, m.snapshot.name, id)
+                            UsbNicGuess.USB_ETHERNET -> getString(R.string.hak5_usb_plain, m.snapshot.name, id)
+                        }
+                    }
+                }
+            }
         }
     }
 
