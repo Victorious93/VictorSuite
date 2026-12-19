@@ -19,7 +19,7 @@ import java.util.concurrent.Executors
 
 /**
  * Phase 1 Hak5 companion screen: authorized-use gate, Tetra reachability / firmware
- * detection over Wi-Fi/LAN, status, and Plunder Bug → RootForge handoff tile.
+ * detection over Wi-Fi/LAN, status, and the list of every supported Hak5 device (plan D4).
  * No USB code. No offensive actions.
  */
 class Hak5CompanionActivity : AppCompatActivity() {
@@ -38,7 +38,7 @@ class Hak5CompanionActivity : AppCompatActivity() {
     private lateinit var statusFirmware: TextView
     private lateinit var statusDetail: TextView
     private lateinit var progress: ProgressBar
-    private lateinit var plunderTile: LinearLayout
+    private lateinit var devicesContainer: LinearLayout
     private lateinit var revokeButton: Button
 
     private var lastCapabilities: CapabilityMap? = null
@@ -56,6 +56,7 @@ class Hak5CompanionActivity : AppCompatActivity() {
         loadSettingsIntoForm()
         refreshGateUi()
         refreshCachedStatus()
+        renderDevices()
         wireClicks()
     }
 
@@ -77,7 +78,7 @@ class Hak5CompanionActivity : AppCompatActivity() {
         statusFirmware = findViewById(R.id.hak5_status_firmware)
         statusDetail = findViewById(R.id.hak5_status_detail)
         progress = findViewById(R.id.hak5_progress)
-        plunderTile = findViewById(R.id.hak5_plunder_tile)
+        devicesContainer = findViewById(R.id.hak5_devices_container)
         revokeButton = findViewById(R.id.hak5_revoke_button)
         statusDevice = findViewById(R.id.hak5_status_device)
         connectButton = findViewById(R.id.hak5_connect_button)
@@ -141,7 +142,6 @@ class Hak5CompanionActivity : AppCompatActivity() {
         gateAckButton.setOnClickListener { showAckDialog() }
         saveButton.setOnClickListener { saveSettings() }
         checkButton.setOnClickListener { runConnectionCheck() }
-        plunderTile.setOnClickListener { openPlunderBugHandoff() }
         revokeButton.setOnClickListener { confirmRevoke() }
         connectButton.setOnClickListener { runLogin() }
         commandLogButton.setOnClickListener {
@@ -285,27 +285,67 @@ class Hak5CompanionActivity : AppCompatActivity() {
         statusDetail.text = parts.joinToString("\n")
     }
 
-    private fun openPlunderBugHandoff() {
-        // Handoff tile does not require Pineapple gate for navigation, but we still
-        // log the attempt. No USB code here.
-        Hak5AuditLog.log(this, event = "PLUNDER_BUG_HANDOFF_TAP", detail = null)
-        val resolved = RootForgeHandoff.resolve(this)
-        if (resolved.installed && resolved.intent != null) {
-            try {
-                startActivity(resolved.intent)
-                return
-            } catch (e: Exception) {
-                Toast.makeText(this, e.message ?: "Launch failed", Toast.LENGTH_LONG).show()
+    /**
+     * One row per Hak5 device (plan D4). The Pineapple row scrolls to its settings below;
+     * planned devices say which phase brings them and open nothing. Every tap is logged
+     * to the same audit log the Pineapple uses.
+     */
+    private fun renderDevices() {
+        devicesContainer.removeAllViews()
+        val pad = (12 * resources.displayMetrics.density).toInt()
+        val gap = (6 * resources.displayMetrics.density).toInt()
+        for (device in Hak5DeviceRegistry.devices) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(pad, pad, pad, pad)
+                setBackgroundColor(if (device.isOpenable) 0x2200BCD4 else 0x14FFFFFF)
+                isClickable = true
+                isFocusable = true
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).also { it.bottomMargin = gap }
             }
+            row.addView(TextView(this).apply {
+                text = device.displayName
+                textSize = 15f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+            val state = if (device.isOpenable) {
+                getString(R.string.hak5_device_ready)
+            } else {
+                getString(R.string.hak5_device_planned, device.phase)
+            }
+            val meta = listOfNotNull(
+                state,
+                device.addressLabel(),
+                if (!device.canTransmit) getString(R.string.hak5_device_passive) else null
+            ).joinToString("  ·  ")
+            row.addView(TextView(this).apply {
+                text = meta
+                textSize = 12f
+            })
+            row.addView(TextView(this).apply {
+                text = device.role
+                textSize = 12f
+                setPadding(0, gap / 2, 0, 0)
+            })
+            row.setOnClickListener { onDeviceTapped(device) }
+            devicesContainer.addView(row)
         }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.hak5_plunder_missing_title)
-            .setMessage(R.string.hak5_plunder_missing_message)
-            .setPositiveButton(R.string.hak5_plunder_sideload) { _, _ ->
-                startActivity(RootForgeHandoff.sideloadIntent())
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+    }
+
+    private fun onDeviceTapped(device: Hak5Device) {
+        Hak5AuditLog.log(this, event = "HAK5_DEVICE_TAP", detail = Hak5DeviceRegistry.auditDetail(device))
+        if (device.isOpenable) {
+            hostInput.requestFocus()
+            return
+        }
+        Toast.makeText(
+            this,
+            getString(R.string.hak5_device_planned_toast, device.displayName, device.phase),
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     // ---------------------------------------------------------------------------

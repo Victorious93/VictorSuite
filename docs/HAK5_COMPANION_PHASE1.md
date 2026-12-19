@@ -11,7 +11,7 @@ Implements Phase 1 (+ the Phase 4 safety gate that ships with it) of
 | Wi-Fi/LAN discovery (default `172.16.42.1:1471`) | `PineappleClient.discover` |
 | Firmware detect + limited mode | `FirmwareProbe` / `CapabilityMap` |
 | Connection/status screen | `Hak5CompanionActivity` + drawer entry |
-| Plunder Bug → RootForge tile | `RootForgeHandoff` (no USB in VictorSuite) |
+| ~~Plunder Bug → RootForge tile~~ | Removed in H1 (plan D4); replaced by `Hak5DeviceRegistry` device list |
 | Audit log JSONL + secret redaction | `Hak5AuditLog` |
 | Per-action confirm scaffold | `Hak5ActionConfirm` (Phase 2 wires real actions) |
 | Encrypted host/token prefs | `Hak5ConfigStore` |

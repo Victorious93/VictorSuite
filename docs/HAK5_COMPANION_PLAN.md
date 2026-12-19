@@ -1,6 +1,6 @@
 # Hak5 Device Companion — Design Plan (VictorSuite)
 
-**Status:** implementation underway. Phase 1 shipped (PR #22, branch `feature/hak5-companion-phase1`). Phase 2 shipped (branch `feature/hak5-companion-phase2`; see `docs/HAK5_COMPANION_PHASE2.md`). Originally revised 2026-10-15 after Don's review (see Decisions); phase-status updated 2026-10-17.  
+**Status:** implementation underway. Phase 1 shipped (PR #22, branch `feature/hak5-companion-phase1`). Phase 2 shipped (branch `feature/hak5-companion-phase2`; see `docs/HAK5_COMPANION_PHASE2.md`). Originally revised 2026-10-15 after Don's review (see Decisions); phase-status updated 2026-10-17. **2026-12-18: D4 moves every Hak5 device into VictorSuite** (supersedes D3); new phases H1–H5 in §2.0.  
 **Owner:** Don Victor (GitHub [Victorious93](https://github.com/Victorious93)).  
 **Repo:** private `Victorious93/VictorSuite` (Termux fork, package `com.termux`, `targetSdk` **28**).  
 **Goal of this PR:** agree on scope, architecture, and safety before any feature code is written.
@@ -9,10 +9,10 @@
 
 ## 0. What we are building (plain words)
 
-A **companion** inside VictorSuite that helps Don work with two Hak5 devices he owns (or is authorized to test):
+A **companion** inside VictorSuite that helps Don work with the Hak5 devices he owns (or is authorized to test). The original two are below; D4 adds the **LAN Turtle** and **Packet Squirrel Mark II** (§2.0):
 
 1. **WiFi Pineapple Tetra** — a real network appliance with a web UI and a programmable JSON API. **VictorSuite** discovers it over Wi-Fi/LAN, authenticates, shows status, lists and runs modules/scripts, and keeps a command log.
-2. **Plunder Bug** — a **passive** USB-C Ethernet tap with **no control API**. The companion role is **capture control** (start/stop `tcpdump` / pcap on the host that sees the tap interface) and **pcap viewing**, **not** remote command-and-control of the Bug itself. **This work lives in RootForge**, not VictorSuite (see Decisions).
+2. **Plunder Bug** — a **passive** USB-C Ethernet tap with **no control API**. The companion role is **capture control** (start/stop `tcpdump` / pcap on the host that sees the tap interface) and **pcap viewing**, **not** remote command-and-control of the Bug itself. **This work lives in VictorSuite** (D4, which replaces the earlier RootForge split in D3).
 
 This is for **authorized testing only**. Nothing in this plan auto-attacks, auto-runs offensive modules, or pretends the Plunder Bug is controllable like the Pineapple.
 
@@ -31,7 +31,8 @@ Related existing pieces in this repo (reuse, do not reinvent):
 |---|---|---|
 | D1 | **Target is the WiFi Pineapple Tetra across all of its firmware versions** (6th-gen NANO/TETRA `/api/`). *(Updated 2026-10-15: support all firmware, not one named version.)* | One hardware model; firmware is what varies. Target the 6th-gen POST `/api/` + `apiToken` model. The companion **detects the firmware/API version at connect time and adapts**: probe capabilities, confirm module/action names against whatever firmware is actually running, and degrade gracefully on older or newer firmware (see §3.5). Module/action names are **validated at runtime against the connected device, never hardcoded blindly**. Mark 7 REST stays out of scope (Tetra only). |
 | D2 | **Phase 1 connectivity is Wi-Fi/LAN management only.** | Phase 1 talks to the Pineapple over its management AP or LAN (default `172.16.42.1:1471`). **USB tether to the Pineapple is moved to a later enhancement**, not Phase 1. |
-| D3 | **Ownership split: VictorSuite owns the Pineapple HTTP companion. RootForge owns USB and the Plunder Bug tap.** | VictorSuite (`com.termux`, `targetSdk` 28) builds the Pineapple screens, HTTP client, safety gate and audit log. RootForge (`ai.rootforge.os`, modern `targetSdk`, already owns USB/device control) builds Plunder Bug detection, capture and pcap viewing, plus any future USB tether. The two apps link to each other with a deep-link handoff. |
+| D3 | **Ownership split: VictorSuite owns the Pineapple HTTP companion. RootForge owns USB and the Plunder Bug tap.** | VictorSuite (`com.termux`, `targetSdk` 28) builds the Pineapple screens, HTTP client, safety gate and audit log. RootForge (`ai.rootforge.os`, modern `targetSdk`, already owns USB/device control) builds Plunder Bug detection, capture and pcap viewing, plus any future USB tether. The two apps link to each other with a deep-link handoff. **Superseded by D4 on 2026-12-18.** |
+| D4 | **All Hak5 devices live in VictorSuite** (owner, 2026-12-18: "All in VictorSuite"). Supersedes D3. | One Hak5 screen in VictorSuite lists every device (Pineapple Tetra, Plunder Bug, LAN Turtle, Packet Squirrel Mark II) behind one authorized-use gate and one audit log. RootForge drops its Hak5 work and keeps adb/fastboot/EDL. The separate `VictorHak` repo is retired and points here. Why D3 no longer holds: `targetSdk` 28 does not block the Android USB host API, a Plunder Bug or LAN Turtle shows up as an ordinary network interface that VictorSuite can read under `/sys/class/net`, and VictorSuite already ships the root shell, `tcpdump` path and JSch SSH that capture and SSH need. RootForge's USB code is adb/fastboot/EDL only, so nothing there was reusable. |
 
 ---
 
@@ -86,11 +87,11 @@ Sources (public Hak5 docs; do not invent beyond these):
 
 **SSH (secondary path).** SSH is useful for status scripts, package ops, or when the web API is insufficient. Exact shell layout, host key, and default credentials are **not** assumed here — confirm on device. Prefer key-based auth stored in encrypted prefs; never hardcode passwords in the APK.
 
-**USB tether (deferred, per D2).** Putting the phone on the Pineapple's management network over USB is **not** part of Phase 1. If it is picked up later, it belongs to **RootForge** (per D3), because USB host work is easier on a modern `targetSdk`. How the Tetra presents itself over USB is unverified and would need testing on the real device first.
+**USB tether (deferred, per D2).** Putting the phone on the Pineapple's management network over USB is **not** part of Phase 1. If it is picked up later, it is built in **VictorSuite** (D4). How the Tetra presents itself over USB is unverified and would need testing on the real device first.
 
 **Firmware: support all versions, detect at runtime (D1).** The Tetra is one hardware model, but module names, action names and response fields can differ between firmware releases. Rather than pinning one version, the companion identifies what is running when it connects and only exposes actions it has confirmed on that device (§3.5). Unknown or very old/new firmware gets a reduced, read-only-first experience instead of errors. Mark 7 and newer Pineapples use a different REST API (`POST /api/login` then Bearer token) and are **out of scope**.
 
-### 1.2 Plunder Bug — owned by RootForge
+### 1.2 Plunder Bug — owned by VictorSuite (D4)
 
 **What it is (verified).** A pocket-sized **LAN tap**: two RJ45 ports go inline on a link; a **USB-C** port connects to a capture host. The host sees a new USB Ethernet NIC (documented as **ASIX AX88772C**). Traffic between the two Ethernet ports is **mirrored** to the USB tap for tools like Wireshark / `tcpdump`.
 
@@ -109,13 +110,28 @@ Source: [About Mode Switching](https://documentation.hak5.org/plunder-bug/active
 | Start/stop `tcpdump -i <iface> -w …` (or similar) on the **phone / Termux host** | Claiming PoE pass-through or gigabit (Bug is documented as 10/100-class tap; PoE behavior is environment-specific — confirm) |
 | Browse / summarize saved pcaps in-app or via Termux tools | Inventing a Plunder Bug HTTP API |
 
-**Where it lives (D3).** Plunder Bug support is built in **RootForge**, not VictorSuite. RootForge already owns USB and device control and stays on a modern `targetSdk`, so it is the right home for USB permission prompts and USB Ethernet handling. VictorSuite only shows a "Plunder Bug capture → open in RootForge" entry that deep-links across (and offers the RootForge sideload if it is missing).
+**Where it lives (D4).** Plunder Bug support is built in **VictorSuite** (phases H2 and H3 in §2.0). *Earlier text placed it in RootForge under D3; that split is superseded.* The Bug needs no USB permission prompt of its own when the kernel's ASIX driver claims it: it appears as a network interface, and capture is a root `tcpdump` on that interface. A userspace ASIX driver over the USB host API is a later fallback for phones whose kernel lacks the driver.
 
-**Android caveat (still applies inside RootForge).** USB host Ethernet plus `tcpdump` on Android is **harder** than on a laptop. It depends on kernel support, USB host permission, whether the ASIX driver is present, and whether capture needs root. Phase 3 must be validated on Don's phone. If the phone cannot claim the NIC, RootForge falls back to "guide the user / drive capture on a linked Linux host" instead of pretending capture works.
+**Android caveat (still applies).** USB host Ethernet plus `tcpdump` on Android is **harder** than on a laptop. It depends on kernel support, USB host permission, whether the ASIX driver is present, and whether capture needs root. H3 must be validated on Don's phone. If the phone cannot claim the NIC, VictorSuite falls back to "guide the user / drive capture on a linked Linux host" instead of pretending capture works.
 
 ---
 
 ## 2. Phased plan
+
+### 2.0 Hak5 hub phases (D4, 2026-12-18)
+
+These phases replace the RootForge parts of Phases 1 and 3 below. Phases 1, 2 and 4 stay as written for the Pineapple.
+
+| Phase | What ships | Status |
+|---|---|---|
+| **H1** | One Hak5 screen listing all four devices from `Hak5DeviceRegistry`, sharing the existing gate (`Hak5AuthGate`) and audit log (`Hak5AuditLog`). Pineapple row is live; the others say which phase brings them. The RootForge handoff tile and `RootForgeHandoff` are removed. | ✅ this PR |
+| **H2** | USB Ethernet detection: watch `/sys/class/net` for a new interface, match the ASIX vendor/product id under `/sys/class/net/<if>/device`, and label it Plunder Bug or LAN Turtle. Read-only. | planned |
+| **H3** | Plunder Bug capture: root `tcpdump -i <if> -w ~/captures/<time>.pcap`, start/stop, file list, share via Storage Access Framework. Passive by default; the mute step is checked against Hak5's `plunderbug.sh --mute` before it is offered. Unmuted mode needs its own confirm. | planned |
+| **H4** | LAN Turtle over SSH (JSch, `root@172.16.84.1`): status and module list, read-only first; any module start goes through the per-action confirm. | planned |
+| **H5** | Packet Squirrel Mark II: SSH status (`172.16.32.1:22`) and a button that opens its own web UI (`http://172.16.32.1:1471`). | planned |
+| later | Userspace ASIX driver over the USB host API, for phones whose kernel has no ASIX driver. | not scheduled |
+
+Device defaults are the vendor's documented addresses and stay user-editable. Nothing in H2–H5 auto-runs anything; the safety rules in §4 apply to every device.
 
 ### Phase 1 — Discovery + connection / status screen  ✅ SHIPPED (PR #22)
 
@@ -129,14 +145,14 @@ Source: [About Mode Switching](https://documentation.hak5.org/plunder-bug/active
 - Status UI: online/offline, last checked time, detected firmware/API version (or “unknown firmware — limited mode”).
 - **Firmware detection + capability probe on connect** (see §3.5): identify the firmware, build the per-device capability map, cache it, and show only confirmed actions.
 - Token / SSH credential fields stored via encrypted prefs (reuse `PluginConfigStore` patterns or a sibling `Hak5ConfigStore`).
-- A "Plunder Bug (RootForge)" tile that only deep-links to RootForge; no USB detection in VictorSuite.
+- ~~A "Plunder Bug (RootForge)" tile that only deep-links to RootForge.~~ Replaced in H1 by the device list (D4).
 
 **How it’s tested:**
 
 - Unit-test URL builders and timeout handling with mocked OkHttp.
 - Capability-probe tests against recorded responses from more than one firmware build (plus a synthetic “unknown firmware” fixture) to prove graceful degradation.
 - Manual: phone on Pineapple AP / LAN; wrong IP shows clear failure; correct IP shows online.
-- Manual: RootForge not installed → handoff tile offers sideload instead of crashing.
+- ~~Manual: RootForge not installed → handoff tile offers sideload.~~ Removed in H1 (D4).
 
 **Rough dependencies:** OkHttp (already present); Android network permission already typical for Termux. No USB permission in VictorSuite.
 
@@ -171,7 +187,9 @@ Source: [About Mode Switching](https://documentation.hak5.org/plunder-bug/active
 
 ---
 
-### Phase 3 — Plunder Bug capture + pcap viewing (in RootForge)
+### Phase 3 — Plunder Bug capture + pcap viewing (now VictorSuite H2–H3, per D4)
+
+> **Superseded location.** The steps below were written for RootForge under D3. Under D4 they are built in VictorSuite as H2 and H3 (§2.0); read "RootForge" below as "VictorSuite".
 
 **Goal.** In **RootForge** (D3): when a Plunder Bug USB NIC is present (or the user points at an interface name), start/stop capture and review pcaps. **No** Bug C2. VictorSuite's only part is the deep-link handoff.
 
@@ -192,7 +210,7 @@ Source: [About Mode Switching](https://documentation.hak5.org/plunder-bug/active
 
 ### Later enhancement — USB tether to the Pineapple (deferred, per D2)
 
-Not scheduled. If Don wants it later, it is built in **RootForge** (USB owner). It must first be checked on the real Tetra that USB tether gives a usable management interface on Android. VictorSuite would keep talking HTTP to whatever address the tether exposes.
+Not scheduled. If Don wants it later, it is built in **VictorSuite** (D4). It must first be checked on the real Tetra that USB tether gives a usable management interface on Android. VictorSuite would keep talking HTTP to whatever address the tether exposes.
 
 ---
 
@@ -222,7 +240,7 @@ Not scheduled. If Don wants it later, it is built in **RootForge** (USB owner). 
 
 ### 3.1 Where the companion lives
 
-**Split per D3:**
+**Split per D3 (superseded by D4: VictorSuite now owns every row below; RootForge keeps no Hak5 work):**
 
 | App | Owns |
 |---|---|
@@ -247,8 +265,8 @@ Not scheduled. If Don wants it later, it is built in **RootForge** (USB owner). 
 |---|---|
 | **HTTP (OkHttp)** | Primary for Pineapple POST `/api/` + `apiToken`. Cleartext HTTP to a link-local management IP is expected on the Pineapple AP; document cleartext use and prefer staying on the management network only. |
 | **SSH** | Optional admin / script path; confirm before adding a crypto SSH dependency. |
-| **USB** | **Not in VictorSuite.** Plunder Bug NIC and any future Pineapple USB tether live in RootForge (D3). |
-| **Deep link** | VictorSuite ↔ RootForge handoff for Plunder Bug capture. |
+| **USB NIC** | VictorSuite (D4): Plunder Bug and LAN Turtle appear as network interfaces under `/sys/class/net`. |
+| **SSH** (devices) | VictorSuite (D4): JSch to the LAN Turtle and Packet Squirrel. |
 | **RUN_COMMAND / Termux process** | Optional `ssh` CLI or helper scripts on the VictorSuite side, if packages are installed. |
 
 ### 3.3 Reuse of existing VictorSuite / Termux pieces
@@ -269,13 +287,10 @@ VictorSuite
     → PineappleClient (OkHttp /api/, Wi-Fi/LAN)
     → Hak5AuditLog (JSONL)
     → Hak5ConfigStore (EncryptedSharedPreferences)
-    → "Open in RootForge" handoff tile
-
-RootForge (separate repo)
-  → USB permission + Plunder Bug NIC detection
-  → PlunderCaptureController (tcpdump)
-  → pcap list / viewer
-  → same-format JSONL audit log + safety gate
+    → Hak5DeviceRegistry (every device; H1)
+    → UsbNicWatcher (/sys/class/net; H2)
+    → CaptureController (root tcpdump; H3)
+    → SshTransport (JSch; H4, H5)
 ```
 
 No feature classes are added in this PR.
@@ -306,7 +321,7 @@ Implementation note: module/action names must be validated at runtime against th
 
 **Required product rules:**
 
-1. **One-time explicit gate** before the companion unlocks (in **both** apps: VictorSuite for the Pineapple, RootForge for the Plunder Bug): wording along the lines of *“I own this network/device or have written permission to test it.”* Stored acknowledgment; companion features stay locked until set. Same spirit as `acknowledgeAuthorizedUse` in the plugin framework.
+1. **One-time explicit gate** before the companion unlocks (one gate in VictorSuite covers every Hak5 device, D4): wording along the lines of *“I own this network/device or have written permission to test it.”* Stored acknowledgment; companion features stay locked until set. Same spirit as `acknowledgeAuthorizedUse` in the plugin framework.
 2. **Big, clear warnings** before anything invasive (module start that affects clients, unmuted tap, SSH as root, etc.).
 3. **Never auto-attack.** No “run playbook,” no silent chaining of offensive Pineapple modules, no background recon. Every state-changing or potentially invasive action needs **explicit per-action confirmation**.
 4. **Persistent command / audit log** of API calls and capture start/stop (secrets redacted).
@@ -326,10 +341,10 @@ Still open:
 1. How deep should **module automation** go in v1: read-only status plus a small allowlist of confirmed actions, or a generic "pick any module/action" console (still with per-action confirm)?
 2. **API token only**, or also first-class **SSH** in Phase 2?
 3. Which **must-have modules/scripts** on your Tetra should we probe first (the ones you use day-to-day)?
-4. Where should the **audit log** live long-term: app-private storage only, or also exportable to Termux `$HOME` (and from RootForge) for review?
+4. Where should the **audit log** live long-term: app-private storage only, or also exportable to Termux `$HOME` for review?
 5. **Drawer placement** in VictorSuite: under existing **Tools**, a new **Hak5** section, or behind the plugin browser?
 6. Are you OK with **cleartext HTTP** to `172.16.42.1:1471` on the management network (as Hak5 documents), with a warning, or do you want a TLS / SSH-only policy?
-7. For the RootForge side: is capture **on the phone itself** required, or is a **linked Linux host** fallback acceptable if the phone lacks ASIX/USB-host support or root?
+7. For the Plunder Bug (now in VictorSuite): is capture **on the phone itself** required, or is a **linked Linux host** fallback acceptable if the phone lacks ASIX/USB-host support or root?
 8. Do you want the **USB tether** enhancement scheduled at all, or parked indefinitely?
 
 ---

@@ -1323,7 +1323,12 @@ cd ~ &amp;&amp; pkg update -y \n
 
     <!-- Hak5 Companion (Phase 1) -->
     <string name="hak5_companion_title">Hak5 Companion</string>
-    <string name="hak5_companion_subtitle">WiFi Pineapple Tetra over Wi‑Fi/LAN (authorized testing only). Plunder Bug capture lives in RootForge.</string>
+    <string name="hak5_companion_subtitle">Hak5 devices in one place: WiFi Pineapple Tetra, Plunder Bug, LAN Turtle and Packet Squirrel (authorized testing only).</string>
+    <string name="hak5_devices_section">Hak5 devices</string>
+    <string name="hak5_device_ready">Ready: settings below</string>
+    <string name="hak5_device_planned">Coming in phase %1$s</string>
+    <string name="hak5_device_planned_toast">%1$s support is planned for phase %2$s and is not built yet.</string>
+    <string name="hak5_device_passive">Listen only, sends nothing</string>
     <string name="hak5_gate_warning_title">Authorized use required</string>
     <string name="hak5_gate_warning_message">This companion talks to Hak5 hardware you own or are authorized to test. Unauthorized wireless interception or offensive activity is illegal and out of scope. Features stay locked until you acknowledge ownership or written permission.</string>
     <string name="hak5_gate_dialog_title">Confirm authorized use</string>
@@ -1354,12 +1359,6 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="hak5_firmware_n_a">Firmware: n/a (unreachable)</string>
     <string name="hak5_caps_confirmed">Confirmed read-only actions: %1$d</string>
     <string name="hak5_api_shape_unconfirmed">Device reachable but 6th-gen /api/ shape not confirmed (token may be required).</string>
-    <string name="hak5_plunder_section">Plunder Bug</string>
-    <string name="hak5_plunder_title">Plunder Bug (RootForge)</string>
-    <string name="hak5_plunder_message">USB capture and pcap viewing are handled in RootForge. Tap to open RootForge, or install it if missing. No USB code runs in VictorSuite.</string>
-    <string name="hak5_plunder_missing_title">RootForge not installed</string>
-    <string name="hak5_plunder_missing_message">Plunder Bug support lives in RootForge (ai.rootforge.os). Install RootForge to capture from the USB tap, then return here for Pineapple HTTP features.</string>
-    <string name="hak5_plunder_sideload">Open sideload / releases</string>
     <string name="hak5_no_auto_attack">Safety: never auto-attack. State-changing Pineapple actions (Phase 2) will always require per-action confirmation.</string>
     <string name="hak5_revoke_gate">Revoke authorization / clear token</string>
     <string name="hak5_revoke_gate_message">This locks the companion again and clears the stored API token. Continue?</string>
