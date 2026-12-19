@@ -83,6 +83,21 @@
             android:orientation="vertical"
             android:paddingBottom="8dp" />
 
+        <Button
+            android:id="@+id/hak5_usb_scan_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/hak5_usb_scan" />
+
+        <TextView
+            android:id="@+id/hak5_usb_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hak5_usb_hint"
+            android:textSize="12sp"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp" />
+
         <!-- Connection settings -->
         <TextView
             android:layout_width="match_parent"
