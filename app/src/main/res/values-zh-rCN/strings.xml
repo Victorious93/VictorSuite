@@ -1315,6 +1315,13 @@
     <string name="hak5_device_planned">将在阶段 %1$s 提供</string>
     <string name="hak5_device_planned_toast">%1$s 支持计划于阶段 %2$s 提供，目前尚未实现。</string>
     <string name="hak5_device_passive">仅监听，不发送</string>
+    <string name="hak5_usb_scan">检查已插入的设备</string>
+    <string name="hak5_usb_hint">将 Plunder Bug 或 LAN Turtle 插入手机后点击检查。此操作只读取已连接的设备。</string>
+    <string name="hak5_usb_none">未找到 USB 以太网设备。如已插入，此手机可能缺少相应驱动。</string>
+    <string name="hak5_usb_likely_plunder">%1$s：可能是 Plunder Bug（%2$s）</string>
+    <string name="hak5_usb_likely_turtle">%1$s：可能是 LAN Turtle（%2$s）</string>
+    <string name="hak5_usb_plain">%1$s：USB 以太网（%2$s）</string>
+    <string name="hak5_usb_id_unknown">USB ID 未知</string>
     <string name="hak5_gate_warning_title">需要确认授权使用</string>
     <string name="hak5_gate_warning_message">本配套工具仅用于您拥有或已获书面授权测试的 Hak5 设备。未经授权的无线拦截或攻击行为违法且不在范围内。确认授权前功能保持锁定。</string>
     <string name="hak5_gate_dialog_title">确认授权使用</string>

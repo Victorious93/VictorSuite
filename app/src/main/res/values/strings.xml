@@ -1329,6 +1329,13 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="hak5_device_planned">Coming in phase %1$s</string>
     <string name="hak5_device_planned_toast">%1$s support is planned for phase %2$s and is not built yet.</string>
     <string name="hak5_device_passive">Listen only, sends nothing</string>
+    <string name="hak5_usb_scan">Check plugged-in devices</string>
+    <string name="hak5_usb_hint">Plug a Plunder Bug or LAN Turtle into the phone, then tap Check. This only reads what is connected.</string>
+    <string name="hak5_usb_none">No USB Ethernet device found. If one is plugged in, this phone may not have the driver for it.</string>
+    <string name="hak5_usb_likely_plunder">%1$s: likely Plunder Bug (%2$s)</string>
+    <string name="hak5_usb_likely_turtle">%1$s: likely LAN Turtle (%2$s)</string>
+    <string name="hak5_usb_plain">%1$s: USB Ethernet (%2$s)</string>
+    <string name="hak5_usb_id_unknown">USB id unknown</string>
     <string name="hak5_gate_warning_title">Authorized use required</string>
     <string name="hak5_gate_warning_message">This companion talks to Hak5 hardware you own or are authorized to test. Unauthorized wireless interception or offensive activity is illegal and out of scope. Features stay locked until you acknowledge ownership or written permission.</string>
     <string name="hak5_gate_dialog_title">Confirm authorized use</string>

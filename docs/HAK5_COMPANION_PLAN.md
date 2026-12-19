@@ -124,8 +124,8 @@ These phases replace the RootForge parts of Phases 1 and 3 below. Phases 1, 2 an
 
 | Phase | What ships | Status |
 |---|---|---|
-| **H1** | One Hak5 screen listing all four devices from `Hak5DeviceRegistry`, sharing the existing gate (`Hak5AuthGate`) and audit log (`Hak5AuditLog`). Pineapple row is live; the others say which phase brings them. The RootForge handoff tile and `RootForgeHandoff` are removed. | ✅ this PR |
-| **H2** | USB Ethernet detection: watch `/sys/class/net` for a new interface, match the ASIX vendor/product id under `/sys/class/net/<if>/device`, and label it Plunder Bug or LAN Turtle. Read-only. | planned |
+| **H1** | One Hak5 screen listing all four devices from `Hak5DeviceRegistry`, sharing the existing gate (`Hak5AuthGate`) and audit log (`Hak5AuditLog`). Pineapple row is live; the others say which phase brings them. The RootForge handoff tile and `RootForgeHandoff` are removed. | ✅ shipped (#172) |
+| **H2** | USB Ethernet detection: a Check button lists `/sys/class/net` interfaces whose `device` link is on USB, reads the USB `idVendor`/`idProduct`, and labels each one. An address in 172.16.84.0/24 reads as likely LAN Turtle; ASIX 0b95:772b (AX88772B/C, Hak5's documented Plunder Bug chip) reads as likely Plunder Bug; anything else is plain USB Ethernet. Read-only, no root. Which chip the LAN Turtle shows the phone is unconfirmed, so it is matched by address. Needs a phone test. | ✅ this PR |
 | **H3** | Plunder Bug capture: root `tcpdump -i <if> -w ~/captures/<time>.pcap`, start/stop, file list, share via Storage Access Framework. Passive by default; the mute step is checked against Hak5's `plunderbug.sh --mute` before it is offered. Unmuted mode needs its own confirm. | planned |
 | **H4** | LAN Turtle over SSH (JSch, `root@172.16.84.1`): status and module list, read-only first; any module start goes through the per-action confirm. | planned |
 | **H5** | Packet Squirrel Mark II: SSH status (`172.16.32.1:22`) and a button that opens its own web UI (`http://172.16.32.1:1471`). | planned |
