@@ -24,9 +24,12 @@ class Hak5DeviceRegistryTest {
     }
 
     @Test
-    fun onlyPineappleIsOpenableInH1() {
-        assertEquals(listOf(Hak5DeviceRegistry.PINEAPPLE_TETRA), Hak5DeviceRegistry.available().map { it.id })
-        assertEquals(3, Hak5DeviceRegistry.planned().size)
+    fun pineappleAndPlunderBugAreOpenableAfterH3() {
+        assertEquals(
+            listOf(Hak5DeviceRegistry.PINEAPPLE_TETRA, Hak5DeviceRegistry.PLUNDER_BUG),
+            Hak5DeviceRegistry.available().map { it.id }
+        )
+        assertEquals(2, Hak5DeviceRegistry.planned().size)
     }
 
     @Test

@@ -10,7 +10,13 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import com.termux.shared.termux.TermuxConstants
+import android.os.Handler
+import android.os.Looper
+import android.text.format.Formatter
+import java.io.File
 import com.termux.R
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -41,6 +47,55 @@ class Hak5CompanionActivity : AppCompatActivity() {
     private lateinit var devicesContainer: LinearLayout
     private lateinit var usbScanButton: Button
     private lateinit var usbStatus: TextView
+    private lateinit var captureStatus: TextView
+    private lateinit var captureStart: Button
+    private lateinit var captureStop: Button
+    private lateinit var captureFiles: LinearLayout
+    private var captureIface: String? = null
+    private val capturesDir by lazy { File(TermuxConstants.TERMUX_HOME_DIR_PATH, "captures") }
+    private val capture by lazy {
+        Hak5CaptureController(capturesDir, TermuxConstants.TERMUX_PREFIX_DIR_PATH, applicationInfo.uid)
+    }
+    private val capHandler = Handler(Looper.getMainLooper())
+    private val capCheck = object : Runnable {
+        override fun run() {
+            if (capture.running == null) return
+            executor.execute {
+                val stopped = capture.enforceCaps()
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    if (stopped) {
+                        Hak5AuditLog.log(this@Hak5CompanionActivity, event = "HAK5_CAPTURE_AUTO_STOP", detail = null)
+                        refreshCaptureUi()
+                    } else {
+                        capHandler.postDelayed(this, CAP_CHECK_MS)
+                    }
+                }
+            }
+        }
+    }
+    private var pendingCopy: File? = null
+    private val saveCopy = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.tcpdump.pcap")
+    ) { uri ->
+        val src = pendingCopy
+        pendingCopy = null
+        if (uri == null || src == null) return@registerForActivityResult
+        executor.execute {
+            val ok = try {
+                contentResolver.openOutputStream(uri)?.use { out -> src.inputStream().use { it.copyTo(out) } } != null
+            } catch (_: Exception) {
+                false
+            }
+            runOnUiThread {
+                Toast.makeText(
+                    this,
+                    if (ok) R.string.hak5_capture_copy_done else R.string.hak5_capture_copy_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
     private lateinit var revokeButton: Button
 
     private var lastCapabilities: CapabilityMap? = null
@@ -60,10 +115,18 @@ class Hak5CompanionActivity : AppCompatActivity() {
         refreshCachedStatus()
         renderDevices()
         wireClicks()
+        refreshCaptureUi()
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        capHandler.removeCallbacks(capCheck)
+        // Never leave tcpdump running once the screen is gone.
+        if (capture.running != null) {
+            val c = capture
+            Thread { c.stop() }.start()
+            Hak5AuditLog.log(this, event = "HAK5_CAPTURE_STOP", detail = "reason=screen_closed")
+        }
         executor.shutdownNow()
     }
 
@@ -83,6 +146,10 @@ class Hak5CompanionActivity : AppCompatActivity() {
         devicesContainer = findViewById(R.id.hak5_devices_container)
         usbScanButton = findViewById(R.id.hak5_usb_scan_button)
         usbStatus = findViewById(R.id.hak5_usb_status)
+        captureStatus = findViewById(R.id.hak5_capture_status)
+        captureStart = findViewById(R.id.hak5_capture_start)
+        captureStop = findViewById(R.id.hak5_capture_stop)
+        captureFiles = findViewById(R.id.hak5_capture_files)
         revokeButton = findViewById(R.id.hak5_revoke_button)
         statusDevice = findViewById(R.id.hak5_status_device)
         connectButton = findViewById(R.id.hak5_connect_button)
@@ -112,6 +179,7 @@ class Hak5CompanionActivity : AppCompatActivity() {
         connectButton.isEnabled = featuresEnabled
         usbScanButton.isEnabled = featuresEnabled
         revokeButton.isEnabled = ack
+        if (::captureStart.isInitialized) refreshCaptureUi()
         if (ack) {
             val at = Hak5AuthGate.acknowledgedAt(this) ?: 0L
             gateStatus.text = getString(R.string.hak5_gate_status_ok, formatTime(at))
@@ -149,6 +217,8 @@ class Hak5CompanionActivity : AppCompatActivity() {
         checkButton.setOnClickListener { runConnectionCheck() }
         revokeButton.setOnClickListener { confirmRevoke() }
         usbScanButton.setOnClickListener { runUsbScan() }
+        captureStart.setOnClickListener { confirmCaptureStart() }
+        captureStop.setOnClickListener { stopCapture() }
         connectButton.setOnClickListener { runLogin() }
         commandLogButton.setOnClickListener {
             startActivity(Intent(this, Hak5CommandLogActivity::class.java))
@@ -358,6 +428,9 @@ class Hak5CompanionActivity : AppCompatActivity() {
                 matches.forEach {
                     Hak5AuditLog.log(this, event = "HAK5_USB_MATCH", detail = Hak5UsbNicClassifier.auditDetail(it))
                 }
+                captureIface = (matches.firstOrNull { it.guess == UsbNicGuess.LIKELY_PLUNDER_BUG } ?: matches.firstOrNull())
+                    ?.snapshot?.name
+                refreshCaptureUi()
                 usbStatus.text = if (matches.isEmpty()) {
                     getString(R.string.hak5_usb_none)
                 } else {
@@ -374,10 +447,102 @@ class Hak5CompanionActivity : AppCompatActivity() {
         }
     }
 
+    // ---- Plunder Bug capture (plan H3) ------------------------------------------------------
+
+    private fun refreshCaptureUi() {
+        val gate = Hak5AuthGate.isAcknowledged(this)
+        val running = capture.running
+        captureStop.isEnabled = running != null
+        captureStart.isEnabled = gate && running == null && captureIface != null
+        captureStatus.text = when {
+            running != null -> getString(R.string.hak5_capture_running, running.iface, running.file.name)
+            captureIface != null -> getString(R.string.hak5_capture_ready, captureIface)
+            else -> getString(R.string.hak5_capture_idle)
+        }
+        renderCaptureFiles()
+    }
+
+    private fun renderCaptureFiles() {
+        captureFiles.removeAllViews()
+        val running = capture.running?.file
+        for (f in Hak5CaptureCommands.list(capturesDir).take(MAX_LISTED_CAPTURES)) {
+            if (f == running) continue
+            captureFiles.addView(TextView(this).apply {
+                text = getString(R.string.hak5_capture_file_row, f.name, Formatter.formatShortFileSize(context, f.length()))
+                textSize = 12f
+                setPadding(0, 8, 0, 8)
+                isClickable = true
+                setOnClickListener {
+                    pendingCopy = f
+                    saveCopy.launch(f.name)
+                }
+            })
+        }
+    }
+
+    private fun confirmCaptureStart() {
+        val iface = captureIface ?: return
+        if (!Hak5AuthGate.isAcknowledged(this)) return
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.hak5_capture_confirm_title, iface))
+            .setMessage(R.string.hak5_capture_confirm_message)
+            .setPositiveButton(R.string.hak5_capture_confirm_ok) { _, _ -> startCapture(iface) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun startCapture(iface: String) {
+        captureStart.isEnabled = false
+        executor.execute {
+            val result = capture.start(iface)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                when (result) {
+                    is Hak5CaptureController.StartResult.Started -> {
+                        Hak5AuditLog.log(
+                            this, event = "HAK5_CAPTURE_START",
+                            detail = Hak5CaptureCommands.auditDetail(iface, result.running.file)
+                        )
+                        capHandler.postDelayed(capCheck, CAP_CHECK_MS)
+                    }
+                    is Hak5CaptureController.StartResult.Failed -> {
+                        Hak5AuditLog.log(this, event = "HAK5_CAPTURE_FAILED", detail = "if=$iface")
+                        Toast.makeText(this, getString(R.string.hak5_capture_failed, result.reason), Toast.LENGTH_LONG).show()
+                    }
+                }
+                refreshCaptureUi()
+            }
+        }
+    }
+
+    private fun stopCapture() {
+        captureStop.isEnabled = false
+        capHandler.removeCallbacks(capCheck)
+        executor.execute {
+            val file = capture.stop()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (file != null) {
+                    Hak5AuditLog.log(this, event = "HAK5_CAPTURE_STOP", detail = "file=${file.name}")
+                    Toast.makeText(
+                        this,
+                        getString(R.string.hak5_capture_saved, file.name, Formatter.formatShortFileSize(this, file.length())),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                refreshCaptureUi()
+            }
+        }
+    }
+
     private fun onDeviceTapped(device: Hak5Device) {
         Hak5AuditLog.log(this, event = "HAK5_DEVICE_TAP", detail = Hak5DeviceRegistry.auditDetail(device))
         if (device.isOpenable) {
-            hostInput.requestFocus()
+            if (device.id == Hak5DeviceRegistry.PLUNDER_BUG) {
+                usbScanButton.parent.requestChildFocus(usbScanButton, usbScanButton)
+            } else {
+                hostInput.requestFocus()
+            }
             return
         }
         Toast.makeText(
@@ -623,5 +788,10 @@ class Hak5CompanionActivity : AppCompatActivity() {
     private fun formatTime(epochMs: Long): String {
         if (epochMs <= 0L) return "—"
         return SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(epochMs))
+    }
+
+    private companion object {
+        const val CAP_CHECK_MS = 5_000L
+        const val MAX_LISTED_CAPTURES = 20
     }
 }
