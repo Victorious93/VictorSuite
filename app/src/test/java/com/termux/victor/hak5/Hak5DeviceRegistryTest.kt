@@ -24,12 +24,12 @@ class Hak5DeviceRegistryTest {
     }
 
     @Test
-    fun pineappleAndPlunderBugAreOpenableAfterH3() {
+    fun onlyPacketSquirrelIsStillPlannedAfterH4() {
         assertEquals(
-            listOf(Hak5DeviceRegistry.PINEAPPLE_TETRA, Hak5DeviceRegistry.PLUNDER_BUG),
+            listOf(Hak5DeviceRegistry.PINEAPPLE_TETRA, Hak5DeviceRegistry.PLUNDER_BUG, Hak5DeviceRegistry.LAN_TURTLE),
             Hak5DeviceRegistry.available().map { it.id }
         )
-        assertEquals(2, Hak5DeviceRegistry.planned().size)
+        assertEquals(listOf(Hak5DeviceRegistry.PACKET_SQUIRREL), Hak5DeviceRegistry.planned().map { it.id })
     }
 
     @Test
@@ -67,7 +67,7 @@ class Hak5DeviceRegistryTest {
     @Test
     fun auditDetailCarriesNoAddressOrSecret() {
         val detail = Hak5DeviceRegistry.auditDetail(Hak5DeviceRegistry.byId(Hak5DeviceRegistry.LAN_TURTLE)!!)
-        assertEquals("device=lan_turtle status=planned phase=H4", detail)
+        assertEquals("device=lan_turtle status=available phase=H4", detail)
         assertFalse(detail.contains("172.16"))
     }
 

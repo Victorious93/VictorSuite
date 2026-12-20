@@ -51,6 +51,11 @@ class Hak5CompanionActivity : AppCompatActivity() {
     private lateinit var captureStart: Button
     private lateinit var captureStop: Button
     private lateinit var captureFiles: LinearLayout
+    private lateinit var turtleHost: EditText
+    private lateinit var turtlePassword: EditText
+    private lateinit var turtleRead: Button
+    private lateinit var turtleResult: TextView
+    private val turtlePins by lazy { getSharedPreferences("victorsuite_hak5_pins", MODE_PRIVATE) }
     private var captureIface: String? = null
     private val capturesDir by lazy { File(TermuxConstants.TERMUX_HOME_DIR_PATH, "captures") }
     private val capture by lazy {
@@ -150,6 +155,10 @@ class Hak5CompanionActivity : AppCompatActivity() {
         captureStart = findViewById(R.id.hak5_capture_start)
         captureStop = findViewById(R.id.hak5_capture_stop)
         captureFiles = findViewById(R.id.hak5_capture_files)
+        turtleHost = findViewById(R.id.hak5_turtle_host)
+        turtlePassword = findViewById(R.id.hak5_turtle_password)
+        turtleRead = findViewById(R.id.hak5_turtle_read)
+        turtleResult = findViewById(R.id.hak5_turtle_result)
         revokeButton = findViewById(R.id.hak5_revoke_button)
         statusDevice = findViewById(R.id.hak5_status_device)
         connectButton = findViewById(R.id.hak5_connect_button)
@@ -178,6 +187,7 @@ class Hak5CompanionActivity : AppCompatActivity() {
         checkButton.isEnabled = featuresEnabled
         connectButton.isEnabled = featuresEnabled
         usbScanButton.isEnabled = featuresEnabled
+        if (::turtleRead.isInitialized) turtleRead.isEnabled = featuresEnabled
         revokeButton.isEnabled = ack
         if (::captureStart.isInitialized) refreshCaptureUi()
         if (ack) {
@@ -219,6 +229,7 @@ class Hak5CompanionActivity : AppCompatActivity() {
         usbScanButton.setOnClickListener { runUsbScan() }
         captureStart.setOnClickListener { confirmCaptureStart() }
         captureStop.setOnClickListener { stopCapture() }
+        turtleRead.setOnClickListener { readTurtle() }
         connectButton.setOnClickListener { runLogin() }
         commandLogButton.setOnClickListener {
             startActivity(Intent(this, Hak5CommandLogActivity::class.java))
@@ -535,13 +546,84 @@ class Hak5CompanionActivity : AppCompatActivity() {
         }
     }
 
+    // ---- LAN Turtle status over SSH (plan H4), read-only ---------------------------------------
+
+    private fun turtleAddress(): String =
+        turtleHost.text.toString().trim().ifEmpty { Hak5DeviceRegistry.byId(Hak5DeviceRegistry.LAN_TURTLE)!!.defaultHost!! }
+
+    private fun pinKey(host: String) = "lan_turtle:$host"
+
+    private fun readTurtle(trustFingerprint: String? = null) {
+        if (!Hak5AuthGate.isAcknowledged(this)) return
+        val host = turtleAddress()
+        if (!LanTurtleStatus.isValidHost(host)) {
+            turtleResult.text = getString(R.string.hak5_turtle_failed, "bad address")
+            return
+        }
+        if (trustFingerprint != null) {
+            turtlePins.edit().putString(pinKey(host), trustFingerprint).apply()
+            Hak5AuditLog.log(this, event = "HAK5_TURTLE_KEY_TRUSTED", detail = "host=$host")
+        }
+        val pinned = turtlePins.getString(pinKey(host), null)
+        val password = turtlePassword.text.toString().toCharArray()
+        turtleRead.isEnabled = false
+        turtleResult.text = getString(R.string.hak5_turtle_reading)
+        executor.execute {
+            val result = LanTurtleClient().readStatus(host, 22, "root", password, pinned)
+            password.fill('\u0000')
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                turtleRead.isEnabled = Hak5AuthGate.isAcknowledged(this)
+                showTurtleResult(host, result)
+            }
+        }
+    }
+
+    private fun showTurtleResult(host: String, result: LanTurtleClient.Result) {
+        when (result) {
+            is LanTurtleClient.Result.NeedsTrust -> {
+                turtleResult.text = getString(R.string.hak5_turtle_hint)
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.hak5_turtle_trust_title)
+                    .setMessage(getString(R.string.hak5_turtle_trust_message, host, result.fingerprint))
+                    .setPositiveButton(R.string.hak5_turtle_trust_ok) { _, _ -> readTurtle(result.fingerprint) }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+            is LanTurtleClient.Result.KeyChanged -> {
+                Hak5AuditLog.log(this, event = "HAK5_TURTLE_KEY_CHANGED", detail = "host=$host")
+                turtleResult.text = getString(R.string.hak5_turtle_failed, getString(R.string.hak5_turtle_changed_title))
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.hak5_turtle_changed_title)
+                    .setMessage(getString(R.string.hak5_turtle_changed_message, host, result.pinned, result.seen))
+                    .setNeutralButton(R.string.hak5_turtle_forget) { _, _ ->
+                        turtlePins.edit().remove(pinKey(host)).apply()
+                        Hak5AuditLog.log(this, event = "HAK5_TURTLE_KEY_FORGOTTEN", detail = "host=$host")
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+            is LanTurtleClient.Result.Failed -> {
+                Hak5AuditLog.log(this, event = "HAK5_TURTLE_READ_FAILED", detail = "host=$host")
+                turtleResult.text = getString(R.string.hak5_turtle_failed, result.reason)
+            }
+            is LanTurtleClient.Result.Ok -> {
+                Hak5AuditLog.log(this, event = "HAK5_TURTLE_READ", detail = "host=$host modules=${result.modules.size}")
+                val modules = if (result.modules.isEmpty()) getString(R.string.hak5_turtle_no_modules)
+                else result.modules.joinToString(", ")
+                turtleResult.text = (result.sections.map { (label, out) -> "$label\n${out.ifBlank { "-" }}" } +
+                    "${getString(R.string.hak5_turtle_modules)}\n$modules").joinToString("\n\n")
+            }
+        }
+    }
+
     private fun onDeviceTapped(device: Hak5Device) {
         Hak5AuditLog.log(this, event = "HAK5_DEVICE_TAP", detail = Hak5DeviceRegistry.auditDetail(device))
         if (device.isOpenable) {
-            if (device.id == Hak5DeviceRegistry.PLUNDER_BUG) {
-                usbScanButton.parent.requestChildFocus(usbScanButton, usbScanButton)
-            } else {
-                hostInput.requestFocus()
+            when (device.id) {
+                Hak5DeviceRegistry.PLUNDER_BUG -> usbScanButton.parent.requestChildFocus(usbScanButton, usbScanButton)
+                Hak5DeviceRegistry.LAN_TURTLE -> turtleHost.requestFocus()
+                else -> hostInput.requestFocus()
             }
             return
         }
