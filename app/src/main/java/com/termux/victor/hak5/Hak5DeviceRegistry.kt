@@ -82,7 +82,7 @@ object Hak5DeviceRegistry {
             defaultHost = null,
             defaultPort = null,
             phase = "H3",
-            status = Hak5DeviceStatus.PLANNED,
+            status = Hak5DeviceStatus.AVAILABLE,
             role = "Spot the USB tap, then start and stop a passive packet capture to a file.",
             canTransmit = false
         ),

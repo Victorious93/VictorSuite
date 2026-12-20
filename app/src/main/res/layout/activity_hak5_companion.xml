@@ -98,6 +98,42 @@
             android:paddingTop="4dp"
             android:paddingBottom="8dp" />
 
+        <!-- Plunder Bug capture (plan H3) -->
+        <TextView
+            android:id="@+id/hak5_capture_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hak5_capture_idle"
+            android:textSize="12sp"
+            android:paddingBottom="4dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/hak5_capture_start"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/hak5_capture_start" />
+
+            <Button
+                android:id="@+id/hak5_capture_stop"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/hak5_capture_stop" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/hak5_capture_files"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="8dp" />
+
         <!-- Connection settings -->
         <TextView
             android:layout_width="match_parent"
