@@ -175,6 +175,64 @@
             android:textSize="11sp"
             android:paddingBottom="8dp" />
 
+        <!-- Packet Squirrel Mark II status over SSH (plan H5), read-only -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hak5_squirrel_section"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:paddingTop="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hak5_squirrel_hint"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/hak5_squirrel_host"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hak5_squirrel_host_hint"
+            android:inputType="text"
+            android:importantForAutofill="no" />
+
+        <EditText
+            android:id="@+id/hak5_squirrel_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hak5_turtle_password_hint"
+            android:inputType="textPassword"
+            android:importantForAutofill="no" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/hak5_squirrel_read"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/hak5_squirrel_read" />
+
+            <Button
+                android:id="@+id/hak5_squirrel_web"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/hak5_squirrel_web" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/hak5_squirrel_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textIsSelectable="true"
+            android:typeface="monospace"
+            android:textSize="11sp"
+            android:paddingBottom="8dp" />
+
         <!-- Connection settings -->
         <TextView
             android:layout_width="match_parent"
