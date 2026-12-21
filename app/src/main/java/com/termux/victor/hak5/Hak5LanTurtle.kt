@@ -38,8 +38,31 @@ object LanTurtleStatus {
     /** True if a command could change the device. Used as a guard on [COMMANDS] and in tests. */
     fun looksLikeWrite(shell: String): Boolean = WRITE_WORDS.containsMatchIn(shell) || REDIRECT_TO_FILE.containsMatchIn(shell)
 
+    /**
+     * Packet Squirrel Mark II (plan H5): SSH on port 22 at 172.16.32.1 in Arming and Configuration mode, reached from
+     * its Target Ethernet port. Same read-only rules as the LAN Turtle.
+     */
+    val PACKET_SQUIRREL_COMMANDS: List<Command> = listOf(
+        Command("System", "uname -a"),
+        Command("Uptime", "uptime"),
+        Command("Addresses", "ip -4 addr show 2>/dev/null || ifconfig"),
+        Command("Storage", "df -h"),
+    )
+
     init {
-        require(COMMANDS.none { looksLikeWrite(it.shell) }) { "LAN Turtle status commands must be read-only" }
+        require((COMMANDS + PACKET_SQUIRREL_COMMANDS).none { looksLikeWrite(it.shell) }) {
+            "Hak5 SSH status commands must be read-only"
+        }
+    }
+
+    const val PACKET_SQUIRREL_WEB_PORT = 1471
+
+    /** The Packet Squirrel's own web page; only for a host that passed [isValidHost]. */
+    fun webUrl(host: String, port: Int = PACKET_SQUIRREL_WEB_PORT): String {
+        require(isValidHost(host)) { "bad host" }
+        require(port in 1..65535) { "bad port" }
+        val h = if (host.contains(':')) "[$host]" else host
+        return "http://$h:$port/"
     }
 
     /** OpenSSH-style fingerprint, `SHA256:` + unpadded base64 of the SHA-256 of the key blob. */
@@ -73,6 +96,8 @@ object LanTurtleStatus {
 }
 
 class LanTurtleClient(
+    /** The only commands this client will run. Defaults to the LAN Turtle's; the Packet Squirrel passes its own. */
+    private val commands: List<LanTurtleStatus.Command> = LanTurtleStatus.COMMANDS,
     private val connectTimeoutMs: Int = 8_000,
     private val commandTimeoutMs: Long = 8_000,
 ) {
@@ -122,7 +147,8 @@ class LanTurtleClient(
         if (!pinnedFingerprint.isNullOrBlank() && password != null) session.setPassword(String(password))
         return try {
             session.connect(connectTimeoutMs)
-            val sections = LanTurtleStatus.COMMANDS.map { c -> c.label to run(session, c.shell) }
+            require(commands.none { LanTurtleStatus.looksLikeWrite(it.shell) }) { "read-only commands only" }
+            val sections = commands.map { c -> c.label to run(session, c.shell) }
             val modules = LanTurtleStatus.parseModules(sections.firstOrNull { it.first == "Modules" }?.second ?: "")
             Result.Ok(sections.filter { it.first != "Modules" }, modules)
         } catch (e: JSchException) {
@@ -141,7 +167,7 @@ class LanTurtleClient(
     }
 
     private fun run(session: com.jcraft.jsch.Session, shell: String): String {
-        require(LanTurtleStatus.COMMANDS.any { it.shell == shell }) { "only fixed status commands may run" }
+        require(commands.any { it.shell == shell }) { "only fixed status commands may run" }
         val ch = session.openChannel("exec") as ChannelExec
         val out = ByteArrayOutputStream()
         ch.setCommand(shell)

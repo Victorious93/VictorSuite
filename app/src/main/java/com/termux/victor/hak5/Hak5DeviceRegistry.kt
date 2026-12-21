@@ -104,7 +104,7 @@ object Hak5DeviceRegistry {
             defaultHost = "172.16.32.1",
             defaultPort = 22,
             phase = "H5",
-            status = Hak5DeviceStatus.PLANNED,
+            status = Hak5DeviceStatus.AVAILABLE,
             role = "Read status over SSH and open the device's own web page.",
             canTransmit = true
         )
