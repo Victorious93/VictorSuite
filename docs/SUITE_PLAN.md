@@ -1,7 +1,7 @@
 # VictorSuite × RootForge OS — two apps, one suite
 
 **Status:** planning only. No features implemented in this document’s PR.  
-**Owner:** Don Victor (GitHub [Victorious93](https://github.com/Victorious93)).  
+**Owner:** Victorious (GitHub [Victorious93](https://github.com/Victorious93)).  
 **Decision:** **do not merge into one APK.** VictorSuite stays on `targetSdk` 28 so Termux exec / `$PREFIX` keep working. RootForge stays on a modern `targetSdk` so USB host and storage permissions work. The product is a **suite**: two sideload APKs, one shared Kotlin library, one JSON command schema, matching branding and signing, and a deep-link handoff.
 
 **Supersedes** the earlier one-APK `docs/MERGE_PLAN.md` (that path is now a stub).

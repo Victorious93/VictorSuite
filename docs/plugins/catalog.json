@@ -8,7 +8,7 @@
       "keyId": "EXAMPLE-NOT-A-REAL-KEY",
       "algorithm": "ed25519",
       "publicKey": "RWQ_PLACEHOLDER_PUBLIC_KEY_ONLY",
-      "owner": "Don Victor (private key held offline by Don, never committed)"
+      "owner": "Victorious (private key held offline by Victorious, never committed)"
     }
   ],
   "plugins": [
@@ -20,7 +20,7 @@
       "description": "Sample entry: prints a greeting. For schema illustration only.",
       "license": "GPL-3.0-or-later",
       "sourceUrl": "https://github.com/Victorious93/VictorSuite/tree/main/docs/plugins",
-      "authors": ["Don Victor"],
+      "authors": ["Victorious"],
       "permissions": ["exec"],
       "versions": [
         {

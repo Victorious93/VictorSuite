@@ -46,6 +46,6 @@ Requires `com.termux.victor.permission.PLUGIN`.
 ## 5. Publishing
 1. Build the artifact and compute `sha256sum`.
 2. Open a PR adding your entry to `docs/plugins/catalog.json` (served at https://victorious93.github.io/VictorSuite/plugins/catalog.json).
-3. Don reviews it and signs it by hand with the offline project key. Only signed plugins are listed in the official catalog. Unsigned plugins can only be sideloaded (or served from a third-party catalog) and always show a full-screen **Unsigned** warning.
+3. Victorious reviews it and signs it by hand with the offline project key. Only signed plugins are listed in the official catalog. Unsigned plugins can only be sideloaded (or served from a third-party catalog) and always show a full-screen **Unsigned** warning.
    Third-party catalogs are allowed, but their keys are never trusted as official.
 4. Licensing: anything bundled into VictorSuite must be GPL-3.0-compatible. GPL-family plugins must link their source. The official catalog accepts free (OSI/FSF) licences only.

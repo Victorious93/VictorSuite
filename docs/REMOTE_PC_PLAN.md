@@ -1,6 +1,6 @@
 # Remote PC ("My PC") — plan
 
-> **Status: DESIGN ONLY (PR 1 of 9).** No app code. Do not merge without Don's approval.
+> **Status: DESIGN ONLY (PR 1 of 9).** No app code. Do not merge without Victorious's approval.
 > Shared wire formats and contracts: [`docs/specs/VICTORPC_PAIRING.md`](specs/VICTORPC_PAIRING.md) (frozen v1).
 > Related (additive, docs only): [`docs/VICTORLINUX_INTEGRATION_PLAN.md`](VICTORLINUX_INTEGRATION_PLAN.md) —
 > VictorLinux as an optional victorpc v1 host. Ubuntu PC pairing is unchanged.
@@ -33,17 +33,17 @@
 
 ## 0. Goal
 
-One tap from Don's phone (Moto G Play, Android 16) to his headless Ubuntu PC: a terminal or an SFTP
+One tap from Victorious's phone (Moto G Play, Android 16) to his headless Ubuntu PC: a terminal or an SFTP
 file browser, on the same Wi-Fi and remotely. VictorSuite owns the **My PC** screen and the PC setup
 script. Victorious File Manager (PC pane) and droidcommand-AI (hub tile) reuse the pairing through
 the shared spec.
 
-## 1. Decisions (Don, Nov 10, 2026)
+## 1. Decisions (Victorious, Nov 10, 2026)
 
 | Topic | Decision |
 |---|---|
-| Android on the PC | **Unknown (Don, Nov 10).** Waydroid and AVD emulator support are optional and **auto-detected** by the script. No ADB setup unless one is found. ADB only through an SSH local forward limited by `permitopen`; **no LAN listener** by default. |
-| PC OS | **Ubuntu 24.04 LTS is the primary target** (Don's PC; confirmed Nov 10). 24.04 uses `ssh.socket` activation by default: port/listen changes need a socket override, not just `sshd_config`. **22.04 LTS is best effort** (classic `ssh.service`), tested if time allows. |
+| Android on the PC | **Unknown (Victorious, Nov 10).** Waydroid and AVD emulator support are optional and **auto-detected** by the script. No ADB setup unless one is found. ADB only through an SSH local forward limited by `permitopen`; **no LAN listener** by default. |
+| PC OS | **Ubuntu 24.04 LTS is the primary target** (Victorious's PC; confirmed Nov 10). 24.04 uses `ssh.socket` activation by default: port/listen changes need a socket override, not just `sshd_config`. **22.04 LTS is best effort** (classic `ssh.service`), tested if time allows. |
 | Remote path | **Confirmed** default: VictorSuite's built-in userspace `tailscaled` (proxy `127.0.0.1:1055`). The official Tailscale app is also supported (auto-detected). **LAN must work with Tailscale off.** |
 | Connect UX | **Confirmed:** one tap, **no biometric prompt by default**. Biometric-bound key is an opt-in toggle. **Hard stop only on a host-key change** — no "accept anyway". |
 | Fleet keys | **Confirmed: one separate key per app.** VictorSuite enrolls consumer keys on the PC through `PcEnrollService`. The signing broker (VictorSuite signs for other apps) is **rejected for v1**. |
@@ -95,7 +95,7 @@ the shared spec.
 ## 4. Keys, SSH, terminal, SFTP
 
 - **Key:** Android Keystore EC P-256 → SSH `ecdsa-sha2-nistp256`, `SHA256withECDSA`, Keystore DER signature re-encoded as SSH `mpint r, mpint s`. API 23+ (matches minSdk). StrongBox tried first (API 28+), TEE fallback; `setUnlockedDeviceRequired(true)` where available.
-- **No biometric by default** (Don's decision). Opt-in toggle in My PC generates a new key with `setUserAuthenticationRequired(true)` and re-enrolls it.
+- **No biometric by default** (Victorious's decision). Opt-in toggle in My PC generates a new key with `setUserAuthenticationRequired(true)` and re-enrolls it.
 - **No Ed25519 in Keystore** on most devices (needs Android 13+ KeyMint support; Moto G Play **[unverified]**); ConnectBot also keeps Ed25519 software-only.
 - **JSch + non-exportable keys:** `PcSshIdentity` implements JSch's `Identity`; JSch hands it the data to sign and gets back the SSH signature, so the private key is never read. JVM tests check that JSch's own ECDSA verifier accepts the signatures. Not yet run with a Keystore key on a device.
 - **Terminal:** a Termux session runs real OpenSSH:
@@ -125,7 +125,7 @@ the shared spec.
 7. `--adb` (only if detected): Waydroid (`waydroid status`, container IP, default `192.168.240.112` **[unverified]**) or an AVD (`adb devices` on the PC). Adds `permitopen` for `:5555` and `:7007` to VictorSuite's key line only. No socat / LAN listener by default. Headless ADB authorization (pre-seeding `adb_keys` via `waydroid shell`) **[unverified]**.
 8. `--unpair victorpc:*:<app>` removes lines by comment. `--uninstall` removes the drop-in, avahi file and ufw rules (keeps openssh-server).
 
-## 7. Sequence (small PRs; each through CI; no version bump unless Don asks)
+## 7. Sequence (small PRs; each through CI; no version bump unless Victorious asks)
 
 | # | PR | Estimate |
 |---|---|---|
@@ -139,7 +139,7 @@ the shared spec.
 | 8 | `PcProfileProvider`, `PcEnrollService`, consent, `OPEN_PC` — unblocks File Manager and droidcommand-AI | 1.5–2 d |
 | 9 | ADB over SSH forward + `OPEN_PC mode=mirror` → internal scrcpy | 1 d |
 
-About 13–15 dev-days, plus Don's device tests after PRs 4, 6 and 8. The separate security fix (§9) is its own PR and can go before PR 2.
+About 13–15 dev-days, plus Victorious's device tests after PRs 4, 6 and 8. The separate security fix (§9) is its own PR and can go before PR 2.
 
 ## 8. Risks
 
@@ -148,10 +148,10 @@ About 13–15 dev-days, plus Don's device tests after PRs 4, 6 and 8. The separa
 - **Token replay / guessing:** single use, 10-minute expiry, 3 bad MACs, nonce-bound HMAC both ways, listener on LAN/tailnet IPs only; the 50-bit manual key works only online.
 - **Host-key pinning:** hard stop on change; reinstalling the PC means re-pairing.
 - **Keystore realities:** P-256 only; keys are device-bound (uninstall / clear data / reset → re-pair; keep console access). Biometric off by default trades protection for one-tap.
-- **ssh.socket on 24.04 (Don's PC):** a `Port` change in `sshd_config` is ignored under socket activation; the script must use a socket override.
+- **ssh.socket on 24.04 (Victorious's PC):** a `Port` change in `sshd_config` is ignored under socket activation; the script must use a socket override.
 - **Waydroid / AVD ADB:** not confirmed to exist; container IP varies; ADB authorization prompt needs a display; ADB is root-equivalent on the container → SSH forward only, `permitopen`-limited. scrcpy through the forward is **[unverified]**.
 - **Tailscale:** userspace `tailscaled` drains battery if left running (My PC stops what it started); the official app's VPN conflicts with other VPNs; default-Tailscale (non-headscale) login via `HeadscaleClickConfig` **[unverified]**. The loopback proxy is reachable by any local app, so it is not a fleet contract.
-- **Headless PC:** QR readable only via a terminal Don can see (SSH from another device) or the PNG; the manual code covers the rest. No avahi → subnet scan.
+- **Headless PC:** QR readable only via a terminal Victorious can see (SSH from another device) or the PNG; the manual code covers the rest. No avahi → subnet scan.
 - **Battery / background:** no persistent service; discovery, agent and listener run only while in use.
 - **Android 16 local-network permission:** expected not to apply at targetSdk 28 **[unverified]**.
 - **Consumer pins** were reported by the other apps' bots, not verified; a blank pin never authorizes. `ai.droidcommand.app.debug` is an open item (spec §8).

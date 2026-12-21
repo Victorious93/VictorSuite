@@ -53,9 +53,9 @@ class PairingCoreTest {
 
     @Test
     fun plusStaysPlusAndPercentEncodingIsDecoded() {
-        val uri = qr.replace("n=don-ubuntu", "n=Don%27s+PC%20%C3%A9").replace("h=192.168.1.42", "h=[fd00::1]")
+        val uri = qr.replace("n=don-ubuntu", "n=Victorious%27s+PC%20%C3%A9").replace("h=192.168.1.42", "h=[fd00::1]")
         val p = (parse("$uri&future=1") as PairingPayload.Result.Ok).payload
-        assertEquals("Don's+PC é", p.name)
+        assertEquals("Victorious's+PC é", p.name)
         assertEquals("[fd00::1]", p.hosts[0])
     }
 

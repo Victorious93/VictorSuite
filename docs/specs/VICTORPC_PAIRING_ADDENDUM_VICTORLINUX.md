@@ -9,10 +9,10 @@ Words: **MUST**, **MUST NOT**, **SHOULD** as in RFC 2119.
 VictorLinux facts below are **[reported]** by Chief of Staff from VictorLinux docs
 and have **not** been verified in this repository.
 
-The design discussion, Don's open questions, and UI notes live in
+The design discussion, Victorious's open questions, and UI notes live in
 [`docs/VICTORLINUX_INTEGRATION_PLAN.md`](../VICTORLINUX_INTEGRATION_PLAN.md).
 
-The six open questions in the plan were **resolved Nov 16, 2026**: Don chose
+The six open questions in the plan were **resolved Nov 16, 2026**: Victorious chose
 option A for all of them. This addendum is unchanged in its wire rules; only
 the question-5 pointer in §E is updated to record that decision.
 
@@ -46,7 +46,7 @@ Example (throwaway values, same vector host as frozen v1 §2, with the hint adde
 `u=victor`):
 
 ```
-victorpc://pair?v=1&id=7Q2M4KX9TB5N&n=don-victorlinux&u=victor&h=192.168.1.42,don-victorlinux.local&p=22&hk=ssh-ed25519:SHA256:gHC80Ray5GnftiotQW/JWkdaUZrT2zhJoAgvVkpna9w&pp=47022&t=AAECAwQFBgcICQoLDA0ODw&x=1762755600&cap=sftp&src=victorlinux
+victorpc://pair?v=1&id=7Q2M4KX9TB5N&n=victorious-linux&u=victor&h=192.168.1.42,victorious-linux.local&p=22&hk=ssh-ed25519:SHA256:gHC80Ray5GnftiotQW/JWkdaUZrT2zhJoAgvVkpna9w&pp=47022&t=AAECAwQFBgcICQoLDA0ODw&x=1762755600&cap=sftp&src=victorlinux
 ```
 
 `src` is a hint to opt into a later `/victor/health` probe. It is **not** identity
@@ -105,7 +105,7 @@ column; the label is VictorSuite-local until a later additive change is approved
 
 A Termux OpenAI-compatible client using model `victor-local` is a UI shortcut on a
 tagged profile only. It is not a v1 QR/provider field. Its base URL is not specified
-here because it is **[unverified]**. Don chose plan question 5 option A on
+here because it is **[unverified]**. Victorious chose plan question 5 option A on
 Nov 16, 2026: confirm the base URL against VictorLinux docs before any feature
 code; if VL documents one (for example a path on the `:8080` gateway), use that
 with the stored Bearer token; do not invent a path in frozen v1.

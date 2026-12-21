@@ -1,7 +1,7 @@
 # RustDesk-based custom-server remote desktop plugin — Design Plan (VictorSuite)
 
 **Status:** design only. No implementation code is in this PR. Nothing here is built or tested yet.
-**Owner:** Don Victor (GitHub [Victorious93](https://github.com/Victorious93)).
+**Owner:** Victorious (GitHub [Victorious93](https://github.com/Victorious93)).
 **Repo:** private `Victorious93/VictorSuite` (Termux fork, package `com.termux`, `targetSdk` **28**, GPLv3-only — see `LICENSE.md`).
 **Goal of this PR:** agree on scope, licensing, architecture, and build approach for a remote desktop tool based on RustDesk that can **only** talk to servers we host ourselves, before any code is written.
 
@@ -18,16 +18,16 @@ All upstream facts below were read from the upstream repositories on 2026-10-20 
 
 ## 0. What we are building (plain words)
 
-A remote desktop app for Don's own devices that:
+A remote desktop app for Victorious's own devices that:
 
 1. Is a **fork of RustDesk** (Flutter UI + Rust core).
-2. Has **no way to use RustDesk's public servers**. It connects only to a rendezvous (ID) server and relay server that Don hosts (`hbbs` / `hbbr` from `rustdesk-server`), using that server's public key.
+2. Has **no way to use RustDesk's public servers**. It connects only to a rendezvous (ID) server and relay server that Victorious hosts (`hbbs` / `hbbr` from `rustdesk-server`), using that server's public key.
 3. Carries its own name and icon (rebranded), so it is never confused with, or updated as, stock RustDesk.
 4. Is reachable from VictorSuite, but ships as a **separate companion APK** (recommendation, §4).
 
 Out of scope: RustDesk Server **Pro** features (custom client generator, web console, account login API on `21114`), iOS, and any change to how VictorSuite itself is licensed or signed.
 
-This is a tool for accessing devices Don owns or is authorized to administer. Upstream's README carries the same expectation in its [Misuse Disclaimer](https://github.com/rustdesk/rustdesk/blob/53996e3c404ea5083df0775057e4149e49102084/README.md).
+This is a tool for accessing devices Victorious owns or is authorized to administer. Upstream's README carries the same expectation in its [Misuse Disclaimer](https://github.com/rustdesk/rustdesk/blob/53996e3c404ea5083df0775057e4149e49102084/README.md).
 
 ---
 
@@ -71,7 +71,7 @@ The [client configuration docs](https://github.com/rustdesk/doc.rustdesk.com/blo
 
 Both the client and the OSS server are **GNU AGPL v3** (table above). VictorSuite itself is **GPLv3-only** (`LICENSE.md`). What that means for us:
 
-### 2.1 Obligations for the forked client (any APK we hand to anyone, including Don's own devices)
+### 2.1 Obligations for the forked client (any APK we hand to anyone, including Victorious's own devices)
 
 From the [AGPL-3.0 text](https://www.gnu.org/licenses/agpl-3.0.html):
 
@@ -83,7 +83,7 @@ From the [AGPL-3.0 text](https://www.gnu.org/licenses/agpl-3.0.html):
 | §10 | Recipients get the same AGPL rights downstream. |
 | §13 (remote network interaction) | If we **modify** a program and let others interact with it over a network, we must offer them its source. For the client this is covered by §6 source offers. For the server, the recommendation (§5) is to run **unmodified** upstream `hbbs`/`hbbr` releases, which keeps this simple; if we ever patch the server, the server must offer its source to users who connect to it. |
 
-The fork repo **may stay private** as long as everyone who receives an APK can get the matching source. If the APK is only ever installed on Don's own devices, Don is the only recipient. If it is ever shared with anyone else, they must get the source too.
+The fork repo **may stay private** as long as everyone who receives an APK can get the matching source. If the APK is only ever installed on Victorious's own devices, Victorious is the only recipient. If it is ever shared with anyone else, they must get the source too.
 
 ### 2.2 Why licensing pushes toward a separate APK
 
@@ -112,11 +112,11 @@ All of this is a **design**; exact patch lists come in the implementation PR.
 
 Goal: **there is no code path that reaches a RustDesk-operated server.**
 
-1. **Defaults:** replace `RENDEZVOUS_SERVERS` with an empty list (or Don's server only), and replace `RS_PUB_KEY` with Don's `hbbs` public key (`id_ed25519.pub`) or empty.
-2. **Build-time server baking:** set `PROD_RENDEZVOUS_SERVER` (and the key / relay) from build configuration at startup, so a freshly installed app is already pointed at Don's server with no manual setup. Values come from CI configuration (§6), not hand edits.
+1. **Defaults:** replace `RENDEZVOUS_SERVERS` with an empty list (or Victorious's server only), and replace `RS_PUB_KEY` with Victorious's `hbbs` public key (`id_ed25519.pub`) or empty.
+2. **Build-time server baking:** set `PROD_RENDEZVOUS_SERVER` (and the key / relay) from build configuration at startup, so a freshly installed app is already pointed at Victorious's server with no manual setup. Values come from CI configuration (§6), not hand edits.
 3. **API fallback:** change the `https://admin.rustdesk.com` fallback in `get_api_server_()` to "no API server". OSS `hbbs` has no account API (`21114` is Pro-only per the [self-host docs](https://github.com/rustdesk/doc.rustdesk.com/blob/56f9310ca2c91f8e94b6a460290d1e94f62e0482/content/self-host/_index.en.md)).
 4. **Guard:** before connecting, refuse any rendezvous, relay, or API host where `is_public()` is true, and refuse to connect at all when no server is configured. Show a clear "No server configured" message instead of falling back.
-5. **Settings UI:** keep the Network screen so Don can change servers, but validate input with the same guard. Option: lock the fields entirely (Q4).
+5. **Settings UI:** keep the Network screen so Victorious can change servers, but validate input with the same guard. Option: lock the fields entirely (Q4).
 6. **Update check:** off via rebranding (§1.3); confirm no other startup call goes to `*.rustdesk.com` by grepping the fork and by a network capture during testing (§7).
 7. **Server-side enforcement:** run `hbbs` with a key (its default loads or generates `id_ed25519`), and run `hbbr` with the **same non-empty key**. `hbbr`'s default key is empty, which accepts clients without a matching key ([environment-variables.md](https://github.com/rustdesk/rustdesk-server/blob/873230e35a8805de7fd057e7eb763c46f7a174ef/docs/environment-variables.md)).
 
@@ -150,7 +150,7 @@ Facts from the [self-host overview](https://github.com/rustdesk/doc.rustdesk.com
 - `-r` / `RELAY-SERVERS` tells `hbbs` where the relay lives; `ALWAYS_USE_RELAY=Y` disables direct connections.
 - The Docker guide warns that with WebSocket enabled, `X-Real-IP` / `X-Forwarded-For` are trusted unvalidated, so `21118`/`21119` should not be exposed directly.
 
-**Plan:** run **unmodified** upstream server releases (keeps AGPL §13 simple), on an always-on host Don controls (Q2), with key validation on both services (§3.2 step 7), `21118`/`21119` closed unless a WSS reverse proxy is added, and the data directory backed up (losing the key pair means re-provisioning every client).
+**Plan:** run **unmodified** upstream server releases (keeps AGPL §13 simple), on an always-on host Victorious controls (Q2), with key validation on both services (§3.2 step 7), `21118`/`21119` closed unless a WSS reverse proxy is added, and the data directory backed up (losing the key pair means re-provisioning every client).
 
 ---
 
@@ -169,7 +169,7 @@ Upstream's Android CI job is `build-rustdesk-android` in [`.github/workflows/flu
 1. New private repo, e.g. `Victorious93/<name>` (Q1), forked from `rustdesk/rustdesk`, plus a fork of `rustdesk/hbb_common` with `.gitmodules` repointed. The VictorSuite repo only gains the plugin manifest entry and docs.
 2. A trimmed workflow: `generate-bridge` + `build-rustdesk-android` for **arm64 only** at first; drop desktop/iOS jobs. Debug APK as a workflow artifact on every PR.
 3. Server address and public key come from **repository variables** (they are not secrets, but keeping them out of source avoids publishing infra hostnames in commit history). Nothing secret in the repo.
-4. Release signing: a new keystore stored only as CI secrets, **created and approved by Don** (per the standing rule on signing keys). Upstream's debug-sign shortcut is not used for releases.
+4. Release signing: a new keystore stored only as CI secrets, **created and approved by Victorious** (per the standing rule on signing keys). Upstream's debug-sign shortcut is not used for releases.
 5. Each release tag records the upstream commit it is based on, for the AGPL source offer (§2.1) and for rebasing.
 6. Upstream sync: periodic rebase onto upstream tags; the patch set stays small (§3).
 
@@ -179,7 +179,7 @@ The VictorSuite repo's own CI is unaffected.
 
 ## 7. Test plan (for the implementation PR)
 
-- Fresh install with no manual setup registers with Don's `hbbs` and gets an ID.
+- Fresh install with no manual setup registers with Victorious's `hbbs` and gets an ID.
 - Clearing the server fields shows "No server configured" and makes **no** connection attempt.
 - Entering `rs-ny.rustdesk.com` (or any `*.rustdesk.com`) is rejected.
 - Packet capture during install, startup, idle, and a session shows **no** DNS lookups or connections to `*.rustdesk.com`.
@@ -190,7 +190,7 @@ The VictorSuite repo's own CI is unaffected.
 
 ---
 
-## 8. Open questions for Don
+## 8. Open questions for Victorious
 
 | # | Question | Default if no answer |
 |---|---|---|
@@ -199,10 +199,10 @@ The VictorSuite repo's own CI is unaffected.
 | Q3 | Force relay only (`ALWAYS_USE_RELAY=Y`) or allow direct peer-to-peer? | Allow direct, relay as fallback (upstream default). |
 | Q4 | Can the user edit server settings in the app, or are they locked to the baked values? | Editable, but `*.rustdesk.com` rejected. |
 | Q5 | Add a "launch Android app" entry type to the plugin framework, or launch via a shell `am start` entry? | Small new entry type, reviewed in its own PR. |
-| Q6 | Release signing keystore: new dedicated key, or same publisher lineage as the suite? | Needs Don's approval; no key work until then. |
+| Q6 | Release signing keystore: new dedicated key, or same publisher lineage as the suite? | Needs Victorious's approval; no key work until then. |
 | Q7 | Confirm whether RustDesk has a trademark policy that affects a fork's name. | Full rebrand regardless (§2.3). |
 | Q8 | Desktop builds (Linux/Windows) of the fork too, or Android only? | Android arm64 first. |
-| Q9 | Will the APK ever go to anyone other than Don? (Changes who must get the source offer.) | Assume yes and ship the source link in About. |
+| Q9 | Will the APK ever go to anyone other than Victorious? (Changes who must get the source offer.) | Assume yes and ship the source link in About. |
 
 ---
 

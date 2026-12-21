@@ -71,10 +71,10 @@ Listening on:  192.168.1.42:47022, 100.101.7.12:47022  (expires 00:40 EST)
 
 - First group = profile id (12 chars), second = **manual key**: 10 base32 chars (50 bits).
 - Input is normalized: uppercase, remove `-` and spaces, map `0→O`, `1→I`, `8→B` before validation.
-- The phone finds the host via discovery (or Don types an IP), connects to the pairing port
+- The phone finds the host via discovery (or Victorious types an IP), connects to the pairing port
   (default 47022; the manual form accepts `host:port`), and runs §3 with the manual key.
 - In manual mode the phone does not know `hk` in advance: it learns it from the authenticated
-  response (§3) and MUST show it for Don to compare against the PC screen before saving.
+  response (§3) and MUST show it for Victorious to compare against the PC screen before saving.
 - The manual key is only usable online against the live listener (single use, 3 tries), which is
   why 50 bits is enough.
 
@@ -110,7 +110,7 @@ compare against K (QR) **or** K (manual). On success it appends exactly one line
 restrict,pty[,port-forwarding,permitopen="<container-ip>:5555",permitopen="<container-ip>:7007"] <pub> victorpc:<dev>:<app>
 ```
 
-The bracketed part is present only when the script detected Waydroid/AVD and Don enabled ADB
+The bracketed part is present only when the script detected Waydroid/AVD and Victorious enabled ADB
 (plan §5). An existing line with the same comment is replaced, not duplicated.
 
 **Response (PC → phone):**
@@ -244,7 +244,7 @@ Consumer keys get plain `restrict` (SFTP and a shell work; no forwarding).
 |---|---|
 | `bad_request` | missing/invalid field or `v` |
 | `not_allowed` | caller failed the pin check (§8) |
-| `consent_required` | pinned, but Don has not approved this app (start §7 consent) |
+| `consent_required` | pinned, but Victorious has not approved this app (start §7 consent) |
 | `unknown_profile` | no such `profile_id` |
 | `bad_key` | key type not allowed or blob invalid |
 | `unreachable` | no host in `hosts` answered |
@@ -272,7 +272,7 @@ Rate limit: 5 requests per caller per minute. Every request is written to the My
 - Caller identity: use `startActivityForResult` (or an `ActivityResultLauncher`) so
   VictorSuite can read `getCallingPackage()`. VictorSuite re-checks the pin **and** consent on every
   launch. If there is no calling package (plain `startActivity`), VictorSuite shows its own
-  "Open <name> (<mode>)?" confirm screen and only continues on Don's tap.
+  "Open <name> (<mode>)?" confirm screen and only continues on Victorious's tap.
 - Result: `RESULT_OK` once the terminal session / SFTP browser is open in VictorSuite (the user is
   now in VictorSuite). `RESULT_CANCELED` with String extra `error` ∈ `bad_request`,
   `not_allowed`, `consent_required`, `unknown_profile`, `unsupported_mode`, `unreachable`,

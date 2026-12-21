@@ -114,7 +114,7 @@ sync_context
 ROADMAP="$FLEET_DIR/ROADMAP.md"
 BODY="# VictorSuite agent rules (short by design)
 - Shared fleet context: $ROADMAP (read-only; status/planning, not install truth). Read it only when the task concerns the fleet.
-- Phone control: use \`vsphone\`. Risky actions need Don's typed confirmation; never try to bypass the gate.
+- Phone control: use \`vsphone\`. Risky actions need Victorious's typed confirmation; never try to bypass the gate.
 - Before pasting long logs into the conversation, pipe them through \`vstoken trunc\`.
 - Never print, log or commit secrets. Keys live in ~/.config/victorsuite/ai-agents/keys (mode 600).
 - Be terse."

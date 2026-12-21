@@ -1,7 +1,7 @@
 # VictorSuite Plugin System — Design (no code yet)
 
 **Status:** DESIGN ONLY. Decisions recorded Oct 27, 2026 (§13). No code changes in this PR.
-**Owner:** Don Victor ([Victorious93](https://github.com/Victorious93)).
+**Owner:** Victorious ([Victorious93](https://github.com/Victorious93)).
 **Context:** VictorSuite is a GPLv3 Termux fork. `applicationId` stays `com.termux`. Kotlin/Java code moves from `com.termux.zerocore` to `com.termux.victor` in PR #71. This design uses the new package names and assumes #71 lands first.
 
 Related: `PLUGINS.md` (the current framework), `docs/HAK5_COMPANION_PLAN.md` (the approval-gate pattern), `docs/SUITE_PLAN.md` (the two-APK suite), and the author guide `docs/PLUGIN_API.md`.
@@ -30,8 +30,8 @@ Recent history to respect: #62 reverted the application ID change (stay `com.ter
 ## 2. Goals and non-goals
 
 Goals:
-- A small, reviewable way to publish and install add-ons from a catalog Don controls.
-- Integrity from a sha256 for every artifact. Authenticity from a signature by Don's offline key. Only signed plugins appear in the official catalog.
+- A small, reviewable way to publish and install add-ons from a catalog Victorious controls.
+- Integrity from a sha256 for every artifact. Authenticity from a signature by Victorious's offline key. Only signed plugins appear in the official catalog.
 - Keep the existing gates (authorized use, the enable step, the audit log) and add a confirmation for destructive actions.
 
 Non-goals:
@@ -58,8 +58,8 @@ During install, the catalog entry and the embedded `plugin.json` must agree on `
 - **Format:** see `docs/plugins/catalog.json`. Top level: `schemaVersion` (an integer, currently 1), `generatedAt`, `catalogId`, `signingKeys[]` (public keys only), and `plugins[]`. Each plugin has a `versions[]` list. Each version has `artifacts[]`, and each artifact has `url`, `sha256` (**required**), `size`, `abi`, and optionally `signature`.
 - **schemaVersion rules:** the app refuses any catalog with a `schemaVersion` higher than it supports and shows "Update VictorSuite to read this catalog." Unknown fields are ignored. A breaking change bumps the major integer.
 - **Signatures (required for the official catalog):** Ed25519 (minisign-compatible) over the raw artifact bytes, plus an optional detached signature over `catalog.json` itself (`catalog.json.minisig`).
-  - **Don holds the private key** offline, on his own machine or in a password manager. Don signs by hand. It is **never committed**, **never stored in CI** (no CI secret, no auto-signing), and never placed on the box.
-  - **Backup and rotation:** Don keeps an encrypted offline backup of the private key (e.g. password manager plus an offline copy). If the key is lost or compromised, Don generates a new keypair, commits the new public key to `docs/plugins/keys/`, pins it in the next app release (old key kept pinned for one release during rotation only if not compromised; a compromised key is unpinned immediately), and re-signs the current catalog artifacts.
+  - **Victorious holds the private key** offline, on his own machine or in a password manager. Victorious signs by hand. It is **never committed**, **never stored in CI** (no CI secret, no auto-signing), and never placed on the box.
+  - **Backup and rotation:** Victorious keeps an encrypted offline backup of the private key (e.g. password manager plus an offline copy). If the key is lost or compromised, Victorious generates a new keypair, commits the new public key to `docs/plugins/keys/`, pins it in the next app release (old key kept pinned for one release during rotation only if not compromised; a compromised key is unpinned immediately), and re-signs the current catalog artifacts.
   - Only the **public** key is committed, in `docs/plugins/keys/` and also pinned in the app at build time. A catalog cannot add a trusted key by itself: a key listed in `signingKeys` is trusted only if it matches a pinned key.
 - **Verification order:** download → check size → **sha256 must match, or abort** → if a signature is present, verify it against the pinned keys, and a bad signature means abort (a bad signature is worse than none) → if there is no signature, mark the plugin **unsigned**. Unsigned artifacts are rejected from the official catalog; they can only be sideloaded or come from a third-party catalog.
 - **Third-party catalogs:** users may add other catalog URLs after a warning dialog. Keys listed by a third-party catalog are **never** trusted as official; its plugins are always treated as unsigned/third-party and get the full unsigned warning and badge.
@@ -139,16 +139,16 @@ Aliases: for **two releases** (or until Phase 4), VictorSuite sends both the new
 | 0 | this PR | Design docs, example catalog. No code. |
 | 1 | `feat/plugin-catalog-model` | Catalog/manifest data classes, `schemaVersion` handling, sha256 verification, JVM unit tests, `VsLinks.PLUGIN_CATALOG`. No UI changes. |
 | 2 | `feat/plugin-install-flow` | Download, staging, install, update, uninstall, unsigned warning UI, generalised `ActionConfirm`, permission review screen. |
-| 3 | `feat/plugin-signatures` | Ed25519 verification, pinned public key, `docs/plugins/keys/`, `scripts/sign-plugin` for Don to run locally (it reads the key from his machine and never from the repo). |
+| 3 | `feat/plugin-signatures` | Ed25519 verification, pinned public key, `docs/plugins/keys/`, `scripts/sign-plugin` for Victorious to run locally (it reads the key from his machine and never from the repo). |
 | 4 | `feat/plugin-intents` | `com.termux.victor.action.*`, permission, legacy aliases, migrate RunWindowActivity, **remove `apk/utermux_file_plug.ip` and all references** (`VsInstallActivity`, docs), pointing users to VictorFiles. |
 | 5 | `feat/companion-apk` | APK type, signing-cert pinning, first companion. |
 | 6 | cleanup | Remove the legacy feed and the aliases after two releases. Update PLUGINS.md and CLAUDE.md. |
 
-Every PR: CI build plus unit tests, a draft until Don reviews it, no secrets.
+Every PR: CI build plus unit tests, a draft until Victorious reviews it, no secrets.
 
 ## 13. Decisions (Oct 27, 2026)
 
-1. **Signing key custody:** offline only. Don signs by hand; the private key is never in CI or the repo. Backup and rotation as in §5.
+1. **Signing key custody:** offline only. Victorious signs by hand; the private key is never in CI or the repo. Backup and rotation as in §5.
 2. **Unsigned plugins:** sideload only (or third-party catalogs, see 3). Never in the official catalog. Sideloads always show the full-screen unsigned warning.
 3. **Third-party catalogs:** allowed, with a warning when added. Their keys are never trusted as official; their plugins are treated as unsigned/third-party.
 4. **Licence policy (decided default):** free (OSI/FSF) licences only in the official catalog; GPL-family needs `sourceUrl`.

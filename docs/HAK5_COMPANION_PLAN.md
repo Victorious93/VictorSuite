@@ -1,7 +1,7 @@
 # Hak5 Device Companion — Design Plan (VictorSuite)
 
-**Status:** implementation underway. Phase 1 shipped (PR #22, branch `feature/hak5-companion-phase1`). Phase 2 shipped (branch `feature/hak5-companion-phase2`; see `docs/HAK5_COMPANION_PHASE2.md`). Originally revised 2026-10-15 after Don's review (see Decisions); phase-status updated 2026-10-17. **2026-12-18: D4 moves every Hak5 device into VictorSuite** (supersedes D3); new phases H1–H5 in §2.0.  
-**Owner:** Don Victor (GitHub [Victorious93](https://github.com/Victorious93)).  
+**Status:** implementation underway. Phase 1 shipped (PR #22, branch `feature/hak5-companion-phase1`). Phase 2 shipped (branch `feature/hak5-companion-phase2`; see `docs/HAK5_COMPANION_PHASE2.md`). Originally revised 2026-10-15 after Victorious's review (see Decisions); phase-status updated 2026-10-17. **2026-12-18: D4 moves every Hak5 device into VictorSuite** (supersedes D3); new phases H1–H5 in §2.0.  
+**Owner:** Victorious (GitHub [Victorious93](https://github.com/Victorious93)).  
 **Repo:** private `Victorious93/VictorSuite` (Termux fork, package `com.termux`, `targetSdk` **28**).  
 **Goal of this PR:** agree on scope, architecture, and safety before any feature code is written.
 
@@ -9,7 +9,7 @@
 
 ## 0. What we are building (plain words)
 
-A **companion** inside VictorSuite that helps Don work with the Hak5 devices he owns (or is authorized to test). The original two are below; D4 adds the **LAN Turtle** and **Packet Squirrel Mark II** (§2.0):
+A **companion** inside VictorSuite that helps Victorious work with the Hak5 devices he owns (or is authorized to test). The original two are below; D4 adds the **LAN Turtle** and **Packet Squirrel Mark II** (§2.0):
 
 1. **WiFi Pineapple Tetra** — a real network appliance with a web UI and a programmable JSON API. **VictorSuite** discovers it over Wi-Fi/LAN, authenticates, shows status, lists and runs modules/scripts, and keeps a command log.
 2. **Plunder Bug** — a **passive** USB-C Ethernet tap with **no control API**. The companion role is **capture control** (start/stop `tcpdump` / pcap on the host that sees the tap interface) and **pcap viewing**, **not** remote command-and-control of the Bug itself. **This work lives in VictorSuite** (D4, which replaces the earlier RootForge split in D3).
@@ -25,7 +25,7 @@ Related existing pieces in this repo (reuse, do not reinvent):
 
 ---
 
-## Decisions (locked by Don 2026-10-15)
+## Decisions (locked by Victorious 2026-10-15)
 
 | # | Decision | Effect on this plan |
 |---|---|---|
@@ -83,7 +83,7 @@ Sources (public Hak5 docs; do not invent beyond these):
 1. Discover reachability of `http://172.16.42.1:1471/` (and allow manual IP override).
 2. Store an **API token** (and optionally SSH credentials) in encrypted prefs — same pattern as `PluginConfigStore` / `EncryptedSharedPreferences`.
 3. Speak the POST `/api/` JSON protocol via OkHttp.
-4. Treat **module names and action names for “status”, “list modules”, “run script” as firmware-specific.** Many useful actions are **not** listed in the short public intro pages. **Do not invent endpoint names.** Because the companion supports every Tetra firmware (D1), it ships a list of *candidate* `(module|system, action)` pairs and **confirms each one at runtime against the connected device** before showing it in the UI. During development, candidates are checked against real firmware builds (Don's unit first, then others) and stay marked **“to be confirmed against a real device/firmware version”** until they are.
+4. Treat **module names and action names for “status”, “list modules”, “run script” as firmware-specific.** Many useful actions are **not** listed in the short public intro pages. **Do not invent endpoint names.** Because the companion supports every Tetra firmware (D1), it ships a list of *candidate* `(module|system, action)` pairs and **confirms each one at runtime against the connected device** before showing it in the UI. During development, candidates are checked against real firmware builds (Victorious's unit first, then others) and stay marked **“to be confirmed against a real device/firmware version”** until they are.
 
 **SSH (secondary path).** SSH is useful for status scripts, package ops, or when the web API is insufficient. Exact shell layout, host key, and default credentials are **not** assumed here — confirm on device. Prefer key-based auth stored in encrypted prefs; never hardcode passwords in the APK.
 
@@ -112,7 +112,7 @@ Source: [About Mode Switching](https://documentation.hak5.org/plunder-bug/active
 
 **Where it lives (D4).** Plunder Bug support is built in **VictorSuite** (phases H2 and H3 in §2.0). *Earlier text placed it in RootForge under D3; that split is superseded.* The Bug needs no USB permission prompt of its own when the kernel's ASIX driver claims it: it appears as a network interface, and capture is a root `tcpdump` on that interface. A userspace ASIX driver over the USB host API is a later fallback for phones whose kernel lacks the driver.
 
-**Android caveat (still applies).** USB host Ethernet plus `tcpdump` on Android is **harder** than on a laptop. It depends on kernel support, USB host permission, whether the ASIX driver is present, and whether capture needs root. H3 must be validated on Don's phone. If the phone cannot claim the NIC, VictorSuite falls back to "guide the user / drive capture on a linked Linux host" instead of pretending capture works.
+**Android caveat (still applies).** USB host Ethernet plus `tcpdump` on Android is **harder** than on a laptop. It depends on kernel support, USB host permission, whether the ASIX driver is present, and whether capture needs root. H3 must be validated on Victorious's phone. If the phone cannot claim the NIC, VictorSuite falls back to "guide the user / drive capture on a linked Linux host" instead of pretending capture works.
 
 ---
 
@@ -179,7 +179,7 @@ Device defaults are the vendor's documented addresses and stay user-editable. No
 
 **How it’s tested:**
 
-- Mock server fixtures replaying real captured JSON from Don’s Tetra (golden files in `docs/` or test assets — no secrets).
+- Mock server fixtures replaying real captured JSON from Victorious's Tetra (golden files in `docs/` or test assets — no secrets).
 - Manual matrix: valid token, invalid token, offline, module missing.
 - Audit log survives process death; exportable for review.
 
@@ -210,7 +210,7 @@ Device defaults are the vendor's documented addresses and stay user-editable. No
 
 ### Later enhancement — USB tether to the Pineapple (deferred, per D2)
 
-Not scheduled. If Don wants it later, it is built in **VictorSuite** (D4). It must first be checked on the real Tetra that USB tether gives a usable management interface on Android. VictorSuite would keep talking HTTP to whatever address the tether exposes.
+Not scheduled. If Victorious wants it later, it is built in **VictorSuite** (D4). It must first be checked on the real Tetra that USB tether gives a usable management interface on Android. VictorSuite would keep talking HTTP to whatever address the tether exposes.
 
 ---
 
@@ -253,7 +253,7 @@ Not scheduled. If Don wants it later, it is built in **VictorSuite** (D4). It mu
 
 - Needs Android UI, encrypted prefs, and OkHttp without fighting Termux `$PREFIX` packaging.
 - Can still shell out to Termux for an optional SSH client via existing process APIs or `RUN_COMMAND`.
-- Keeps the authorized-use gate next to the plugin gate Don already has.
+- Keeps the authorized-use gate next to the plugin gate Victorious already has.
 
 **Secondary (optional later):** a Termux-side `hak5-companion` script package for power users who prefer CLI — driven by the app or standalone. Not required for Phase 1.
 
@@ -317,7 +317,7 @@ Implementation note: module/action names must be validated at runtime against th
 
 ## 4. Safety and ethics (prominent)
 
-**Authorized use only.** This companion is for networks and devices Don owns or has **written permission** to test. Unauthorized interception or offensive wireless activity is illegal and out of scope.
+**Authorized use only.** This companion is for networks and devices Victorious owns or has **written permission** to test. Unauthorized interception or offensive wireless activity is illegal and out of scope.
 
 **Required product rules:**
 
@@ -332,7 +332,7 @@ If a future PR tries to add auto-run offense, it should be rejected against this
 
 ---
 
-## 5. Open questions for Don
+## 5. Open questions for Victorious
 
 Answered on 2026-10-15 and moved to **Decisions**: hardware (Tetra), firmware (support all Tetra firmware versions, detect at runtime), Phase 1 connectivity (Wi-Fi/LAN only), app split (VictorSuite = Pineapple HTTP, RootForge = USB/Plunder Bug).
 
@@ -357,7 +357,7 @@ Still open:
 | POST `/api/` with `system`/`module` + `action` | Verified in Hak5 NANO/TETRA docs |
 | `apiToken` in JSON body | Verified; tokens created via API Tokens module; none shipped by default |
 | Specific module/action names for “list modules”, “run script X” | **Unconfirmed**; confirmed per device at runtime, never invented or hardcoded blindly |
-| Hardware is a Tetra | **Confirmed by Don** (D1) |
+| Hardware is a Tetra | **Confirmed by Victorious** (D1) |
 | Firmware version | **Not pinned by design**: all Tetra firmware supported, detected at runtime (D1, §3.5) |
 | Which API action / file reports the firmware version | **To be confirmed against real firmware builds** |
 | Mark 7 API | Different; **out of scope** |
@@ -373,7 +373,7 @@ Still open:
 
 - Any Java/Kotlin feature implementation, layouts, or Gradle dependency bumps beyond what already exists.
 - Bundling Hak5 firmware, modules, or attack scripts.
-- Support for unrelated Hak5 products (Key Croc, Rubber Ducky, etc.) unless Don expands scope later.
+- Support for unrelated Hak5 products (Key Croc, Rubber Ducky, etc.) unless Victorious expands scope later.
 - Merging this branch — review only.
 
 ---
@@ -381,7 +381,7 @@ Still open:
 ## 8. Suggested acceptance criteria for a future implementation PR
 
 - [ ] Authorized-use gate blocks all companion actions until acknowledged.
-- [ ] Pineapple reachability + token auth work against Don’s real Tetra (or documented mock).
+- [ ] Pineapple reachability + token auth work against Victorious's real Tetra (or documented mock).
 - [ ] Firmware is detected on connect; only actions confirmed on the running firmware are exposed; unknown firmware degrades to limited mode without crashing.
 - [ ] Every invasive action requires a separate confirm; none auto-fire.
 - [ ] Audit log records actions with redacted secrets.

@@ -73,7 +73,7 @@ Confidence labels: **[Certain]** = checked directly against the linked source on
   [Codex AGENTS.md](https://github.com/openai/codex/blob/main/docs/config.md)).
   [Guessing] Copilot CLI reads `~/.copilot/copilot-instructions.md`. If it doesn't, put the same text in
   the repo's `.github/copilot-instructions.md`.
-- The ROADMAP's own "auto-merge when CI green" policy does **not** apply to this pack's PRs. Don asked
+- The ROADMAP's own "auto-merge when CI green" policy does **not** apply to this pack's PRs. Victorious asked
   for manual review.
 
 ## 4. vsphone: phone-control bridge

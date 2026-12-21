@@ -1,7 +1,7 @@
 # VictorLinux integration — plan
 
 > **Status: DESIGN ONLY.** No app code, no version bump, no pairing-protocol change.
-> Do not merge without Don's approval.
+> Do not merge without Victorious's approval.
 >
 > Written Nov 16, 2026 against `main` @ `40b2609` (v0.118.3.64). Recent main includes
 > Remote PC plan + frozen victorpc v1 (#99), the quick-SSH security fix (#101, plus lint
@@ -9,7 +9,7 @@
 > **not** on main yet; this plan does not depend on them landing first, but the features
 > it describes would ship after (or with) that series.
 >
-> **Decisions (Nov 16, 2026):** Don chose **option A** for all six open questions in
+> **Decisions (Nov 16, 2026):** Victorious chose **option A** for all six open questions in
 > §9. Those questions are marked resolved below. This file was updated after #107
 > landed on `main` (`b836e21`; `main` is now `9138004` including #108). The frozen
 > v1 spec is unchanged.
@@ -81,7 +81,7 @@ and runs the §3 enrollment transcript.
 |---|---|---|
 | `v` | `1` | Unchanged. |
 | `id` | 12-char profile id from the VL-side setup | Same generator rules. |
-| `n` | Display name (hostname or a name Don chooses) | Not a type tag; do not overload `n` with "VictorLinux". |
+| `n` | Display name (hostname or a name Victorious chooses) | Not a type tag; do not overload `n` with "VictorLinux". |
 | `u` | **`victor`** | Fits the existing POSIX name rule. The VL-side setup SHOULD refuse to emit a QR with any other user. |
 | `h` | The address(es) SSH already binds to, preferred order (LAN first, then tailnet if present) | Hints only; identity is still `hk`. MUST NOT list addresses SSH does not listen on. MUST NOT imply a bind to `0.0.0.0` / `::`. |
 | `p` | sshd port (normally 22) | Unchanged. |
@@ -104,7 +104,7 @@ equivalent — question 1) MUST map as follows:
 
 | Ubuntu script step | VictorLinux mapping |
 |---|---|
-| Install / enable OpenSSH | SSH already exists but is **off by default**. The setup MUST NOT enable SSH or widen its bind as a side effect of "just print a QR". Recommended: refuse to pair until Don has already enabled SSH on a chosen address, or enable it only on that already-chosen address after an explicit confirmation. |
+| Install / enable OpenSSH | SSH already exists but is **off by default**. The setup MUST NOT enable SSH or widen its bind as a side effect of "just print a QR". Recommended: refuse to pair until Victorious has already enabled SSH on a chosen address, or enable it only on that already-chosen address after an explicit confirmation. |
 | Bind / listen address | MUST keep the user-picked address. NEVER bind SSH or the pairing listener to `0.0.0.0` / `::`. The listener binds only the addresses listed in `h`. |
 | `PasswordAuthentication no` | Already key-only **[reported]**. Do not turn password auth on. Do not loosen existing hardening. |
 | `AllowUsers victor` | Already set **[reported]**. Keep it. QR `u` is `victor`. |
@@ -177,7 +177,7 @@ gateway; treat it like SSH — never expose it to the internet.
 - The HTTP client MUST redact `Authorization` and the token from every log, crash
   report, and error message.
 
-**How Don first provides the token (recommended, question 2):** after a successful
+**How Victorious first provides the token (recommended, question 2):** after a successful
 SSH pair (host key already pinned), offer an optional step: paste the gateway token
 once, or fetch it over that pinned SSH session from a path VictorLinux documents.
 Skipping the step is fine: SSH/SFTP still work, the tag stays off, the inference
@@ -237,7 +237,7 @@ All of frozen v1 §10 still applies. In addition:
 - Do not enable or rebind VictorLinux SSH except as §4.2 allows.
 - Do not expose SSH, the pairing port, or `:8080` to the internet.
 - Host-key change remains a hard stop with no override; fix is re-pair.
-- Feature code (later PRs) MUST NOT ship until Don approves it, and MUST NOT merge
+- Feature code (later PRs) MUST NOT ship until Victorious approves it, and MUST NOT merge
   without a later yes.
 
 ## 8. Risks
@@ -259,9 +259,9 @@ All of frozen v1 §10 still applies. In addition:
 - **Standalone broken by accident:** a failed health check MUST NOT block SSH; a
   missing VictorSuite MUST NOT break VL.
 
-## 9. Open questions for Don (resolved)
+## 9. Open questions for Victorious (resolved)
 
-**Resolved Nov 16, 2026:** Don chose **option A** for all six questions. The
+**Resolved Nov 16, 2026:** Victorious chose **option A** for all six questions. The
 original wording is kept for the record; each chosen option is marked
 **Chosen**. First option was the recommendation in every case.
 
@@ -304,7 +304,7 @@ First option is the recommendation.
      documents a base URL (for example a path on the `:8080` gateway), use that with
      the stored Bearer token. Do not invent a path in frozen v1.
    - **B:** Hard-code a guessed path in the design now (risky; the path is unverified).
-   - **C:** The shortcut only opens a Termux shell with a placeholder command Don can
+   - **C:** The shortcut only opens a Termux shell with a placeholder command Victorious can
      edit.
 
 6. **Should File Manager or DroidCommand see the tag through `PcProfileProvider`?**
@@ -334,7 +334,7 @@ Reuse `FleetThemeApplier` on My PC when that screen exists (Remote PC plan §3).
 
 ## 11. Suggested later work (not in this PR)
 
-Docs only today. Don approved the recommendations (option A for Q1–Q6) on
+Docs only today. Victorious approved the recommendations (option A for Q1–Q6) on
 Nov 16, 2026. Later PRs (each their own review, no merge without a later yes)
 would be:
 
