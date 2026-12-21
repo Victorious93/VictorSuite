@@ -134,6 +134,47 @@
             android:orientation="vertical"
             android:paddingBottom="8dp" />
 
+        <!-- LAN Turtle status over SSH (plan H4), read-only -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hak5_turtle_section"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:paddingTop="8dp" />
+
+        <EditText
+            android:id="@+id/hak5_turtle_host"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hak5_turtle_host_hint"
+            android:inputType="text"
+            android:importantForAutofill="no" />
+
+        <EditText
+            android:id="@+id/hak5_turtle_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hak5_turtle_password_hint"
+            android:inputType="textPassword"
+            android:importantForAutofill="no" />
+
+        <Button
+            android:id="@+id/hak5_turtle_read"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/hak5_turtle_read" />
+
+        <TextView
+            android:id="@+id/hak5_turtle_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hak5_turtle_hint"
+            android:textIsSelectable="true"
+            android:typeface="monospace"
+            android:textSize="11sp"
+            android:paddingBottom="8dp" />
+
         <!-- Connection settings -->
         <TextView
             android:layout_width="match_parent"
