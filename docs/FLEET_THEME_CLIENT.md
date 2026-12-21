@@ -52,6 +52,6 @@ Any failure, including a `SecurityException` from the provider, means the built-
 
 ## Prerequisite on VictorLaunch
 
-`com.termux` is **not** in the spec's "Pinned theme consumers" table, so until Don adds
+`com.termux` is **not** in the spec's "Pinned theme consumers" table, so until Victorious adds
 VictorSuite's package + cert to `FleetThemeConsumers` (or uses *Trust installed fleet share apps*),
 the provider answers with `SecurityException` and VictorSuite keeps its built-in theme.

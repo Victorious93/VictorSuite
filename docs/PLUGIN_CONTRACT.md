@@ -78,7 +78,7 @@ and `type: "apk"` catalog installs.
 | If missing | dialog → `VsLinks.VICTORDRAX_RELEASES` (`https://github.com/Victorious93/victordrax/releases`, placeholder: repo is private and has no release yet) |
 
 It is not in `docs/plugins/catalog.json`: catalog entries need a published artifact with a real
-`sha256`, and the official catalog lists only plugins signed with Don's key. Add it once a release exists.
+`sha256`, and the official catalog lists only plugins signed with Victorious's key. Add it once a release exists.
 
 ## 9. VictorDrax → VictorSuite: open a terminal session with a command (`RUN_COMMAND`)
 

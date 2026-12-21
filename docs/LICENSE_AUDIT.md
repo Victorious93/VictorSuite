@@ -66,7 +66,7 @@ we have to be able to give out the corresponding source for every GPL object cod
   `utils.SaveData` (prefs), `com.blockchain.ub` `BaseDialogDown`/`BaseDialogCentre` (dialog base classes, 15),
   `BaseHttpUtils`/`HttpResponseListenerBase` (7), `ScanActivity`, `BaseThemeActivity`, `BaseActivity`,
   `StatusBarCompat`, `ListBaseAdapter`/`ViewHolder`, `XHApplication`, and two resources. The city picker and the fingerprint (`zw`) code look unused.
-- **Options for Don:**
+- **Options for Victorious:**
   1. *Vendor and adapt* the `new_ZeroTermux/xh_lib` source as a module, adding the `com.blockchain.ub` classes back (or
      changing imports to the new packages). It is GPL-3.0 through ZeroTermux, so this fixes compliance quickly, but the provenance is still second-hand.
   2. *Rewrite into VictorSuite* (recommended long-term): a small owned `com.termux.victor.util` with the few helpers
@@ -91,11 +91,11 @@ Checked 2026-12-16 while planning to rebuild it from Victorious93/VictorX11 sour
   drawer, `TermuxActivity` and `TermuxActivityRootView` rely on. Replacing it means porting VictorSuite's X11
   integration to upstream's activity-based design (and building the native X server, with its freedesktop
   submodules, in CI). That is a feature port, not a rebuild.
-- **Options for Don:** (1) find or request the modified source from the ZeroTermux author and vendor it as a
+- **Options for Victorious:** (1) find or request the modified source from the ZeroTermux author and vendor it as a
   module; (2) port VictorSuite to upstream termux-x11 built from VictorX11 (larger; changes how X11 shows in
   the app); (3) keep the prebuilt and record it as an open item (current state).
 
-## Decisions for Don
+## Decisions for Victorious
 
 1. xh_lib: option 1 (vendor), 2 (rewrite) or 3 (ask upstream).
 2. ~~z_file: approve vendoring `new_ZeroTermux/z_file` as a module.~~ Done.
