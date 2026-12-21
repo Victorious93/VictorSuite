@@ -93,7 +93,7 @@ object Hak5DeviceRegistry {
             defaultHost = "172.16.84.1",
             defaultPort = 22,
             phase = "H4",
-            status = Hak5DeviceStatus.PLANNED,
+            status = Hak5DeviceStatus.AVAILABLE,
             role = "Read status and module list over SSH, read-only first.",
             canTransmit = true
         ),
