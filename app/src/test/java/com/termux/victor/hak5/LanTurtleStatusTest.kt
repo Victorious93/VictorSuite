@@ -57,4 +57,21 @@ class LanTurtleStatusTest {
         val big = ByteArray(LanTurtleStatus.MAX_OUTPUT_BYTES + 100) { 'x'.code.toByte() }
         assertEquals(LanTurtleStatus.MAX_OUTPUT_BYTES, LanTurtleStatus.clean(big).length)
     }
+
+    @Test
+    fun packetSquirrelCommandsAreReadOnly() {
+        assertTrue(LanTurtleStatus.PACKET_SQUIRREL_COMMANDS.isNotEmpty())
+        LanTurtleStatus.PACKET_SQUIRREL_COMMANDS.forEach { assertFalse(it.shell, LanTurtleStatus.looksLikeWrite(it.shell)) }
+    }
+
+    @Test
+    fun packetSquirrelWebUrl() {
+        assertEquals("http://172.16.32.1:1471/", LanTurtleStatus.webUrl("172.16.32.1"))
+        assertEquals("http://[fe80::1]:1471/", LanTurtleStatus.webUrl("fe80::1"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun webUrlRejectsInjectedHost() {
+        LanTurtleStatus.webUrl("172.16.32.1/evil?x=")
+    }
 }

@@ -55,7 +55,28 @@ class Hak5CompanionActivity : AppCompatActivity() {
     private lateinit var turtlePassword: EditText
     private lateinit var turtleRead: Button
     private lateinit var turtleResult: TextView
-    private val turtlePins by lazy { getSharedPreferences("victorsuite_hak5_pins", MODE_PRIVATE) }
+    private lateinit var squirrelHost: EditText
+    private lateinit var squirrelPassword: EditText
+    private lateinit var squirrelRead: Button
+    private lateinit var squirrelWeb: Button
+    private lateinit var squirrelResult: TextView
+    private val sshPins by lazy { getSharedPreferences("victorsuite_hak5_pins", MODE_PRIVATE) }
+
+    /** One read-only SSH status panel (LAN Turtle H4, Packet Squirrel H5). */
+    private class SshPanel(
+        val deviceId: String,
+        val pinPrefix: String,
+        val auditTag: String,
+        val commands: List<LanTurtleStatus.Command>,
+        val showModules: Boolean,
+        val host: EditText,
+        val password: EditText,
+        val read: Button,
+        val result: TextView,
+    )
+
+    private lateinit var turtlePanel: SshPanel
+    private lateinit var squirrelPanel: SshPanel
     private var captureIface: String? = null
     private val capturesDir by lazy { File(TermuxConstants.TERMUX_HOME_DIR_PATH, "captures") }
     private val capture by lazy {
@@ -159,6 +180,19 @@ class Hak5CompanionActivity : AppCompatActivity() {
         turtlePassword = findViewById(R.id.hak5_turtle_password)
         turtleRead = findViewById(R.id.hak5_turtle_read)
         turtleResult = findViewById(R.id.hak5_turtle_result)
+        squirrelHost = findViewById(R.id.hak5_squirrel_host)
+        squirrelPassword = findViewById(R.id.hak5_squirrel_password)
+        squirrelRead = findViewById(R.id.hak5_squirrel_read)
+        squirrelWeb = findViewById(R.id.hak5_squirrel_web)
+        squirrelResult = findViewById(R.id.hak5_squirrel_result)
+        turtlePanel = SshPanel(
+            Hak5DeviceRegistry.LAN_TURTLE, "lan_turtle", "TURTLE", LanTurtleStatus.COMMANDS, true,
+            turtleHost, turtlePassword, turtleRead, turtleResult
+        )
+        squirrelPanel = SshPanel(
+            Hak5DeviceRegistry.PACKET_SQUIRREL, "packet_squirrel", "SQUIRREL", LanTurtleStatus.PACKET_SQUIRREL_COMMANDS,
+            false, squirrelHost, squirrelPassword, squirrelRead, squirrelResult
+        )
         revokeButton = findViewById(R.id.hak5_revoke_button)
         statusDevice = findViewById(R.id.hak5_status_device)
         connectButton = findViewById(R.id.hak5_connect_button)
@@ -188,6 +222,10 @@ class Hak5CompanionActivity : AppCompatActivity() {
         connectButton.isEnabled = featuresEnabled
         usbScanButton.isEnabled = featuresEnabled
         if (::turtleRead.isInitialized) turtleRead.isEnabled = featuresEnabled
+        if (::squirrelRead.isInitialized) {
+            squirrelRead.isEnabled = featuresEnabled
+            squirrelWeb.isEnabled = featuresEnabled
+        }
         revokeButton.isEnabled = ack
         if (::captureStart.isInitialized) refreshCaptureUi()
         if (ack) {
@@ -229,7 +267,9 @@ class Hak5CompanionActivity : AppCompatActivity() {
         usbScanButton.setOnClickListener { runUsbScan() }
         captureStart.setOnClickListener { confirmCaptureStart() }
         captureStop.setOnClickListener { stopCapture() }
-        turtleRead.setOnClickListener { readTurtle() }
+        turtleRead.setOnClickListener { readSsh(turtlePanel) }
+        squirrelRead.setOnClickListener { readSsh(squirrelPanel) }
+        squirrelWeb.setOnClickListener { openSquirrelWeb() }
         connectButton.setOnClickListener { runLogin() }
         commandLogButton.setOnClickListener {
             startActivity(Intent(this, Hak5CommandLogActivity::class.java))
@@ -546,74 +586,95 @@ class Hak5CompanionActivity : AppCompatActivity() {
         }
     }
 
-    // ---- LAN Turtle status over SSH (plan H4), read-only ---------------------------------------
+    // ---- Read-only SSH status: LAN Turtle (H4) and Packet Squirrel (H5) ---------------------
 
-    private fun turtleAddress(): String =
-        turtleHost.text.toString().trim().ifEmpty { Hak5DeviceRegistry.byId(Hak5DeviceRegistry.LAN_TURTLE)!!.defaultHost!! }
+    private fun deviceName(panel: SshPanel): String = Hak5DeviceRegistry.byId(panel.deviceId)!!.displayName
 
-    private fun pinKey(host: String) = "lan_turtle:$host"
+    private fun panelAddress(panel: SshPanel): String =
+        panel.host.text.toString().trim().ifEmpty { Hak5DeviceRegistry.byId(panel.deviceId)!!.defaultHost!! }
 
-    private fun readTurtle(trustFingerprint: String? = null) {
+    private fun pinKey(panel: SshPanel, host: String) = "${panel.pinPrefix}:$host"
+
+    private fun readSsh(panel: SshPanel, trustFingerprint: String? = null) {
         if (!Hak5AuthGate.isAcknowledged(this)) return
-        val host = turtleAddress()
+        val host = panelAddress(panel)
         if (!LanTurtleStatus.isValidHost(host)) {
-            turtleResult.text = getString(R.string.hak5_turtle_failed, "bad address")
+            panel.result.text = getString(R.string.hak5_ssh_failed, deviceName(panel), "bad address")
             return
         }
         if (trustFingerprint != null) {
-            turtlePins.edit().putString(pinKey(host), trustFingerprint).apply()
-            Hak5AuditLog.log(this, event = "HAK5_TURTLE_KEY_TRUSTED", detail = "host=$host")
+            sshPins.edit().putString(pinKey(panel, host), trustFingerprint).apply()
+            Hak5AuditLog.log(this, event = "HAK5_${panel.auditTag}_KEY_TRUSTED", detail = "host=$host")
         }
-        val pinned = turtlePins.getString(pinKey(host), null)
-        val password = turtlePassword.text.toString().toCharArray()
-        turtleRead.isEnabled = false
-        turtleResult.text = getString(R.string.hak5_turtle_reading)
+        val pinned = sshPins.getString(pinKey(panel, host), null)
+        val password = panel.password.text.toString().toCharArray()
+        panel.read.isEnabled = false
+        panel.result.text = getString(R.string.hak5_turtle_reading)
         executor.execute {
-            val result = LanTurtleClient().readStatus(host, 22, "root", password, pinned)
+            val result = LanTurtleClient(panel.commands).readStatus(host, 22, "root", password, pinned)
             password.fill('\u0000')
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                turtleRead.isEnabled = Hak5AuthGate.isAcknowledged(this)
-                showTurtleResult(host, result)
+                panel.read.isEnabled = Hak5AuthGate.isAcknowledged(this)
+                showSshResult(panel, host, result)
             }
         }
     }
 
-    private fun showTurtleResult(host: String, result: LanTurtleClient.Result) {
+    private fun showSshResult(panel: SshPanel, host: String, result: LanTurtleClient.Result) {
+        val name = deviceName(panel)
         when (result) {
             is LanTurtleClient.Result.NeedsTrust -> {
-                turtleResult.text = getString(R.string.hak5_turtle_hint)
+                panel.result.text = ""
                 AlertDialog.Builder(this)
-                    .setTitle(R.string.hak5_turtle_trust_title)
-                    .setMessage(getString(R.string.hak5_turtle_trust_message, host, result.fingerprint))
-                    .setPositiveButton(R.string.hak5_turtle_trust_ok) { _, _ -> readTurtle(result.fingerprint) }
+                    .setTitle(getString(R.string.hak5_ssh_trust_title, name))
+                    .setMessage(getString(R.string.hak5_ssh_trust_message, host, result.fingerprint, name))
+                    .setPositiveButton(R.string.hak5_turtle_trust_ok) { _, _ -> readSsh(panel, result.fingerprint) }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
             }
             is LanTurtleClient.Result.KeyChanged -> {
-                Hak5AuditLog.log(this, event = "HAK5_TURTLE_KEY_CHANGED", detail = "host=$host")
-                turtleResult.text = getString(R.string.hak5_turtle_failed, getString(R.string.hak5_turtle_changed_title))
+                Hak5AuditLog.log(this, event = "HAK5_${panel.auditTag}_KEY_CHANGED", detail = "host=$host")
+                val title = getString(R.string.hak5_ssh_changed_title, name)
+                panel.result.text = getString(R.string.hak5_ssh_failed, name, title)
                 AlertDialog.Builder(this)
-                    .setTitle(R.string.hak5_turtle_changed_title)
+                    .setTitle(title)
                     .setMessage(getString(R.string.hak5_turtle_changed_message, host, result.pinned, result.seen))
                     .setNeutralButton(R.string.hak5_turtle_forget) { _, _ ->
-                        turtlePins.edit().remove(pinKey(host)).apply()
-                        Hak5AuditLog.log(this, event = "HAK5_TURTLE_KEY_FORGOTTEN", detail = "host=$host")
+                        sshPins.edit().remove(pinKey(panel, host)).apply()
+                        Hak5AuditLog.log(this, event = "HAK5_${panel.auditTag}_KEY_FORGOTTEN", detail = "host=$host")
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
             }
             is LanTurtleClient.Result.Failed -> {
-                Hak5AuditLog.log(this, event = "HAK5_TURTLE_READ_FAILED", detail = "host=$host")
-                turtleResult.text = getString(R.string.hak5_turtle_failed, result.reason)
+                Hak5AuditLog.log(this, event = "HAK5_${panel.auditTag}_READ_FAILED", detail = "host=$host")
+                panel.result.text = getString(R.string.hak5_ssh_failed, name, result.reason)
             }
             is LanTurtleClient.Result.Ok -> {
-                Hak5AuditLog.log(this, event = "HAK5_TURTLE_READ", detail = "host=$host modules=${result.modules.size}")
-                val modules = if (result.modules.isEmpty()) getString(R.string.hak5_turtle_no_modules)
-                else result.modules.joinToString(", ")
-                turtleResult.text = (result.sections.map { (label, out) -> "$label\n${out.ifBlank { "-" }}" } +
-                    "${getString(R.string.hak5_turtle_modules)}\n$modules").joinToString("\n\n")
+                Hak5AuditLog.log(this, event = "HAK5_${panel.auditTag}_READ", detail = "host=$host")
+                val blocks = result.sections.map { (label, out) -> "$label\n${out.ifBlank { "-" }}" }.toMutableList()
+                if (panel.showModules) {
+                    val modules = if (result.modules.isEmpty()) getString(R.string.hak5_turtle_no_modules)
+                    else result.modules.joinToString(", ")
+                    blocks += "${getString(R.string.hak5_turtle_modules)}\n$modules"
+                }
+                panel.result.text = blocks.joinToString("\n\n")
             }
+        }
+    }
+
+    /** Opens the Packet Squirrel's own web page in the browser. VictorSuite sends nothing itself. */
+    private fun openSquirrelWeb() {
+        if (!Hak5AuthGate.isAcknowledged(this)) return
+        val host = panelAddress(squirrelPanel)
+        if (!LanTurtleStatus.isValidHost(host)) return
+        val url = LanTurtleStatus.webUrl(host)
+        Hak5AuditLog.log(this, event = "HAK5_SQUIRREL_WEB_OPEN", detail = "host=$host")
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        } catch (e: Exception) {
+            Toast.makeText(this, getString(R.string.hak5_ssh_failed, deviceName(squirrelPanel), "no browser"), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -623,6 +684,7 @@ class Hak5CompanionActivity : AppCompatActivity() {
             when (device.id) {
                 Hak5DeviceRegistry.PLUNDER_BUG -> usbScanButton.parent.requestChildFocus(usbScanButton, usbScanButton)
                 Hak5DeviceRegistry.LAN_TURTLE -> turtleHost.requestFocus()
+                Hak5DeviceRegistry.PACKET_SQUIRREL -> squirrelHost.requestFocus()
                 else -> hostInput.requestFocus()
             }
             return
