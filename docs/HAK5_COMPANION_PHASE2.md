@@ -16,7 +16,7 @@ execution, and a persistent command log. Builds directly on Phase 1
 | §4 Run a module/action only after per-action confirmation; never auto-run | `PineappleActionRunner` (single choke point; gates via `Hak5ActionConfirm` **before** any network call), `Hak5ActionClassifier` (severity), confirm dialog in `Hak5CompanionActivity` |
 | §5 Persistent, redacted, viewable command log | `Hak5CommandLog` (JSONL in app-private `filesDir/hak5_logs/hak5_commands.jsonl`), `Hak5CommandLogActivity` |
 
-## Safety (preserved from Don's locked constraints)
+## Safety (preserved from Victorious's locked constraints)
 
 - **Authorized-use gate first.** Every Phase 2 path still runs behind `Hak5AuthGate`.
 - **Never auto-attack / never auto-run.** `PineappleActionRunner.run` calls

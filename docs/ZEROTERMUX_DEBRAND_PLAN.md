@@ -1,6 +1,6 @@
 # Plan: remove ZeroTermux branding from VictorSuite (design only)
 
-Status: **design only, no code in this PR.** Owner: Don (Tetra). Base: `origin/main` @ `0e70f9b`.
+Status: **design only, no code in this PR.** Owner: Victorious (Tetra). Base: `origin/main` @ `0e70f9b`.
 Goal: "This is not ZeroTermux. This is VictorSuite." Remove ZeroTermux/UTermux/"zt"/"Zero" branding, move every link, feed and plugin hook to VictorSuite-owned locations, and keep the GPL attribution the licences require.
 `applicationId` stays `com.termux` (see #62 / #65). Termux's `RUN_COMMAND` contract stays.
 
@@ -26,7 +26,7 @@ Notes: `zero` alone is too noisy (wcwidth `table_zero.py`, `isZero`, etc.) – o
 
 ## 2. Rename maps
 
-| Old | New (proposed – Don decides) |
+| Old | New (proposed – Victorious decides) |
 |---|---|
 | `com.termux.zerocore.*` | `com.termux.victor.*` (alt: `ai.victorious.suite.*`) |
 | `ZT*` classes (`ZTCommandAuth`, `ZTSocketService`, …) | `Vs*` (`VsCommandAuth`, `VsSocketService`) |
@@ -66,7 +66,7 @@ All URLs go into **one file**: `app/src/main/java/com/termux/victor/config/VsLin
 | Purpose | Current | Proposed |
 |---|---|---|
 | Wiki / help | `https://wiki.termux.com/` (dead) | `https://victorious93.github.io/VictorSuite/help/` (from `docs/` via GitHub Pages) |
-| Forum / community (BBS, QQ, `t.me/ztcommunity`) | QQ groups, ZT Telegram | GitHub Discussions `github.com/Victorious93/VictorSuite/discussions` (or Don's own TG/Discord) |
+| Forum / community (BBS, QQ, `t.me/ztcommunity`) | QQ groups, ZT Telegram | GitHub Discussions `github.com/Victorious93/VictorSuite/discussions` (or Victorious's own TG/Discord) |
 | Source | `github.com/hanxinhao000/ZeroTermux` | `https://github.com/Victorious93/VictorSuite` |
 | Issues | Termux issues | `https://github.com/Victorious93/VictorSuite/issues` |
 | About page | ZT about | `…github.io/VictorSuite/about/` + in-app credits |
@@ -80,13 +80,13 @@ All URLs go into **one file**: `app/src/main/java/com/termux/victor/config/VsLin
 
 Third-party project links (filebrowser, swiftp, MyServer, Termux-ADB, termux RUN_COMMAND wiki) stay as credits, also moved into VsLinks.
 
-**Hosting – Don decides:** GitHub Pages from `docs/` (free, recommended) vs a Victorious93/custom domain; community channel (Discussions vs Telegram/Discord); whether feeds served from Pages or a separate `VictorSuite-feeds` repo.
+**Hosting – Victorious decides:** GitHub Pages from `docs/` (free, recommended) vs a Victorious93/custom domain; community channel (Discussions vs Telegram/Discord); whether feeds served from Pages or a separate `VictorSuite-feeds` repo.
 
 ## 6. VictorSuite plugin system
 
 - **Catalog format** `feeds/plugins.json` (same shape for `repository.json`, `scripts.json`):
   `{ "schema":1, "updated":"…", "items":[{ "id":"vs.example", "name", "version", "minApp", "type":"apk|script|module", "url", "sha256", "sig", "size", "description", "author", "license" }] }`
-- **Integrity:** mandatory `sha256` check before install/run; optional detached signature (minisign/ed25519) over the feed with public key baked into the app. Key held by Don only, never in repo.
+- **Integrity:** mandatory `sha256` check before install/run; optional detached signature (minisign/ed25519) over the feed with public key baked into the app. Key held by Victorious only, never in repo.
 - **Intents:** replace `com.utermux.files.action` (file plug) / `com.utermux.action.vnc` with `com.termux.victor.plugin.action.*`; plugin APKs declare `<meta-data android:name="victorsuite.plugin" …>`; plugin↔app permission `com.termux.victor.permission.PLUGIN`. Old actions kept as aliases one release.
 - **docs/PLUGIN_API.md**: manifest fields, intents/extras, permissions, feed submission, example plugin.
 - Downloads / online scripts / sources lists all read from VsLinks feed URLs; cached with ETag; offline fallback to bundled copy.
@@ -116,7 +116,7 @@ Third-party project links (filebrowser, swiftp, MyServer, Termux-ADB, termux RUN
 11. **aars** – replace or rebuild xh_lib/z_file/stub; upgrade log4j.
 12. **Cleanup** – remove deprecated aliases/old prefs after one release.
 
-## 10. Decisions only Don can make
+## 10. Decisions only Victorious can make
 - New package name (`com.termux.victor` vs `ai.victorious.suite`).
 - Drop or keep features that depend on ZeroTermux aars (xh_lib, z_file, stub) whose source isn't in repo.
 - Hosting: GitHub Pages vs own domain; community channel.

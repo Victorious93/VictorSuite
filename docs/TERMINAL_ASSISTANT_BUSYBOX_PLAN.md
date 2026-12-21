@@ -2,7 +2,7 @@
 
 > **Status: DESIGN ONLY.** No app code, no version bump, no bundled BusyBox
 > binary, and no `??` interceptor in this PR.
-> Do not merge without Don's approval.
+> Do not merge without Victorious's approval.
 >
 > Written Nov 16, 2026 against `main` @ `9138004` (v0.118.3.64, after #107
 > and #108). Confidence labels: **[Certain]**, **[Likely]**, **[Guessing]**.
@@ -39,9 +39,9 @@ Standing rules that this design must not break:
 - No secrets in the repo or in logs. Queries must not be sent or logged
   off-device.
 - Work on a branch and a PR. No merge, no push to `main`, no release, no
-  repo-settings change without Don's yes.
+  repo-settings change without Victorious's yes.
 
-Don's day-to-day device is a Moto G Play on Android 16, so the
+Victorious's day-to-day device is a Moto G Play on Android 16, so the
 **arm64-v8a** APK is the first binary that has to work **[Certain]** (fleet
 working rule).
 
@@ -51,7 +51,7 @@ Reviewed `main` on Nov 16, 2026 (US/Eastern). Notable for this plan:
 
 - `#108` (`9138004`) README polish; `#107` (`b836e21`) VictorLinux
   integration plan (now on main). A follow-up in this same PR records that
-  Don chose option A for all six #107 questions on Nov 16, 2026.
+  Victorious chose option A for all six #107 questions on Nov 16, 2026.
 - `#106` / `#105`: release pruning keeps the previous release; current
   pre-release is **v0.118.3.64** (`versionCode` 126).
 - `#104`, `#103`, `#102`: lint and stability work, including Claude Code
@@ -237,7 +237,7 @@ DeepSeek is gone. Raising a new in-app cloud chat would violate that.
   app.
 - **C.** Drop the optional LLM. Matcher only.
 
-Whatever Don chooses, VictorSuite must not send `??` queries to a
+Whatever Victorious chooses, VictorSuite must not send `??` queries to a
 VictorSuite-owned cloud API, and must not revive DeepSeek.
 
 ### 3.6 Privacy
@@ -288,7 +288,7 @@ When a feature PR lands, add two short user-facing sections to
 
 - What `??` does, that it is offline-first, and how to turn it off
 - It always shows the command; destructive commands need a confirm dialog
-- Optional LLM: only if Don picked Q1.A or Q1.B, and only when the user
+- Optional LLM: only if Victorious picked Q1.A or Q1.B, and only when the user
   enables it; no cloud by default; DroidCommand AI if that is the path
 - Privacy: queries stay on the device
 - Examples: `?? cpu temp`, `?? magisk modules`, plus the Android 16
@@ -439,7 +439,7 @@ A reinstall re-extracts from the APK and re-checks the SHA-256.
 
 **[Likely]** a stripped NDK-built BusyBox 1.36.1 for one Android ABI is
 on the order of **1–1.5 MiB**. Existing split APKs already isolate ABIs,
-so the **arm64-v8a** APK Don sideloads should grow by roughly that
+so the **arm64-v8a** APK Victorious sideloads should grow by roughly that
 amount, plus a small amount of Java/settings. A universal APK would add
 about four times that **[Likely]**.
 
@@ -463,7 +463,7 @@ remove them yet (Q9).
   source hash are missing
 - No root, `/system`, or Magisk flash happens in unit tests
 
-## 5. Open questions for Don
+## 5. Open questions for Victorious
 
 First option is the recommendation; the rest are best to worst.
 
@@ -550,7 +550,7 @@ binaries?**
   first**; each split APK carries only its own binary.
 - **B:** arm64-v8a only (smaller, drops 32-bit and x86 emulators).
 - **C:** Only a fat/universal APK with all four ABIs (larger download
-  for Don's phone).
+  for Victorious's phone).
 
 **Q11. Is the `??` matcher on by default?**
 
@@ -561,7 +561,7 @@ binaries?**
 - **C:** Matcher on and auto-run non-destructive commands without a
   preview (rejected: it breaks the "always show the command" rule).
 
-## 6. Phased milestones (later PRs, each needs Don's yes)
+## 6. Phased milestones (later PRs, each needs Victorious's yes)
 
 > **Status update (2026-12-10).** Phases 1 to 3 (`??` matcher, settings, classifier, `MANUAL.md` section) are in the
 > app (`victor/assistant/`, `docs/MANUAL.md`); the "not written in this PR" note in 3.9 is out of date for the `??`

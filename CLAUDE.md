@@ -140,7 +140,7 @@ The codebase is mixed Java and Kotlin. New `victor` features should be written i
 - `applicationId` is `com.termux`: VictorSuite cannot be installed alongside upstream Termux. **Decision (2026-12-15, owner left it to Claude): keep `com.termux`.** The bootstrap (`downloadBootstraps` in `app/build.gradle`) and every package in the Termux apt repos are compiled with the prefix `/data/data/com.termux/files/usr`. A different package id would need the whole bootstrap and every package rebuilt from termux-packages for the new prefix and a self-hosted apt repo, and it would break `RUN_COMMAND` callers and Termux plugin apps that use `com.termux`. Revisit only together with a plan for that package repo.
 - Signing: debug builds use the committed `app/victorsuite-debug.keystore` (public `android` passwords, deliberately not a secret, so debug fingerprints are stable across machines/CI). Release builds sign only when `SIGNING_KEYSTORE_FILE` or `SIGNING_KEYSTORE_BASE64` plus `KEY_ALIAS`, `KEY_PASSWORD`, `STORE_PASSWORD` are set in the environment; otherwise release APKs are unsigned. Never commit real release keys or passwords.
 
-## Don's standing rules (apply to every change)
+## Victorious's standing rules (apply to every change)
 - Work on a branch and open a PR. Never push to `main`.
 - Never merge a PR, and never ask to merge one, until every test/check on the PR passes.
 - Never commit secrets (API keys, tokens, keystore passwords, `.env` files, credentials).
