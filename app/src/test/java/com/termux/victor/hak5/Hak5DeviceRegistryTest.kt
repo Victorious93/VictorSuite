@@ -24,12 +24,9 @@ class Hak5DeviceRegistryTest {
     }
 
     @Test
-    fun onlyPacketSquirrelIsStillPlannedAfterH4() {
-        assertEquals(
-            listOf(Hak5DeviceRegistry.PINEAPPLE_TETRA, Hak5DeviceRegistry.PLUNDER_BUG, Hak5DeviceRegistry.LAN_TURTLE),
-            Hak5DeviceRegistry.available().map { it.id }
-        )
-        assertEquals(listOf(Hak5DeviceRegistry.PACKET_SQUIRREL), Hak5DeviceRegistry.planned().map { it.id })
+    fun allFourDevicesAreOpenableAfterH5() {
+        assertEquals(Hak5DeviceRegistry.devices.map { it.id }, Hak5DeviceRegistry.available().map { it.id })
+        assertTrue(Hak5DeviceRegistry.planned().isEmpty())
     }
 
     @Test
