@@ -32,7 +32,7 @@ work has to change that library, so the first slice replaces it with one built f
 
 | Slice | Work | Verify |
 |---|---|---|
-| T2a | Replace the prebuilt with Termux:X11 built from source. **Owner decision needed first** (findings below). | APK builds; X11 desktop still opens on a phone. Owner phone test before merge. |
+| T2a | Replace the prebuilt with Termux:X11 built from source, shipped as the VictorX11 `sharedUid` companion app (decision below). Debug: VictorX11 signs with VictorSuite's public debug keystore; VictorSuite opens the companion's activity instead of the embedded view, and drops the prebuilt aar, loader and `libXlorie.so`. | APK builds; X11 desktop still opens on a phone. **Owner phone test before the VictorSuite side merges.** |
 | T2b | Port Tessera's 8 fork commits onto VictorX11 with credit. | Unit and build checks; second window of one app opens on a phone. |
 | T2c | Per-app sessions: start one X server per Linux app inside proot-distro, open it in its own task with the app's name and icon in Recents. | Two apps side by side in Recents; closing a card stops only that app. |
 | T2d | Home-screen shortcuts for Linux apps (reuse the built-in Widget/shortcut code). | Pinned shortcut starts the app. |
@@ -67,6 +67,22 @@ Two ways forward:
    VictorX11 CI secret, which only the owner can add). Overlaps roadmap item C1.
 2. **Embedded:** vendor `lorie` into VictorSuite as a module. One APK, but changes `TermuxApplication`,
    rebuilds the loader with VictorSuite's certificate, and adds the native build to every VictorSuite CI run.
+
+### T2a decision (2026-12-22)
+
+**Companion app (option 1).** The owner left the choice to Claude ("You choose. You decide").
+Order of work:
+
+1. VictorX11: sign debug builds with VictorSuite's committed debug keystore, so the `sharedUid` debug APK
+   installs beside a VictorSuite debug build and upstream's loader checks the right certificate.
+2. VictorSuite: open the companion's `MainActivity` instead of the embedded view, point the Companion
+   Apps manager at the VictorX11 build, and remove `app/libs/termux-x11.aar`, the prebuilt loader APKs and
+   `libXlorie.so`. Held for the owner's phone test before merge.
+3. Then T2b–T2d on top of upstream's per-window tasks.
+
+**Pending owner item:** release builds need VictorSuite's release signing key added to VictorX11's CI
+secrets (the same key VictorSuite's release workflow uses). Only the owner can add it. Debug work does not
+wait on it.
 
 ## T3 · Flathub apps without root (large, after T2)
 
