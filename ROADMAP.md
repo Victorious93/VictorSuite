@@ -34,7 +34,7 @@ Agents pack (`vsphone`, `vstoken`); My PC guidance screen; Remote PC PRs 1–2 a
 | P0 | Device verification: shell broker pairing with droidcommand-AI, `victor-fleet doctor`/`exec`, denial and revocation paths, companion install/update | owner | Only the owner can run this. |
 | H3 | Hak5 companion later phases | queued | Per `docs/HAK5_COMPANION_PLAN.md`. |
 | SU | VictorSuite × RootForge two-app suite prerequisites | owner | `docs/SUITE_PLAN.md` §2.1 needs owner approval. |
-| AI-T1 | Explain a command or error in the active terminal tab | queued | Let the user review a redacted selection and ask a local model first. Require separate consent for cloud use. Return an editable draft with expected effects and risks. Never submit input or request root from a suggestion. Verify tab switches, cancellation, offline use and secret filtering. |
+| AI-T1 | Explain a command or error in the active terminal tab | queued | Let the user review a redacted selection and ask a local model first. Require separate consent for cloud use. Return an editable draft with expected effects and risks. Never submit input or request root from a suggestion. Verify tab switches, cancellation, offline use and secret filtering. Progress: `terminalexplain/TerminalSelectionRedactor` (masks key blocks, secret-named assignments and flags, `Authorization`, URL credentials, common token shapes; pure Kotlin, JVM-tested, unused, best effort) written. Still to do: selection capture from the active tab, review screen, local model call, separate cloud consent, editable draft. |
 
 Version bumps publish a pre-release on push to `main` (see `CLAUDE.md`, CI). Bump only when the
 owner asks.
