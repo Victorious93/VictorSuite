@@ -66,6 +66,7 @@ authorizer; VictorSuite still checks every request itself.
 - Debug signing uses the committed public `app/victorsuite-debug.keystore`; release keys only via CI
   secrets.
 - Changes to upstream Termux files are fenced with `// VictorSuite add {@` / `modify {@` markers.
+- Settings → Background process limit (`victor/process/PhantomLimit.kt`, adapted from Tessera) reads Android's phantom-process state without root and runs `device_config`/`settings` through su only after the user picks an action and confirms it. It never runs on startup or in the background.
 
 ## 6. Known gaps found while writing this (2026-12-12)
 
