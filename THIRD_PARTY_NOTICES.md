@@ -15,6 +15,7 @@ unchanged; this file adds credits, it does not replace any of them.
 | Termux:Widget (`com.termux.victor.widget`, home-screen shortcuts; via the Victorious93/VictorWidget fork) | Termux developers | GPLv3 | https://github.com/termux/termux-widget |
 | Termux:Float (`com.termux.victor.floating`, floating terminal window; via the Victorious93/VictorFloat fork @ `c01283f`) | Termux developers | GPLv3 | https://github.com/termux/termux-float |
 | Termux:GUI (`termux-gui-lib`, `termux-gui-hbuffers`; via Victorious93/VictorGUI `50f128a`) | tareksander and the Termux developers | GPLv3 | https://github.com/termux/termux-gui |
+| Tessera (`com.termux.victor.process.PhantomLimit`, background process limit check and fix; adapted from release 0.9.0) | Daryan Kamaran Karim | GPL-3.0-or-later | https://github.com/daryan044/tessera-linux |
 | ZFileManager (base of the `z_file/` module) | zippo88888888 | Apache-2.0 | https://github.com/zippo88888888/ZFileManager |
 | ZeroTermux (`com.termux.zerocore` code, now `com.termux.victor`; drawer tools, management features) | hanxinhao000 | GPLv3 only | https://github.com/hanxinhao000/ZeroTermux |
 | Terminal Emulator for Android (`terminal-view`, `terminal-emulator`) | Jack Palevich | Apache-2.0 | https://github.com/jackpal/Android-Terminal-Emulator |

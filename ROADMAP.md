@@ -7,7 +7,7 @@ Phase plan that pulls the separate plan documents into one ordered queue. Status
 
 Sources: `docs/FLEET_REMAINING_WORK.md` (fleet and companions; master tracker is droidcommand-AI
 `docs/FLEET_REMAINING_WORK.md`), `docs/REMOTE_PC_PLAN.md`, `docs/SUITE_PLAN.md`,
-`docs/AI_CODING_AGENTS.md`, `docs/HAK5_COMPANION_PLAN.md`. Keep those as the detail; update this
+`docs/AI_CODING_AGENTS.md`, `docs/HAK5_COMPANION_PLAN.md`. Tessera items (T1–T6) come from a review of daryan044/tessera-linux on 2026-12-22; build them in order. Keep those as the detail; update this
 table when an item moves.
 
 ## Done (summary)
@@ -34,6 +34,12 @@ Agents pack (`vsphone`, `vstoken`); My PC guidance screen; Remote PC PRs 1–2 a
 | P0 | Device verification: shell broker pairing with droidcommand-AI, `victor-fleet doctor`/`exec`, denial and revocation paths, companion install/update | owner | Only the owner can run this. |
 | H3 | Hak5 companion later phases | queued | Per `docs/HAK5_COMPANION_PLAN.md`. |
 | SU | VictorSuite × RootForge two-app suite prerequisites | owner | `docs/SUITE_PLAN.md` §2.1 needs owner approval. |
+| T1 | Tessera: background process limit check and fix (Android 12+ kills apps past 32 child processes) | in progress | Small. Settings → Background process limit: reads the state without root, lifts or restores it through su only after the user confirms, or copies the adb command. Adapted from Tessera `PhantomLimit.kt` (daryan044/tessera-linux, GPL-3.0-or-later, credited in `THIRD_PARTY_NOTICES.md`). JVM-tested; not run on a phone. |
+| T2 | Tessera: a window and Recents card per Linux app | next | Medium. Tessera gives each GUI app its own X server socket and Android task (its roadmap 2.3, 2.9, 2.11) on its Termux:X11 fork. VictorSuite already bundles termux-x11, so this is a launcher plus per-app display work. Code may be adapted with credit (GPL-3.0-or-later). Needs a phone test. |
+| T3 | Tessera: Flathub apps without root | queued | Large. Tessera runs Flatpak without bubblewrap or user namespaces inside its Debian container, with a store UI. Depends on a glibc distro container (VictorSuite's distro installers) and on T2 for windows. GPL-3.0-or-later, credit the author. Needs a phone test. |
+| T4 | Tessera: phone colors and dark mode on Linux apps (GTK, libadwaita, Qt) | queued | Medium. Tessera's theme daemon writes palette files the toolkits read live. Could reuse VictorSuite's fleet theme client as the color source. GPL-3.0-or-later. |
+| T5 | Tessera: per-app permissions (folders, network, sound, USB, root), kernel-enforced in chroot mode | queued | Medium to large. Tessera's permission manifests bind only granted folders and devices. Fits the shell broker's capability model. GPL-3.0-or-later. Needs root for the chroot path and a phone test. |
+| T6 | Tessera: OpenGL 4.6 and Vulkan on Adreno (Turnip + Zink build) | queued | Large, build-heavy. Tessera builds its own Mesa (`scripts/gpu/build-mesa.sh`). Mesa is MIT; Tessera's scripts and patches are GPL-3.0-or-later. Adreno phones only; needs a phone test. |
 | AI-T1 | Explain a command or error in the active terminal tab | queued | Let the user review a redacted selection and ask a local model first. Require separate consent for cloud use. Return an editable draft with expected effects and risks. Never submit input or request root from a suggestion. Verify tab switches, cancellation, offline use and secret filtering. Progress: `terminalexplain/TerminalSelectionRedactor` (masks key blocks, secret-named assignments and flags, `Authorization`, URL credentials, common token shapes; pure Kotlin, JVM-tested, unused, best effort) written. Still to do: selection capture from the active tab, review screen, local model call, separate cloud consent, editable draft. |
 
 Version bumps publish a pre-release on push to `main` (see `CLAUDE.md`, CI). Bump only when the
