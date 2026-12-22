@@ -1597,4 +1597,8 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="phantom_limit_root_limited">Root check: the limit is on.</string>
     <string name="phantom_limit_copied">adb command copied. Run it from a computer with USB debugging on.</string>
     <!-- @} -->
+    <!-- VictorSuite add {@ X11 companion app -->
+    <string name="x11_runs_in_own_app">X11 now opens in its own window from the X11 app. Use the keyboard button in that window.</string>
+    <string name="x11_app_installed">X11 app installed</string>
+    <!-- @} -->
 </resources>
