@@ -16,7 +16,8 @@ import androidx.cardview.widget.CardView;
 import com.termux.victor.util.UUtils;
 import com.termux.R;
 import com.termux.app.TermuxService;
-import com.termux.x11.LoriePreferences;
+import com.termux.victor.x11.X11Companion; // VictorSuite modify: X11 runs in the separate X11 app
+import com.termux.victor.x11.X11Scripts;
 import com.termux.victor.activity.SwitchActivity;
 import com.termux.victor.bean.VsUserBean;
 import com.termux.victor.dialog.LoadingDialog;
@@ -53,161 +54,47 @@ public class VictorSuiteX11Settings extends AppCompatActivity {
         vs_termux_x11_settings = findViewById(R.id.vs_termux_x11_settings);
         msg_title = findViewById(R.id.msg_title);
         msg_title_code_view = findViewById(R.id.msg_title_code_view);
-        boolean internalPassage = UserSetManage.Companion.get().getVsUserBean().isInternalPassage();
-        switchAisle(internalPassage);
-        mIsEnable = internalPassage;
-        internal_passage.setOnClickListener(view -> {
-            boolean b = installAisleFile(true, (isSes) -> {
-                UUtils.runOnUIThread(() -> {
-                    if (isSes) {
-                        showCloseDialog();
-                    }
-                });
+        // VictorSuite modify {@ The embedded ("internal channel") X11 was a prebuilt library with no
+        // source and has been removed (docs/TESSERA_PLAN.md, T2a). X11 always runs in the separate X11 app.
+        internal_passage.setVisibility(View.GONE);
+        VsUserBean migrate = UserSetManage.Companion.get().getVsUserBean();
+        if (migrate.isInternalPassage()) {
+            migrate.setInternalPassage(false);
+            UserSetManage.Companion.get().setVsUserBean(migrate);
+        }
+        switchAisle(false);
+        external_channels.setOnClickListener(view -> installAisleFile((isSes) -> {
+            UUtils.runOnUIThread(() -> {
+                if (isSes) {
+                    showCloseDialog();
+                }
             });
-            if (!b) {
-                return;
-            }
-            switchAisle(true);
-            VsUserBean vsUserBean = UserSetManage.Companion.get().getVsUserBean();
-            vsUserBean.setInternalPassage(true);
-            setX11SettingsEnable(true);
-            UserSetManage.Companion.get().setVsUserBean(vsUserBean);
-        });
-        external_channels.setOnClickListener(view -> {
-            boolean b = installAisleFile(false, (isSes) -> {
-                UUtils.runOnUIThread(() -> {
-                    if (isSes) {
-                        showCloseDialog();
-                    }
-                });
-            });
-            if (!b) {
-                return;
-            }
-            switchAisle(false);
-            setX11SettingsEnable(false);
-            VsUserBean vsUserBean = UserSetManage.Companion.get().getVsUserBean();
-            vsUserBean.setInternalPassage(false);
-            UserSetManage.Companion.get().setVsUserBean(vsUserBean);
-        });
+        }));
 
         vs_termux_x11_settings.setOnClickListener(view -> {
-            startActivity(new Intent(this, LoriePreferences.class));
+            if (!X11Companion.INSTANCE.openPreferences(this)) {
+                UUtils.showMsg(getString(R.string.x11_install_apk_not));
+            }
         });
+        // @}
     }
 
-    //安装内部/外部通道文件
-    private boolean installAisleFile(boolean isInternalPassage, RunnableBoolean runnable) {
+    // VictorSuite modify {@ install the termux-x11 scripts that run the loader inside VictorSuite's APK
+    private void installAisleFile(RunnableBoolean runnable) {
         LoadingDialog loadingDialog = new LoadingDialog(this);
         loadingDialog.show();
-
-        File aislePathAPKFile = new File(FileUrl.INSTANCE.getAislePathAPK());
-        File aislePathAPKFilePath = new File(FileUrl.INSTANCE.getAislePathAPKPath());
-        File aislePathAPKSh = new File(FileUrl.INSTANCE.getAislePathSh());
-        File aislePreferencePathSh = new File(FileUrl.INSTANCE.getAislePreferencePathSh());
-        File aislePathSo = new File(FileUrl.INSTANCE.getAislePathSo());
-
-        if (!aislePathAPKFile.exists()) {
-            loadingDialog.dismiss();
-            UUtils.showMsg(getString(R.string.x11_error));
-            return false;
-        }
-        if (isInternalPassage) {
-            UUtils.runOnThread(() -> {
-                // 安装APK pkg install x11-repo && pkg install termux-x11-nightly
-                try {
-                    Os.chmod(aislePathAPKFile.getAbsolutePath(), 0777);
-                } catch (ErrnoException e) {
-                    e.printStackTrace();
+        UUtils.runOnThread(() -> {
+            String failed = X11Scripts.INSTANCE.install();
+            UUtils.runOnUIThread(() -> {
+                loadingDialog.dismiss();
+                if (failed != null) {
+                    showInstallLog(getString(R.string.x11_environment_error_x11) + " (" + failed + ")");
                 }
-                if (!aislePathAPKFile.exists()) {
-                    boolean delete = aislePathAPKFile.delete();
-                    Log.i("TAG", "installAisleFile delete: " + delete);
-                }
-                if (!ZFileUUtils.writerFile("x11/aisle_zt_loader.apk", aislePathAPKFile)) {
-                    UUtils.runOnUIThread(() -> {
-                        showInstallLog(getString(R.string.x11_environment_error));
-                    });
-                    runnable.run(false);
-                    UUtils.runOnUIThread(loadingDialog::dismiss);
-                    return;
-                }
-                // 安装执行文件
-                if (!ZFileUUtils.writerFile("x11/termux-x11", aislePathAPKSh)) {
-                    UUtils.runOnUIThread(() -> {
-                        showInstallLog(getString(R.string.x11_environment_error_x11));
-                    });
-                    runnable.run(false);
-                    UUtils.runOnUIThread(loadingDialog::dismiss);
-                    return;
-                }
-
-                if (!ZFileUUtils.writerFile("x11/termux-x11-preference-zt", aislePreferencePathSh)) {
-                    UUtils.runOnUIThread(() -> {
-                        showInstallLog(getString(R.string.x11_environment_error_x11));
-                    });
-                    runnable.run(false);
-                    UUtils.runOnUIThread(loadingDialog::dismiss);
-                    return;
-                }
-                ZFileUUtils.writerFile("x11/libXlorie.so", aislePathSo);
-                try {
-                    Os.chmod(aislePathAPKFile.getAbsolutePath(), 0444);
-                    Os.chmod(aislePathAPKSh.getAbsolutePath(), 0777);
-                } catch (ErrnoException e) {
-                    e.printStackTrace();
-                    UUtils.showMsg(getString(R.string.x11_internal_passage_install_error));
-                    loadingDialog.dismiss();
-                }
-                UUtils.runOnUIThread(loadingDialog::dismiss);
-                runnable.run(true);
             });
-        } else {
-            try {
-                Os.chmod(aislePathAPKFile.getAbsolutePath(), 0777);
-            } catch (ErrnoException e) {
-                e.printStackTrace();
-            }
-            UUtils.runOnThread(() -> {
-                // 安装APK
-                if (!aislePathAPKFile.exists()) {
-                    // 创建目录
-                    boolean delete = aislePathAPKFile.delete();
-                    if (!delete) {
-                        showInstallLog(getString(R.string.x11_environment_error));
-                    }
-                }
-                if (!ZFileUUtils.writerFile("x11/aisle_x11_loader.apk", aislePathAPKFile)) {
-                    UUtils.runOnUIThread(() -> {
-                        showInstallLog(getString(R.string.x11_environment_error));
-                    });
-                    runnable.run(false);
-                    UUtils.runOnUIThread(loadingDialog::dismiss);
-                    return;
-                }
-                if (!ZFileUUtils.writerFile("x11/termux-x11-preference", aislePreferencePathSh)) {
-                    UUtils.runOnUIThread(() -> {
-                        showInstallLog(getString(R.string.x11_environment_error_x11));
-                    });
-                    runnable.run(false);
-                    UUtils.runOnUIThread(loadingDialog::dismiss);
-                    return;
-                }
-                try {
-                    Os.chmod(aislePathAPKFile.getAbsolutePath(), 0444);
-                    Os.chmod(aislePathAPKSh.getAbsolutePath(), 0777);
-                } catch (ErrnoException e) {
-                    e.printStackTrace();
-                    UUtils.showMsg(getString(R.string.x11_internal_passage_install_error));
-                    loadingDialog.dismiss();
-                }
-                UUtils.runOnUIThread(loadingDialog::dismiss);
-                runnable.run(true);
-            });
-        }
-
-        return true;
+            runnable.run(failed == null);
+        });
     }
+    // @}
 
     private void showInstallLog(String s) {
         if (msg_title_code_view.getVisibility() == View.GONE) {
@@ -237,7 +124,7 @@ public class VictorSuiteX11Settings extends AppCompatActivity {
             setX11SettingsEnable(true);
         } else {
             external_channels.setCardBackgroundColor(getColor(R.color.color_5548baf3));
-            setX11SettingsEnable(false);
+            setX11SettingsEnable(true); // VictorSuite modify: the X11 app's own preferences screen
         }
     }
 
