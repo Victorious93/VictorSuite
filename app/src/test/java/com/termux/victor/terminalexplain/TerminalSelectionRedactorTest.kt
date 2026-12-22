@@ -56,7 +56,7 @@ class TerminalSelectionRedactorTest {
     }
 
     @Test fun jwt() {
-        assertEquals("t=[redacted]", r("t=eyJhbGciOiJI.eyJzdWIiOiIx.SflKxwRJSMeKKF2QT4")).text)
+        assertEquals("t=[redacted]", r("t=eyJhbGciOiJI.eyJzdWIiOiIx.SflKxwRJSMeKKF2QT4").text)
     }
 
     @Test fun privateKeyBlock() {
