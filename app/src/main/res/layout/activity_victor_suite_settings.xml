@@ -1098,6 +1098,43 @@
 
             </androidx.cardview.widget.CardView>
 
+            <!-- VictorSuite add {@ background process limit (adapted from Tessera) -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                app:cardElevation="0dp"
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="@color/color_55000000"
+                app:cardCornerRadius="6dp"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/phantom_limit_ll"
+                    android:layout_width="match_parent"
+                    android:orientation="vertical"
+                    android:padding="10dp"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:textColor="@color/color_ffffff"
+                        android:textStyle="bold"
+                        android:textSize="15sp"
+                        android:text="@string/phantom_limit_title"
+                        android:layout_height="wrap_content"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/md_grey_500"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:text="@string/phantom_limit_summary"
+                        android:layout_height="wrap_content"/>
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+            <!-- @} -->
+
         </LinearLayout>
 
 

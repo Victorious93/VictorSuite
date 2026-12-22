@@ -18,6 +18,7 @@ import com.termux.victor.boot.BootSettings
 import com.termux.victor.theme.FleetThemeBinding // VictorSuite add: fleet theme
 import com.termux.victor.remotecontrol.android.RemoteControlSettings // VictorSuite add
 import com.termux.victor.ftp.utils.UserSetManage
+import com.termux.victor.process.PhantomLimit // VictorSuite add: background process limit
 import com.termux.victor.url.FileUrl
 import com.termux.victor.utils.FileHttpUtils.Companion.get
 import com.topjohnwu.superuser.Shell
@@ -77,6 +78,7 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
     private val remoteControlLl by lazy {findViewById<LinearLayout>(R.id.remote_control_ll)}
     private val remoteControlPairingsLl by lazy {findViewById<LinearLayout>(R.id.remote_control_pairings_ll)}
     // @}
+    private val phantomLimitLl by lazy {findViewById<LinearLayout>(R.id.phantom_limit_ll)} // VictorSuite add: background process limit
 
     // VictorSuite add: fleet theme for this settings screen's chrome (View/XML only)
     private val fleetTheme by lazy { FleetThemeBinding(this) }
@@ -117,6 +119,7 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
         setSwitchStatus(bootRunnerSwitch, bootRunnerLl) // VictorSuite add: boot runner
         setSwitchStatus(remoteControlSwitch, remoteControlLl) // VictorSuite add
         remoteControlPairingsLl.setOnClickListener { showPairingsDialog() } // VictorSuite add
+        phantomLimitLl.setOnClickListener { showPhantomLimitDialog() } // VictorSuite add: background process limit
     }
 
     private fun initStatus() {
@@ -281,6 +284,77 @@ class VictorSuiteSettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+    // @}
+
+    // VictorSuite add {@ background process limit (PhantomLimit, adapted from Tessera)
+    // Nothing runs as root until the user picks an action and confirms it.
+    private fun showPhantomLimitDialog() {
+        val stateText = getString(when (PhantomLimit.state(this)) {
+            PhantomLimit.State.NOT_LIMITED -> R.string.phantom_limit_state_not_limited
+            PhantomLimit.State.LIFTED -> R.string.phantom_limit_state_lifted
+            PhantomLimit.State.LIMITED -> R.string.phantom_limit_state_limited
+            PhantomLimit.State.UNKNOWN_WITHOUT_ROOT -> R.string.phantom_limit_state_unknown
+        })
+        val header = android.widget.TextView(this).apply {
+            text = getString(R.string.phantom_limit_title) + "\n\n" + stateText
+            setPadding(48, 40, 48, 16)
+            textSize = 15f
+        }
+        val actions = arrayOf(
+            getString(R.string.phantom_limit_check_root),
+            getString(R.string.phantom_limit_lift_root),
+            getString(R.string.phantom_limit_restore_root),
+            getString(R.string.phantom_limit_copy_adb),
+        )
+        AlertDialog.Builder(this)
+            .setCustomTitle(header)
+            .setItems(actions) { _, which ->
+                when (which) {
+                    0 -> runPhantomLimitRoot({ PhantomLimit.liftedWithRoot() }) { lifted ->
+                        when (lifted) {
+                            true -> R.string.phantom_limit_root_lifted
+                            false -> R.string.phantom_limit_root_limited
+                            null -> R.string.phantom_limit_failed
+                        }
+                    }
+                    1 -> confirmPhantomLimit(R.string.phantom_limit_lift_confirm) {
+                        runPhantomLimitRoot({ PhantomLimit.lift() }) { ok ->
+                            if (ok) R.string.phantom_limit_done else R.string.phantom_limit_failed
+                        }
+                    }
+                    2 -> confirmPhantomLimit(R.string.phantom_limit_restore_confirm) {
+                        runPhantomLimitRoot({ PhantomLimit.restore() }) { ok ->
+                            if (ok) R.string.phantom_limit_done else R.string.phantom_limit_failed
+                        }
+                    }
+                    3 -> {
+                        val clipboard = getSystemService(android.content.ClipboardManager::class.java)
+                        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("adb", PhantomLimit.adbCommand()))
+                        Toast.makeText(this, R.string.phantom_limit_copied, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmPhantomLimit(message: Int, onYes: () -> Unit) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.phantom_limit_title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok) { _, _ -> onYes() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun <T> runPhantomLimitRoot(work: () -> T, result: (T) -> Int) {
+        Thread {
+            val value = work()
+            runOnUiThread {
+                if (!isFinishing) Toast.makeText(this, result(value), Toast.LENGTH_LONG).show()
+            }
+        }.start()
     }
     // @}
 
