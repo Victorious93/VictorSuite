@@ -1,0 +1,54 @@
+# Tessera features plan — VictorSuite
+
+Victorious Framework · written 2026-12-22 from a review of
+[daryan044/tessera-linux](https://github.com/daryan044/tessera-linux) release 0.9.0
+(GPL-3.0-or-later, by Daryan Kamaran Karim). VictorSuite is GPLv3, so Tessera code can be
+adapted here if its copyright lines are kept and the project is credited in
+`THIRD_PARTY_NOTICES.md`. Roadmap rows: `ROADMAP.md` T1–T6. Build in order; nothing here has
+been run on a phone.
+
+## T1 · Background process limit (small) — in progress
+
+Done in the PR that adds this file: `victor/process/PhantomLimit.kt` and Settings →
+Background process limit. Root only after the user confirms. Phone checks still open:
+
+- Android 12/13 rooted: Check with root shows "on", Lift with root, check again shows "lifted",
+  Restore puts it back.
+- Android 14+ without root: the card reads the global setting correctly before and after the
+  copied adb command is run from a computer.
+
+## T2 · A window and Recents card per Linux app (medium, several PRs)
+
+What Tessera does: each GUI app gets its own X server (`:N` socket), and each main X window gets
+its own Android task and Recents card. It relies on its Termux:X11 fork (`daryan044/termux-x11`,
+branch `linuxlauncher`): 8 commits, about 330 changed lines on top of upstream, including
+"Several windows per server", "Hand the display connection to a view on another display" and
+"Allow embedding hosts that extract native libs". That fork is 89 commits behind upstream
+Termux:X11 as of 2026-12-22.
+
+Blocker found while planning: VictorSuite ships `app/libs/termux-x11.aar`, a modified build with
+**no corresponding source** (`THIRD_PARTY_NOTICES.md` item 4, `docs/LICENSE_AUDIT.md`). Window
+work has to change that library, so the first slice replaces it with one built from source.
+
+| Slice | Work | Verify |
+|---|---|---|
+| T2a | Build the Termux:X11 library from source (Victorious93/VictorX11, rebased on current upstream) in CI and replace the prebuilt aar. Also closes the licence gap. | APK builds; X11 desktop still opens on a phone. Owner phone test before merge is advised, because this swaps a native library. |
+| T2b | Port Tessera's 8 fork commits onto VictorX11 with credit. | Unit and build checks; second window of one app opens on a phone. |
+| T2c | Per-app sessions: start one X server per Linux app inside proot-distro, open it in its own task with the app's name and icon in Recents. | Two apps side by side in Recents; closing a card stops only that app. |
+| T2d | Home-screen shortcuts for Linux apps (reuse the built-in Widget/shortcut code). | Pinned shortcut starts the app. |
+
+## T3 · Flathub apps without root (large, after T2)
+
+Tessera runs Flatpak inside its Debian container without bubblewrap or user namespaces and adds a
+store UI. VictorSuite's distros come from `proot-distro` (`docs/DISTRO_INSTALLERS.md`), so the
+first slice is a Debian-based proof that `flatpak install` runs under VictorSuite's PRoot, then
+the store screen, then windows through T2.
+
+## T4–T6 (queued)
+
+T4 phone colors on GTK/Qt (could take colors from the fleet theme client), T5 per-app
+permissions in chroot mode (needs root), T6 Turnip + Zink GPU build (Adreno only; Mesa is MIT,
+Tessera's scripts are GPL-3.0-or-later). Details in `ROADMAP.md`.
+
+---
+_Victorious Framework · VictorSuite_
