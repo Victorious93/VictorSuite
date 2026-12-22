@@ -1578,4 +1578,23 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="victor_float_notification_message_visible">Touch to hide window.</string>
     <string name="victor_float_notification_message_hidden">Touch to show window.</string>
     <string name="victor_float_open_failed">Could not open the floating terminal.</string>
+    <!-- VictorSuite add {@ background process limit -->
+    <string name="phantom_limit_title">Background process limit</string>
+    <string name="phantom_limit_summary">Android 12 and newer can close VictorSuite when a Linux session starts more than 32 background processes. Check it, lift it with root, or copy the adb command.</string>
+    <string name="phantom_limit_state_not_limited">This Android version has no background process limit.</string>
+    <string name="phantom_limit_state_lifted">The limit is lifted on this phone.</string>
+    <string name="phantom_limit_state_limited">The limit is on. Busy Linux sessions may be closed by Android.</string>
+    <string name="phantom_limit_state_unknown">On Android 12 and 13 this can only be read with root. Tap Check with root, or lift it from a computer with adb.</string>
+    <string name="phantom_limit_check_root">Check with root</string>
+    <string name="phantom_limit_lift_root">Lift with root</string>
+    <string name="phantom_limit_restore_root">Restore Android\'s limit</string>
+    <string name="phantom_limit_copy_adb">Copy adb command</string>
+    <string name="phantom_limit_lift_confirm">This runs device_config and settings commands as root to remove Android\'s limit for all apps. It stays until you restore it or the phone is reset. Continue?</string>
+    <string name="phantom_limit_restore_confirm">This runs commands as root to put Android\'s default limit back. Continue?</string>
+    <string name="phantom_limit_done">Done. Android may need a restart of VictorSuite to apply it.</string>
+    <string name="phantom_limit_failed">Root was refused or the command failed. Nothing was changed.</string>
+    <string name="phantom_limit_root_lifted">Root check: the limit is lifted.</string>
+    <string name="phantom_limit_root_limited">Root check: the limit is on.</string>
+    <string name="phantom_limit_copied">adb command copied. Run it from a computer with USB debugging on.</string>
+    <!-- @} -->
 </resources>
