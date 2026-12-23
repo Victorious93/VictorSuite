@@ -518,21 +518,6 @@
             android:exported="false" />
         <!-- @} -->
 
-        <!-- VictorSuite add {@ The bundled termux-x11.aar declares these exported with no permission,
-             so any installed app could change Termux:X11 settings (and read them all back through the
-             receiver's "list" reply) or open the demo activity. VictorSuite only opens them itself,
-             by explicit intent, so they stay in-app. -->
-        <receiver
-            android:name="com.termux.x11.LoriePreferences$Receiver"
-            android:exported="false"
-            tools:node="merge"
-            tools:replace="android:exported" />
-        <activity
-            android:name="com.termux.x11.DemoActivity"
-            android:exported="false"
-            tools:node="merge"
-            tools:replace="android:exported" />
-        <!-- @} -->
 
         <receiver
             android:name=".victor.boot.BootReceiver"

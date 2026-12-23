@@ -23,7 +23,6 @@ import com.termux.app.TermuxActivity;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.view.ViewUtils;
 import com.termux.R;
-import com.termux.x11.MainActivity;
 import com.termux.victor.view.VictorSuiteBackLayout;
 
 /**
@@ -314,9 +313,6 @@ public class TermuxActivityRootView extends VictorSuiteBackLayout implements Vie
 
     public VideoView getBack_video() {
         return getBackVideo();
-    }
-    public MainActivity getMainActivity() {
-        return super.getMainActivity();
     }
 	// @}
 

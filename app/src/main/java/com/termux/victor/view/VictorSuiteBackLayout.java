@@ -16,7 +16,6 @@ import androidx.annotation.RequiresApi;
 
 import com.termux.victor.util.UUtils;
 import com.termux.R;
-import com.termux.x11.MainActivity;
 import com.termux.victor.ftp.utils.UserSetManage;
 
 public class VictorSuiteBackLayout extends RelativeLayout {
@@ -24,7 +23,6 @@ public class VictorSuiteBackLayout extends RelativeLayout {
     private ImageView back_img;
     private CustomerVideoView back_video;
     private FrameLayout x11_view;
-    private MainActivity mMainActivity;
 
     public VictorSuiteBackLayout(Context context) {
         super(context);
@@ -55,12 +53,7 @@ public class VictorSuiteBackLayout extends RelativeLayout {
         back_img = viewLay.findViewById(R.id.back_img);
         back_video = viewLay.findViewById(R.id.back_video);
         x11_view = viewLay.findViewById(R.id.x11_view);
-        // 加入是否显示逻辑
-        boolean internalPassage = UserSetManage.Companion.get().getVsUserBean().isInternalPassage();
-        if (internalPassage) {
-            mMainActivity = new MainActivity((Activity) mContext);
-            x11_view.addView(mMainActivity);
-        }
+        // VictorSuite modify: the embedded X11 view (prebuilt termux-x11.aar) was removed; X11 runs in the separate X11 app.
         addView(viewLay);
     }
 
@@ -74,9 +67,6 @@ public class VictorSuiteBackLayout extends RelativeLayout {
 
     public VideoView getBackVideo() {
         return back_video;
-    }
-    public MainActivity getMainActivity() {
-        return mMainActivity;
     }
 
 }

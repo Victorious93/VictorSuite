@@ -78,6 +78,10 @@ Order of work:
 2. VictorSuite: open the companion's `MainActivity` instead of the embedded view, point the Companion
    Apps manager at the VictorX11 build, and remove `app/libs/termux-x11.aar`, the prebuilt loader APKs and
    `libXlorie.so`. Held for the owner's phone test before merge.
+   Built in VictorSuite PR #181: `termux-x11` now runs `com.termux.victor.x11.X11Loader` from VictorSuite's
+   own APK (it trusts the X11 app only if signed with VictorSuite's certificate or the upstream Termux:X11
+   test key), the internal-channel mode and the embedded view are gone, "Hide terminal" brings the X11
+   app's window forward, and X11 Settings opens the X11 app's own preferences.
 3. Then T2b–T2d on top of upstream's per-window tasks.
 
 **Pending owner item:** release builds need VictorSuite's release signing key added to VictorX11's CI

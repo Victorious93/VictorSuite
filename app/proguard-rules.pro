@@ -38,8 +38,8 @@
 -dontwarn org.apache.ftpserver.**
 
 # 保留 CmdEntryPoint 及其依赖
--keep class com.termux.x11.CmdEntryPoint { *; }
--keep class com.termux.x11.Loader { *; }
+# VictorSuite: termux-x11 runs this class with app_process from the APK (assets/x11/termux-x11).
+-keep class com.termux.victor.x11.X11Loader { public static void main(java.lang.String[]); }
 
 # 保留所有native方法
 -keepclasseswithmembernames class * {
@@ -50,6 +50,8 @@
 -keep public class * extends java.lang.Exception
 
 # 保留ActivityThread相关反射类
+# VictorSuite: X11Loader calls the real framework IPackageManager through the :stub interface.
+-keep interface android.content.pm.IPackageManager { *; }
 -keep class android.app.ActivityThread { *; }
 -keepclassmembers class android.app.ActivityThread {
     public static *** currentActivityThread();
