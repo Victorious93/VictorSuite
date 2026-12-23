@@ -72,6 +72,9 @@ class CompanionAppsActivity : AppCompatActivity() {
         for (spec in CompanionCatalog.ALL) {
             if (spec.builtIn) addBuiltInCompanion(list, spec) else addCompanion(list, spec, refreshers)
         }
+        // Check releases straight away so each card shows the latest version and whether
+        // an install or update is available. This only reads GitHub's release list.
+        refreshers.forEach { refresh -> refresh() }
 
         val tasker = section(list)
         tasker.addView(text("VictorTasker · DroidCommand-AI", 17f, white))
@@ -169,12 +172,13 @@ class CompanionAppsActivity : AppCompatActivity() {
         var latest: CompanionRelease? = null
         val install = button("Install verified APK") { }
         install.isEnabled = false
+        install.visibility = View.GONE
         val cancel = button("Cancel download") {
             cancelDownload.set(true)
             status.text = "Cancel requested…"
         }
         cancel.isEnabled = false
-        val download = button("Download APK (verify before install)") {
+        val download = button(if (current.packageId == null) "Install" else "Update") {
             latest?.let { chooseAsset(spec, it, install, cancel, status) }
         }
         download.isEnabled = false
@@ -188,13 +192,28 @@ class CompanionAppsActivity : AppCompatActivity() {
                 val fetched = runCatching { latestRelease(spec, includePrereleases) }
                 ui {
                     fetched.fold(
-                        onSuccess = { release ->
+                        onSuccess = { lookup ->
+                            val release = lookup.release
                             latest = release
                             download.isEnabled = release != null
-                            status.text = if (release == null) {
-                                "No published release with verified APK assets."
-                            } else {
-                                "Release: " + release.tag
+                            val latestVersion = release?.let { CompanionReleasePolicy.versionFromTag(spec, it.tag) }
+                            val installedVersion: String? = current.versionName
+                            val compare: Int? = if (latestVersion != null && installedVersion != null) {
+                                CompanionReleasePolicy.compareVersions(latestVersion, installedVersion)
+                            } else null
+                            val latestLabel = latestVersion ?: release?.tag ?: ""
+                            if (release != null && current.packageId != null) {
+                                download.text = if (compare != null && compare <= 0) "Reinstall" else "Update"
+                            }
+                            status.text = when {
+                                release == null && lookup.prereleaseOnly ->
+                                    "Only a test build (prerelease) is out. Tick \"Include prereleases\" above to see it."
+                                release == null -> "Not released yet. No published release with a verified APK."
+                                current.packageId == null -> "Latest: " + latestLabel + ". Not installed."
+                                compare == null ->
+                                    "Latest: " + latestLabel + ". Installed: " + (installedVersion ?: "unknown") + "."
+                                (compare ?: 0) > 0 -> "Update available: " + latestLabel + " (installed " + installedVersion + ")."
+                                else -> "Up to date: " + installedVersion + "."
                             }
                         },
                         onFailure = {
@@ -209,8 +228,8 @@ class CompanionAppsActivity : AppCompatActivity() {
         card.addView(download)
         card.addView(cancel)
         card.addView(install)
-        card.addView(button("View repository / releases") {
-            openTrustedUrl("https://github.com/" + spec.forkRepo + "/releases")
+        card.addView(button("View source repository") {
+            openTrustedUrl("https://github.com/" + spec.forkRepo)
         })
     }
 
@@ -260,9 +279,11 @@ class CompanionAppsActivity : AppCompatActivity() {
                 cancel.isEnabled = false
                 result.fold(
                     onSuccess = { apk ->
-                        status.text = "Verified " + asset.name + ". Android will request permission before installation."
+                        status.text = "Verified " + asset.name + " (checksum and signer). Android will ask before installing."
                         install.setOnClickListener { prepareInstall(spec, apk) }
                         install.isEnabled = true
+                        install.visibility = View.VISIBLE
+                        prepareInstall(spec, apk)
                     },
                     onFailure = {
                         status.text = "Download rejected: " + (it.message ?: "unknown error")
@@ -274,8 +295,11 @@ class CompanionAppsActivity : AppCompatActivity() {
 
     private data class CompanionRelease(val tag: String, val assets: List<VerifiedReleaseAsset>)
 
-    private fun latestRelease(spec: CompanionSpec, includePrereleases: Boolean): CompanionRelease? {
-        val endpoint = "https://api.github.com/repos/" + spec.forkRepo + "/releases?per_page=10"
+    /** The newest usable release, and whether a prerelease was skipped because the box is unticked. */
+    private data class ReleaseLookup(val release: CompanionRelease?, val prereleaseOnly: Boolean)
+
+    private fun latestRelease(spec: CompanionSpec, includePrereleases: Boolean): ReleaseLookup {
+        val endpoint = "https://api.github.com/repos/" + spec.releaseRepo + "/releases?per_page=50"
         val connection = URL(endpoint).openConnection() as HttpURLConnection
         connection.connectTimeout = 12000
         connection.readTimeout = 12000
@@ -284,14 +308,16 @@ class CompanionAppsActivity : AppCompatActivity() {
         try {
             if (connection.responseCode != 200) error("GitHub HTTP " + connection.responseCode)
             val releases = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
+            var skippedPrerelease = false
             for (index in 0 until releases.length()) {
                 val release = releases.getJSONObject(index)
-                if (!CompanionReleasePolicy.includesRelease(
-                        release.optBoolean("draft", true),
-                        release.optBoolean("prerelease", false),
-                        includePrereleases,
-                    )
-                ) continue
+                if (!CompanionReleasePolicy.tagBelongs(spec, release.optString("tag_name"))) continue
+                val draft = release.optBoolean("draft", true)
+                val prerelease = release.optBoolean("prerelease", false)
+                if (!CompanionReleasePolicy.includesRelease(draft, prerelease, includePrereleases)) {
+                    if (!draft && prerelease) skippedPrerelease = true
+                    continue
+                }
                 val assets = release.optJSONArray("assets") ?: continue
                 val selected = mutableListOf<VerifiedReleaseAsset>()
                 for (a in 0 until assets.length()) {
@@ -305,9 +331,9 @@ class CompanionAppsActivity : AppCompatActivity() {
                         Build.SUPPORTED_ABIS.toSet(),
                     )?.let { selected.add(it) }
                 }
-                if (selected.isNotEmpty()) return CompanionRelease(release.optString("tag_name"), selected)
+                if (selected.isNotEmpty()) return ReleaseLookup(CompanionRelease(release.optString("tag_name"), selected), false)
             }
-            return null
+            return ReleaseLookup(null, skippedPrerelease)
         } finally {
             connection.disconnect()
         }
@@ -360,7 +386,7 @@ class CompanionAppsActivity : AppCompatActivity() {
         }
     }
 
-    private data class SigningCheck(val fingerprint: String, val installed: Boolean)
+    private data class SigningCheck(val fingerprint: String, val installed: Boolean, val signedLikeSelf: Boolean)
 
     @Suppress("DEPRECATION")
     private fun verifyApkIdentity(apk: File, spec: CompanionSpec): SigningCheck {
@@ -380,21 +406,22 @@ class CompanionAppsActivity : AppCompatActivity() {
         if (installed != null) {
             check(signerCertificates(installed) == received) { "Certificate differs from installed companion" }
         }
+        val self = packageManager.getPackageInfo(packageName, flags)
+        val signedLikeSelf = signerCertificates(self) == received
         if (spec.needsSharedUser) {
-            val self = packageManager.getPackageInfo(packageName, flags)
             check(archive.sharedUserId == self.sharedUserId && !self.sharedUserId.isNullOrBlank()) {
                 "Companion must declare VictorSuite's shared Android user"
             }
-            check(signerCertificates(self) == received) { "Companion must use VictorSuite's signing certificate" }
+            check(signedLikeSelf) { "Companion must use VictorSuite's signing certificate" }
         }
         val fingerprint = signingFingerprint(received)
         val pinned = getSharedPreferences("victor_companion_signers", MODE_PRIVATE)
             .getString("signer_" + spec.id, null)
         check(
-            CompanionSignerPolicy.decide(pinned, fingerprint, installed != null, spec.needsSharedUser) !=
+            CompanionSignerPolicy.decide(pinned, fingerprint, installed != null, spec.needsSharedUser, signedLikeSelf) !=
                 CompanionSignerDecision.REJECT_SIGNER_CHANGE
         ) { "Signing certificate differs from trusted signer. Review or reset the pin in Companion Apps." }
-        return SigningCheck(fingerprint, installed != null)
+        return SigningCheck(fingerprint, installed != null, signedLikeSelf)
     }
 
     private fun signingFingerprint(signatures: Set<android.content.pm.Signature>): String =
@@ -430,6 +457,7 @@ class CompanionAppsActivity : AppCompatActivity() {
             check.fingerprint,
             check.installed,
             spec.needsSharedUser,
+            check.signedLikeSelf,
         )
         if (decision == CompanionSignerDecision.REJECT_SIGNER_CHANGE) {
             showMessage("Signing certificate changed. Installation is blocked.")
