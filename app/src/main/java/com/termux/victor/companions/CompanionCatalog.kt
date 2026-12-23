@@ -23,10 +23,20 @@ data class CompanionSpec(
     val builtIn: Boolean = false,
     /** When true, the in-app feature is used even if the standalone APK is installed. */
     val inAppTakesPrecedence: Boolean = false,
+    /**
+     * Repository whose GitHub releases carry this companion's installable APK.
+     * Companions that must share VictorSuite's signing key are built and signed by
+     * VictorSuite's own CI (`.github/workflows/companions.yml`) and published as
+     * releases of this repository, under [releaseTagPrefix].
+     */
+    val releaseRepo: String = forkRepo,
+    /** When set, only releases whose tag starts with this prefix belong to the companion. */
+    val releaseTagPrefix: String? = null,
 )
 
 object CompanionCatalog {
     const val OWNER = "Victorious93"
+    const val SUITE_REPO = "$OWNER/VictorSuite"
 
     val ALL: List<CompanionSpec> = listOf(
         CompanionSpec(
@@ -34,6 +44,8 @@ object CompanionCatalog {
             listOf("com.termux.x11"),
             "X11 server for desktop Linux apps from proot distros. VictorSuite's X11 runs here (the old built-in X11 was removed): install the VictorX11 sharedUid build signed with VictorSuite's key, or upstream Termux:X11, then run termux-x11 in the terminal.",
             needsSharedUser = false,
+            releaseRepo = SUITE_REPO,
+            releaseTagPrefix = "companion-x11-",
         ),
         CompanionSpec(
             "gui", "VictorGUI", "$OWNER/VictorGUI", "termux/termux-gui",
@@ -45,7 +57,9 @@ object CompanionCatalog {
         CompanionSpec(
             "float", "VictorFloat", "$OWNER/VictorFloat", "termux/termux-float",
             listOf("com.termux.window"),
-            "Floating terminal window over other apps.",
+            "Floating terminal window over other apps. VictorSuite also has a built-in floating window (drawer, Floating Window); this standalone app is optional.",
+            releaseRepo = SUITE_REPO,
+            releaseTagPrefix = "companion-float-",
         ),
         CompanionSpec(
             "widget", "VictorWidget", "$OWNER/VictorWidget", "termux/termux-widget",
@@ -58,6 +72,8 @@ object CompanionCatalog {
             "boot", "VictorBoot", "$OWNER/VictorBoot", "termux/termux-boot",
             listOf("com.termux.boot"),
             "Runs scripts in ~/.termux/boot at device start. Built into VictorSuite now (Settings toggle, on by default); this standalone app is optional and, if installed, does the job instead.",
+            releaseRepo = SUITE_REPO,
+            releaseTagPrefix = "companion-boot-",
         ),
         CompanionSpec(
             "styling", "VictorStyling", "$OWNER/VictorStyling", "termux/termux-styling",

@@ -3,6 +3,9 @@
 The left drawer's **Companion Apps** entry opens the owner-release manager. The entry is injected into the actual drawer list regardless of whether VictorSuite uses the built-in Java menu or a persisted, user-edited XML menu; the XML file is never overwritten. It lists seven proposed independent forks and a DroidCommand-AI shortcut for VictorTasker.
 
 ## Current implementation
+- Each companion card checks its releases when the screen opens and shows the installed version, the latest release version, and **Up to date**, **Update available** or **Not installed**. The button reads **Install**, **Update** or **Reinstall**. After the download passes every check below, Android's install prompt opens straight away (the **Install verified APK** button stays as a retry).
+- Where a companion's APK comes from is `CompanionSpec.releaseRepo` plus `releaseTagPrefix`. VictorX11, VictorFloat and VictorBoot come from **this repo's** releases tagged `companion-x11-…`, `companion-float-…` and `companion-boot-…`, because they must be signed with VictorSuite's release key and only this repo holds it (see "Companion release builds" below). The others still point at their fork repos.
+- A standalone companion (VictorX11) signed with VictorSuite's own certificate needs no first-install pin review; any other signer still does.
 - Queries GitHub published releases only for the owner's exact Victorious93 repositories.
 - Defaults to stable (non-draft, non-prerelease) GitHub releases; the explicit **Include prereleases and nightly builds** checkbox opts into prereleases. Changing it invalidates previous selections and prompts a fresh release check.
 - The **Check all companion releases** action queues the existing per-companion checks; it never downloads or installs anything automatically.
@@ -15,8 +18,18 @@ The left drawer's **Companion Apps** entry opens the owner-release manager. The 
 - Installed companions, including signature-incompatible ones, expose **Uninstall via Android** with an explanatory dialog followed by the OS's own removal confirmation; no silent uninstall.
 - Displays installed companion and signing status. Missing forks/releases are not fabricated.
 
+## Companion release builds
+
+`.github/workflows/companions.yml` (Actions → **Companion APKs** → Run workflow, on `main`):
+
+1. **Build** (no secrets): checks out `Victorious93/VictorX11` (`:lorie-app:assembleSharedUidRelease`, submodules), `Victorious93/VictorFloat` or `Victorious93/VictorBoot` (`:app:assembleRelease`) at their default branch, and checks the APK's package id and versionName.
+2. **Sign** (separate job, runs none of the companion's code): zipaligns and signs with VictorSuite's release key from this repo's `SIGNING_KEYSTORE_BASE64` / `KEY_ALIAS` / `KEY_PASSWORD` / `STORE_PASSWORD` secrets, requires exactly one signer, and keeps the signed APK as a 14-day artifact.
+3. **Publish** (only with the **publish** box ticked): a pre-release `companion-<id>-v<versionName>-g<commit>` with the APK and `SHA256SUMS`, `--latest=false`, then deletes that companion's releases older than the newest two (tags kept).
+
+Pull requests that touch the workflow run the build step only. VictorSuite's own release prune (`android.yml`) only looks at `v<version>` tags, and the in-app "new version" check (`VsGitHubVersion.firstSuiteTag`) skips companion tags. The fleet feed needs `tag_pattern: "^v[0-9]"` on VictorSuite's entry (fleet-manifest PR #23) before the first companion release goes out.
+
 ## Incomplete
-- Seven forks were not accessible at time of development; no live release APK can be tested yet.
+- No companion release has been published yet; publishing is the owner's call. Nothing has been installed on a phone yet.
 - Durable background queue, progress, resuming, update-all, channels, pinned first-install certificate, and rich UI remain future work.
 - Downloaded assets without GitHub's digest are deliberately rejected.
 - APKs with multiple required splits are not supported.
