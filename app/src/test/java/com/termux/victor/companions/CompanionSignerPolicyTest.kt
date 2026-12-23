@@ -45,4 +45,15 @@ class CompanionSignerPolicyTest {
             CompanionSignerPolicy.decide("a".repeat(64), "b".repeat(64), installed = false, needsSharedUser = true),
         )
     }
+
+    @Test fun newStandaloneAppSignedLikeVictorSuiteNeedsNoReview() {
+        assertEquals(
+            CompanionSignerDecision.TRUSTED,
+            CompanionSignerPolicy.decide(null, "a".repeat(64), installed = false, needsSharedUser = false, signedLikeSelf = true),
+        )
+        assertEquals(
+            CompanionSignerDecision.REJECT_SIGNER_CHANGE,
+            CompanionSignerPolicy.decide("b".repeat(64), "a".repeat(64), installed = false, needsSharedUser = false, signedLikeSelf = true),
+        )
+    }
 }

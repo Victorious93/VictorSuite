@@ -274,9 +274,10 @@ jobs:
           set -euo pipefail
           # Confirm the new release exists before deleting anything.
           gh release view "$KEEP_TAG" >/dev/null
-          # All releases incl. drafts, newest first by created date.
+          # VictorSuite's own releases incl. drafts (tags v<version>), newest first by created date.
+          # Companion releases (companion-<id>-...) belong to companions.yml, which prunes them itself.
           mapfile -t TAGS < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-            --jq '.[] | [.created_at, .tag_name] | @tsv' | sort -r | cut -f2)
+            --jq '.[] | [.created_at, .tag_name] | @tsv' | sort -r | cut -f2 | grep -E '^v[0-9]' || true)
           NEWEST="${TAGS[0]:-}"
           if [ "$NEWEST" != "$KEEP_TAG" ]; then
             echo "::warning::Newest release ($NEWEST) is not the one just published ($KEEP_TAG); skipping prune."

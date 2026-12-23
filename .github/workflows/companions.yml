@@ -1,0 +1,229 @@
+# Victorious Framework: companion APKs for VictorSuite's Companion Apps screen.
+#
+# VictorX11's sharedUid build, VictorFloat and VictorBoot share VictorSuite's Android user
+# (sharedUserId com.termux), so Android installs them only when they are signed with
+# VictorSuite's own release key. That key lives only in this repository's secrets, so the
+# companions are built from their fork repos here and signed here, in a separate job that runs
+# none of the companion's code. The signed APKs are published as pre-releases of THIS repo,
+# tagged companion-<id>-v<versionName>-g<commit>, which is where the Companion Apps screen
+# (app/src/main/java/com/termux/victor/companions) looks for them.
+#
+# - Pull requests that touch this file: build only (unsigned), as a compile check.
+# - Manual run (Actions > Companion APKs > Run workflow) on main: build and sign, and keep the
+#   signed APKs as a 14-day artifact. Tick "publish" to also create the GitHub releases.
+#   Publishing makes the APKs public, so it is the owner's choice each time.
+name: Companion APKs
+
+on:
+  workflow_dispatch:
+    inputs:
+      companion:
+        description: Which companion to build
+        type: choice
+        default: all
+        options: [all, x11, float, boot]
+      publish:
+        description: Publish signed APKs as GitHub pre-releases of VictorSuite (public)
+        type: boolean
+        default: false
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - '.github/workflows/companions.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Pick companions
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - name: Pick companions
+        id: pick
+        env:
+          WANT: ${{ github.event_name == 'workflow_dispatch' && inputs.companion || 'all' }}
+        run: |
+          set -euo pipefail
+          ALL='[
+            {"id":"x11","name":"VictorX11","repo":"Victorious93/VictorX11","package":"com.termux.x11","submodules":true,"task":":lorie-app:assembleSharedUidRelease","apk_dir":"lorie-app/build/outputs/apk/sharedUid/release","file":"VictorX11-sharedUid-universal"},
+            {"id":"float","name":"VictorFloat","repo":"Victorious93/VictorFloat","package":"com.termux.window","submodules":false,"task":":app:assembleRelease","apk_dir":"app/build/outputs/apk/release","file":"VictorFloat-universal"},
+            {"id":"boot","name":"VictorBoot","repo":"Victorious93/VictorBoot","package":"com.termux.boot","submodules":false,"task":":app:assembleRelease","apk_dir":"app/build/outputs/apk/release","file":"VictorBoot-universal"}
+          ]'
+          if [ "$WANT" = "all" ]; then PICK=$(jq -c . <<<"$ALL"); else PICK=$(jq -c --arg w "$WANT" 'map(select(.id == $w))' <<<"$ALL"); fi
+          [ "$(jq length <<<"$PICK")" -gt 0 ] || { echo "::error::unknown companion '$WANT'"; exit 1; }
+          echo "matrix=$PICK" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Check out ${{ matrix.repo }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          path: src
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Fetch submodules
+        if: matrix.submodules
+        working-directory: src
+        run: git submodule update --init --recursive --jobs 8 --depth 1
+
+      - name: Build
+        working-directory: src
+        run: |
+          chmod +x gradlew
+          ./gradlew ${{ matrix.task }} --stacktrace
+
+      - name: Check the APK
+        id: apk
+        env:
+          APK_DIR: src/${{ matrix.apk_dir }}
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find "$APK_DIR" -maxdepth 1 -name '*.apk' | sort)
+          [ "${#apks[@]}" -eq 1 ] || { echo "::error::expected one APK in $APK_DIR, found ${#apks[@]}"; ls -la "$APK_DIR" || true; exit 1; }
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          BADGING=$("$BT/aapt2" dump badging "${apks[0]}")
+          NAME=$(printf '%s\n' "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          VERSION=$(printf '%s\n' "$BADGING" | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p")
+          [ "$NAME" = "$PACKAGE" ] || { echo "::error::package is '$NAME', expected '$PACKAGE'"; exit 1; }
+          printf '%s' "$VERSION" | grep -Eq '^[0-9][0-9A-Za-z.+-]*$' || { echo "::error::unexpected versionName '$VERSION'"; exit 1; }
+          SHA=$(git -C src rev-parse HEAD)
+          mkdir -p out
+          cp "${apks[0]}" out/unsigned.apk
+          printf '%s\n' "$VERSION" > out/version.txt
+          printf '%s\n' "$SHA" > out/commit.txt
+          echo "Built $NAME $VERSION from ${{ matrix.repo }}@$SHA"
+
+      - name: Upload unsigned APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: companion-${{ matrix.id }}-unsigned
+          path: out/
+          retention-days: 3
+
+  sign:
+    name: Sign ${{ matrix.name }}
+    needs: [plan, build]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only used by the publish steps, which need the "publish" box ticked
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      HAS_SIGNING_SECRETS: ${{ secrets.SIGNING_KEYSTORE_BASE64 != '' && secrets.KEY_ALIAS != '' && secrets.KEY_PASSWORD != '' && secrets.STORE_PASSWORD != '' }}
+    steps:
+      - name: Require signing secrets
+        if: env.HAS_SIGNING_SECRETS != 'true'
+        run: |
+          echo "::error::VictorSuite's release signing secrets are not set, so companions can't be signed to install beside it."
+          exit 1
+
+      - name: Download unsigned APK
+        uses: actions/download-artifact@v4
+        with:
+          name: companion-${{ matrix.id }}-unsigned
+          path: in
+
+      - name: Sign with VictorSuite's release key
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          VERSION=$(cat in/version.txt)
+          SHA=$(cat in/commit.txt)
+          OUT="out/${{ matrix.file }}-v${VERSION}.apk"
+          mkdir -p out
+          echo "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
+          "$BT/zipalign" -p -f 4 in/unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "$OUT" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs "$OUT" | tee "$RUNNER_TEMP/certs.txt"
+          SIGNERS=$(grep -c 'certificate SHA-256 digest' "$RUNNER_TEMP/certs.txt")
+          [ "$SIGNERS" -eq 1 ] || { echo "::error::expected exactly one signer, found $SIGNERS"; exit 1; }
+          CERT=$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -1)
+          (cd out && sha256sum *.apk > SHA256SUMS)
+          {
+            echo "VERSION=$VERSION"
+            echo "SHA=$SHA"
+            echo "CERT=$CERT"
+            echo "TAG=companion-${{ matrix.id }}-v${VERSION}-g${SHA:0:7}"
+          } >> "$GITHUB_ENV"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: companion-${{ matrix.id }}-signed
+          path: out/
+          retention-days: 14
+
+      - name: Publish pre-release
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; nothing to publish."
+            exit 0
+          fi
+          {
+            echo "${{ matrix.name }} $VERSION for VictorSuite's Companion Apps screen."
+            echo
+            echo "- Source: https://github.com/${{ matrix.repo }}/tree/$SHA (GPLv3)"
+            echo "- Signed with VictorSuite's release key, so it installs beside VictorSuite (shared user com.termux)."
+            echo "- Signing certificate SHA-256: \`$CERT\`"
+            echo
+            echo "Built by CI from that commit. Not device-tested."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" out/*.apk out/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "${{ matrix.name }} $VERSION (companion)" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --prerelease \
+            --latest=false
+
+      # Keep this companion's newest two releases (a rollback pair) and delete older ones.
+      # Git tags are kept so every published build stays traceable to its source.
+      - name: Prune older releases of this companion
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: companion-${{ matrix.id }}-
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+          mapfile -t TAGS < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | [.created_at, .tag_name] | @tsv' | sort -r | cut -f2 | grep "^$PREFIX" || true)
+          for t in "${TAGS[@]:2}"; do
+            [ -z "$t" ] || [ "$t" = "$TAG" ] && continue
+            echo "Deleting outdated release $t (tag kept)"
+            gh release delete "$t" --repo "$GITHUB_REPOSITORY" --yes
+          done

@@ -11,7 +11,7 @@ Works on its own; fleet integration (droidcommand-AI) is optional
 VictorSuite also works fully without VictorLinux or other fleet apps.
 
 <p>
-  <a href="https://github.com/Victorious93/VictorSuite/releases/tag/v0.118.3.65"><img src="https://img.shields.io/github/v/release/Victorious93/VictorSuite?include_prereleases&amp;style=flat-square&amp;label=Release&amp;labelColor=0B0F1A&amp;color=00E5FF" alt="Latest release" /></a>
+  <a href="https://github.com/Victorious93/VictorSuite/releases/tag/v0.118.3.65"><img src="https://img.shields.io/github/v/release/Victorious93/VictorSuite?include_prereleases&amp;filter=v*&amp;style=flat-square&amp;label=Release&amp;labelColor=0B0F1A&amp;color=00E5FF" alt="Latest release" /></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-GPLv3-FF2BD6?style=flat-square&amp;labelColor=0B0F1A" alt="License: GPL v3" /></a>
   <a href="https://github.com/Victorious93/VictorSuite/actions"><img src="https://img.shields.io/github/actions/workflow/status/Victorious93/VictorSuite/android.yml?style=flat-square&amp;label=CI&amp;labelColor=0B0F1A&amp;color=00E5FF" alt="CI" /></a>
   <a href="https://victorious-framework.pages.dev"><img src="https://img.shields.io/badge/Fleet-Victorious_Framework-FF2BD6?style=flat-square&amp;labelColor=0B0F1A" alt="Victorious Framework fleet" /></a>
@@ -148,6 +148,8 @@ VictorSuite can work with seven optional companion apps, which are Victorious fo
 | [VictorBoot](https://github.com/Victorious93/VictorBoot) | `com.termux.boot` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |
 | [VictorStyling](https://github.com/Victorious93/VictorStyling) | `com.termux.styling` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |
 | [VictorAPI](https://github.com/Victorious93/VictorAPI) | `com.termux.api` | Yes (standalone app stays optional) | public fork; no GitHub Release; not device-tested |
+
+**Installing a companion:** open the left drawer, then **Companion Apps**. Each card shows whether the companion is installed, its version, and the latest release, with **Install** or **Update**. VictorSuite downloads the APK, checks its SHA-256, package id and signing certificate, and then hands it to Android's own install prompt. VictorX11, VictorFloat and VictorBoot are built from their fork repos and signed with VictorSuite's release key by [`companions.yml`](.github/workflows/companions.yml), and published as pre-releases of this repo tagged `companion-<id>-v<version>-g<commit>`. Tick **Include prereleases** in Companion Apps to see them. The other four are built into VictorSuite and need no separate APK.
 
 ## Contributing
 
