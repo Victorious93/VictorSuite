@@ -164,9 +164,13 @@ jobs:
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
             --out "$OUT" "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" verify --print-certs "$OUT" | tee "$RUNNER_TEMP/certs.txt"
-          SIGNERS=$(grep -c 'certificate SHA-256 digest' "$RUNNER_TEMP/certs.txt")
-          [ "$SIGNERS" -eq 1 ] || { echo "::error::expected exactly one signer, found $SIGNERS"; exit 1; }
+          "$BT/apksigner" verify --verbose --print-certs "$OUT" | tee "$RUNNER_TEMP/certs.txt"
+          # Newer apksigner prints one block per signature scheme, so count distinct certificates.
+          SIGNERS=$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | sort -u | wc -l)
+          [ "$SIGNERS" -eq 1 ] || { echo "::error::expected exactly one signing certificate, found $SIGNERS"; exit 1; }
+          # Android 7 to 8.1 (minSdk 24 for VictorX11) need the v2 scheme; Android 9+ uses v3.
+          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/certs.txt" \
+            || { echo "::error::APK is not signed with the v2 scheme"; exit 1; }
           CERT=$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -1)
           (cd out && sha256sum *.apk > SHA256SUMS)
           {
