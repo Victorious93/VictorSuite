@@ -109,7 +109,7 @@ import com.termux.terminal.TerminalSessionClient;
 import com.termux.view.TerminalRenderer;
 import com.termux.view.TerminalView;
 import com.termux.view.TerminalViewClient;
-import com.termux.x11.MainActivity;
+import com.termux.victor.x11.X11Companion; // VictorSuite add: X11 runs in the separate X11 app
 import com.termux.victor.activity.EditTextActivity;
 import com.termux.victor.background.FireworkView;
 import com.termux.victor.bean.EditPromptBean;
@@ -1289,7 +1289,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     private View back_color;
     private ImageView back_img;
     private VideoView back_video;
-    private MainActivity mMainActivity;
     private FrameLayout frame_file;
     private RelativeLayout session_rl;
     private RelativeLayout mGuideLayout;
@@ -1337,7 +1336,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         back_color = mTermuxActivityRootView.getBack_color();
         back_img = mTermuxActivityRootView.getBack_img();
         back_video = mTermuxActivityRootView.getBack_video();
-        mMainActivity = mTermuxActivityRootView.getMainActivity();
         qq_group_tv.setOnClickListener(this);
         mKeyBordButton.setOnClickListener(v -> {
             showKeyBord();
@@ -1480,75 +1478,34 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         Glide.with(TermuxActivity.this).load(file).diskCacheStrategy(DiskCacheStrategy.NONE).skipMemoryCache(true).into(back_img);
     }
 
+    // VictorSuite modify {@ X11 runs in the separate X11 app (docs/TESSERA_PLAN.md, T2a); the embedded
+    // X11 view these commands controlled was removed with the prebuilt termux-x11.aar.
     public void x11KeyboardGone() {
-        if (MainActivity.isConnected()) {
-            mMainActivity.setTerminalToolbarViewVisible(false);
-        } else {
-            UUtils.showMsg(getString(R.string.x11_not_connect));
-        }
+        UUtils.showMsg(getString(R.string.x11_runs_in_own_app));
     }
     public void x11KeyboardVisible() {
-        if (MainActivity.isConnected()) {
-            mMainActivity.setTerminalToolbarViewVisible(true);
-        } else {
-            UUtils.showMsg(getString(R.string.x11_not_connect));
-        }
+        UUtils.showMsg(getString(R.string.x11_runs_in_own_app));
     }
     public void showTermuxView() {
         VsUserBean vsUserBeanShow = UserSetManage.Companion.get().getVsUserBean();
         vsUserBeanShow.setShowCommand(true);
-        if (MainActivity.isConnected()) {
-            mTerminalView.setVisibility(View.VISIBLE);
-            setExtraKeysViewVisible(true);
-            if (mMainActivity != null) {
-                mMainActivity.setTerminalToolbarViewVisible(false);
-            }
-            setSummaryVisible();
-            initColorConfig();
-            back_color.setVisibility(View.VISIBLE);
-        } else {
-            if (mTerminalView.getVisibility() == View.INVISIBLE) {
-                mTerminalView.setVisibility(View.VISIBLE);
-                UUtils.showMsg(getString(R.string.x11_msg_error));
-            } else {
-                UUtils.showMsg(getString(R.string.x11_not_connect));
-            }
-        }
+        mTerminalView.setVisibility(View.VISIBLE);
+        setExtraKeysViewVisible(true);
         UserSetManage.Companion.get().setVsUserBean(vsUserBeanShow);
     }
     public void hideTermuxView() {
-        VsUserBean vsUserBeanHide = UserSetManage.Companion.get().getVsUserBean();
-        vsUserBeanHide.setShowCommand(false);
-        if (MainActivity.isConnected()) {
-            mTerminalView.setVisibility(View.INVISIBLE);
-            setExtraKeysViewVisible(false);
-            if (mMainActivity != null) {
-                mMainActivity.setTerminalToolbarViewVisible(true);
-            }
-            back_color.setVisibility(View.GONE);
-            back_img.setVisibility(View.GONE);
-            back_video.setVisibility(View.GONE);
-        } else {
-            if (mTerminalView.getVisibility() == View.INVISIBLE) {
-                mTerminalView.setVisibility(View.VISIBLE);
-                UUtils.showMsg(getString(R.string.x11_msg_error));
-            } else {
-                UUtils.showMsg(getString(R.string.x11_not_connect));
-            }
+        // "Hide terminal" now brings the X11 app's window to the front.
+        if (!X11Companion.INSTANCE.openDisplay(this)) {
+            UUtils.showMsg(getString(R.string.x11_install_apk_not));
         }
-
-        UserSetManage.Companion.get().setVsUserBean(vsUserBeanHide);
     }
-
+    // @}
 
     @Override
     protected void onPause() {
         super.onPause();
         VideoUtils.getInstance().pause();
         getDrawer().smoothClose();
-        if(mInternalPassage && mMainActivity != null) {
-            mMainActivity.onPause();
-        }
     }
 
     private SwitchDialog switchDialogShow(String title, String msg) {
@@ -2283,22 +2240,11 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         @Override
         public void handleMessage(@NonNull Message msg) {
             super.handleMessage(msg);
-            if (!MainActivity.isConnected()) {
-                mTerminalView.setVisibility(View.VISIBLE);
-                VsUserBean vsUserBeanShow = UserSetManage.Companion.get().getVsUserBean();
-                vsUserBeanShow.setShowCommand(true);
-                UserSetManage.Companion.get().setVsUserBean(vsUserBeanShow);
-            } else {
-                VsUserBean vsUserBeanShow = UserSetManage.Companion.get().getVsUserBean();
-                if (!vsUserBeanShow.isShowCommand()) {
-                    back_img.setVisibility(View.GONE);
-                    back_video.setVisibility(View.GONE);
-                    setExtraKeysViewVisible(false);
-                    if (mMainActivity != null) {
-                        mMainActivity.setTerminalToolbarViewVisible(true);
-                    }
-                }
-            }
+            // VictorSuite modify: no embedded X11 any more, so the terminal always stays visible.
+            mTerminalView.setVisibility(View.VISIBLE);
+            VsUserBean vsUserBeanShow = UserSetManage.Companion.get().getVsUserBean();
+            vsUserBeanShow.setShowCommand(true);
+            UserSetManage.Companion.get().setVsUserBean(vsUserBeanShow);
         }
     };
     private BroadcastReceiver messageReceiver = new BroadcastReceiver() {
@@ -2364,7 +2310,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     }
 
     private void initVictorSuite() {
-        mInternalPassage = UserSetManage.Companion.get().getVsUserBean().isInternalPassage();
+        mInternalPassage = false; // VictorSuite modify: embedded X11 removed; the old setting is migrated in VictorSuiteX11Settings
         initSmartSwipe();
         mOTGManager = new OTGManager();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -2380,10 +2326,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         initListener();
         initStatusBarHeight();
         initMenu();
-        if(mInternalPassage && mMainActivity != null) {
-            mMainActivity.init();
-            regMainViewKeyDown();
-        }
         try {
             startService(new Intent(this, VsSocketService.class));
         } catch (Exception e) {
@@ -2512,39 +2454,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         mCommonCommandsDialog.setCancelable(true);
         mCommonCommandsDialog.setFindKey(findKey);
     }
-    // VictorSuite add {@
-    private void regMainViewKeyDown() {
-        if (mMainActivity != null) {
-            mMainActivity.setMainActivityOnKeyDown((keyCode, keyEvent) -> {
-                Log.i(TAG, "handleKey keyCode termux: " + keyCode);
-                if (UserSetManage.Companion.get()
-                    .getVsUserBean().isResetVolume()) {
-                    return false;
-                }
-                Log.i(TAG, "handleKey keyCode getDrawer().isOpened(): " + getDrawer().isOpened());
-                if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
-                    if (getDrawer().isOpened()) {
-                        getDrawer().smoothClose();
-                    } else {
-                        getDrawer().smoothRightOpen();
-                    }
-                } else if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
-                    if (getDrawer().isOpened()) {
-                        getDrawer().smoothClose();
-                    } else {
-                        getDrawer().smoothLeftOpen();
-                    }
-                } else if (keyCode == KeyEvent.FLAG_KEEP_TOUCH_MODE) {
-                    finish();
-                }
-                return true;
-            });
-            if (mInternalPassage) {
-                mMainActivity.setSettingsClick(() -> startActivity(new Intent(TermuxActivity.this, VsSettingsActivity.class)));
-            }
-        }
-    }
-    // @}
     private LoadingDialog mLoadingDialog;
     public void showDialog(boolean b) {
         if (b) {
@@ -2681,9 +2590,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         // VictorSuite add {@
         VideoUtils.getInstance().onResume();
         initUserData();
-        if (mInternalPassage && mMainActivity != null) {
-            mMainActivity.onResume();
-        }
         // @}
         IntentFilter filter = new IntentFilter();
         filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
@@ -2728,27 +2634,18 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         }
         mMainMenuAdapter = null;
         VideoUtils.getInstance().onDestroy();
-        if (mInternalPassage && mMainActivity != null) {
-            mMainActivity.onDestroy(this);
-        }
         MarkDownAPI.create(this).release();
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (mInternalPassage && mMainActivity != null) {
-            mMainActivity.onWindowFocusChanged(hasFocus);
-        }
     }
 
 
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        if (mInternalPassage && mMainActivity != null) {
-            mMainActivity.onConfigurationChanged(newConfig);
-        }
     }
 
     private void onActivityResultVsInit(int requestCode, int resultCode, @Nullable Intent data) {

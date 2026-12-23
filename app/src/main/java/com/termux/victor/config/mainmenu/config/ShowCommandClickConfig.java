@@ -9,7 +9,6 @@ import android.view.View;
 import com.termux.victor.util.UUtils;
 import com.termux.R;
 import com.termux.app.TermuxActivity;
-import com.termux.x11.MainActivity;
 import com.termux.victor.bean.VsUserBean;
 import com.termux.victor.ftp.utils.UserSetManage;
 

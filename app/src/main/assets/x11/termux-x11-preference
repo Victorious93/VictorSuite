@@ -1,9 +1,12 @@
 #!/data/data/com.termux/files/usr/bin/bash
 if [ "$(getprop ro.build.version.sdk)" -ge "34" ]; then
+  # VictorSuite: the loader lives in VictorSuite's own APK (com.termux.victor.x11.X11Loader).
+  VS_APK="$(/system/bin/pm path com.termux 2>/dev/null | sed -n '1s/^package://p')"
+  [ -n "$VS_APK" ] || { echo "termux-x11-preference: could not find VictorSuite's APK path." >&2; exit 1; }
   unset LD_LIBRARY_PATH LD_PRELOAD
-  export CLASSPATH=/data/data/com.termux/files/usr/libexec/termux-x11/loader.apk
+  export CLASSPATH="$VS_APK"
   export TERMUX_X11_LOADER_OVERRIDE_CMDENTRYPOINT_CLASS=com.termux.x11.LoriePreferences\$Receiver
-  exec /system/bin/app_process -Xnoimage-dex2oat / com.termux.x11.Loader "$@"
+  exec /system/bin/app_process -Xnoimage-dex2oat / com.termux.victor.x11.X11Loader "$@"
 fi
 
 COMMAND=("am" "broadcast" "-a" "com.termux.x11.CHANGE_PREFERENCE" "-p" "com.termux.x11")

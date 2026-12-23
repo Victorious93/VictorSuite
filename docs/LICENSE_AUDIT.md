@@ -76,6 +76,12 @@ we have to be able to give out the corresponding source for every GPL object cod
 
 ## termux-x11.aar
 
+**Resolved 2026-12-22 (device test pending):** removed, together with `assets/x11/aisle_x11_loader.apk`,
+`aisle_zt_loader.apk` and `libXlorie.so`. The owner left the choice to Claude, who picked option 2 as a companion
+app: X11 runs in the separate `com.termux.x11` app (VictorX11's sharedUid build signed with VictorSuite's key, or
+upstream Termux:X11), started by `com.termux.victor.x11.X11Loader` inside VictorSuite's APK. See
+`docs/TESSERA_PLAN.md`, T2a. The notes below are kept as the record.
+
 Checked 2026-12-16 while planning to rebuild it from Victorious93/VictorX11 source.
 
 - **What it is:** a modified Termux:X11 build, not upstream. VictorSuite uses `com.termux.x11.MainActivity`
@@ -100,4 +106,4 @@ Checked 2026-12-16 while planning to rebuild it from Victorious93/VictorX11 sour
 1. xh_lib: option 1 (vendor), 2 (rewrite) or 3 (ask upstream).
 2. ~~z_file: approve vendoring `new_ZeroTermux/z_file` as a module.~~ Done.
 3. Also still open from THIRD_PARTY_NOTICES: `FHttpServer.aar` licence and `jlan-5.jar` licence.
-4. termux-x11.aar: no corresponding source found for the modified build; options in the section above.
+4. ~~termux-x11.aar: no corresponding source found for the modified build.~~ Removed 2026-12-22 (companion app, see above).

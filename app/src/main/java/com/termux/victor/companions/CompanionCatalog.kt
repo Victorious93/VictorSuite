@@ -32,7 +32,7 @@ object CompanionCatalog {
         CompanionSpec(
             "x11", "VictorX11", "$OWNER/VictorX11", "termux/termux-x11",
             listOf("com.termux.x11"),
-            "X11 server for desktop Linux apps from proot distros.",
+            "X11 server for desktop Linux apps from proot distros. VictorSuite's X11 runs here (the old built-in X11 was removed): install the VictorX11 sharedUid build signed with VictorSuite's key, or upstream Termux:X11, then run termux-x11 in the terminal.",
             needsSharedUser = false,
         ),
         CompanionSpec(
