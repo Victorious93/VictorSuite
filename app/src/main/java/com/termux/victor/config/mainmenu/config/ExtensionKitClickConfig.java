@@ -34,7 +34,7 @@ public class ExtensionKitClickConfig extends BaseMenuClickConfig {
                     message = kit.exists() ? "~/victor-extensions exists. No files replaced."
                         : "Could not create ~/victor-extensions.";
                 } else {
-                    for (String name : new String[]{"victor_extensions.py", "README.md", "vext.py"}) {
+                    for (String name : new String[]{"victor_extensions.py", "README.md", "publisher.py", "vext.py"}) {
                         File target = new File(kit, name);
                         if (!target.createNewFile()) throw new IOException("File exists");
                         try (InputStream in = app.getAssets().open("victor-extensions/" + name);

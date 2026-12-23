@@ -55,7 +55,8 @@ jobs:
 
       - name: Check VictorExtensions CLI and packaged assets
         run: |
-          python3 -m unittest discover -s tests/extensions -v
+          /usr/bin/python3 -c 'import cryptography' || sudo apt-get install -y python3-cryptography
+          /usr/bin/python3 -m unittest discover -s tests/extensions -v
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
@@ -64,7 +65,7 @@ jobs:
               raise SystemExit("Missing APK")
           for apk in apks:
               with ZipFile(apk) as z:
-                  for name in ("victor_extensions.py", "vext.py", "README.md"):
+                  for name in ("victor_extensions.py", "vext.py", "publisher.py", "README.md"):
                       rel = "victor-extensions/" + name
                       if z.read("assets/" + rel) != Path("scripts", rel).read_bytes():
                           raise SystemExit(f"Unexpected content in {apk}: {rel}")
