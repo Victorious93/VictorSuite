@@ -35,8 +35,12 @@ object VsLinks {
     /** Colors and fonts note (docs/styling.md → styling.html on Pages). */
     const val STYLING = "${DOCS_SITE}styling.html"
 
-    /** Release check: newest release including pre-releases (/releases/latest skips pre-releases and 404s). */
-    const val RELEASES_API = "https://api.github.com/repos/Victorious93/VictorSuite/releases?per_page=1"
+    /**
+     * Release check: newest releases including pre-releases (/releases/latest skips pre-releases and 404s).
+     * The list also holds companion APK releases (tags companion-<id>-...), so the caller picks the
+     * newest VictorSuite tag (v<version>) from it.
+     */
+    const val RELEASES_API = "https://api.github.com/repos/Victorious93/VictorSuite/releases?per_page=20"
 
     // --- Feeds (served from this repo's remote/ directory) ---
     const val FEED_BASE = "https://raw.githubusercontent.com/Victorious93/VictorSuite/main/remote"

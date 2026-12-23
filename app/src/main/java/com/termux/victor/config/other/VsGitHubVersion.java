@@ -51,14 +51,19 @@ public class VsGitHubVersion {
                             String body = response.body();
                             LogUtils.i(TAG, "onSuccess body: " + body);
                             JsonElement rootElement = JsonParser.parseString(body);
-                            // releases?per_page=1 returns an array with the newest release, pre-releases included.
-                            String gitTag = null;
-                            if (rootElement.isJsonArray() && rootElement.getAsJsonArray().size() > 0) {
-                                JsonObject rootObject = rootElement.getAsJsonArray().get(0).getAsJsonObject();
-                                if (rootObject.has("tag_name") && !rootObject.get("tag_name").isJsonNull()) {
-                                    gitTag = rootObject.get("tag_name").getAsString();
+                            // releases?per_page=20 returns the newest releases, pre-releases included, newest first.
+                            // Companion APK releases share the list, so take the first VictorSuite tag.
+                            java.util.List<String> tags = new java.util.ArrayList<>();
+                            if (rootElement.isJsonArray()) {
+                                for (JsonElement item : rootElement.getAsJsonArray()) {
+                                    if (!item.isJsonObject()) continue;
+                                    JsonObject rootObject = item.getAsJsonObject();
+                                    if (rootObject.has("tag_name") && !rootObject.get("tag_name").isJsonNull()) {
+                                        tags.add(rootObject.get("tag_name").getAsString());
+                                    }
                                 }
                             }
+                            String gitTag = firstSuiteTag(tags);
                             LogUtils.i(TAG, "onSuccess gitTag: " + gitTag + " ,local: " + BuildConfig.VERSION_NAME);
                             if (isNewerRelease(gitTag, BuildConfig.VERSION_NAME)) {
                                 UUtils.runOnUIThread(() -> textView.setVisibility(View.VISIBLE));
@@ -87,6 +92,15 @@ public class VsGitHubVersion {
                     UUtils.runOnUIThread(() -> textView.setVisibility(View.GONE));
                 }
             });
+    }
+
+    /** The first tag that is a VictorSuite release (v<digits>...), skipping companion-<id>-... releases. */
+    static String firstSuiteTag(java.util.List<String> tags) {
+        if (tags == null) return null;
+        for (String tag : tags) {
+            if (tag != null && tag.matches("[vV]?[0-9].*")) return tag;
+        }
+        return null;
     }
 
     /** Strips a leading "v"/"V" and any "VictorSuite" prefix from a release tag or name. */
