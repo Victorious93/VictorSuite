@@ -53,6 +53,23 @@ jobs:
       - name: Build debug APKs
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Check VictorExtensions CLI and packaged assets
+        run: |
+          python3 -m unittest discover -s tests/extensions -v
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          apks = list(Path("app/build/outputs/apk").rglob("*.apk"))
+          if not apks:
+              raise SystemExit("Missing APK")
+          for apk in apks:
+              with ZipFile(apk) as z:
+                  for name in ("victor_extensions.py", "vext.py", "README.md"):
+                      rel = "victor-extensions/" + name
+                      if z.read("assets/" + rel) != Path("scripts", rel).read_bytes():
+                          raise SystemExit(f"Unexpected content in {apk}: {rel}")
+          PY
+
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest :terminal-emulator:testDebugUnitTest --continue --stacktrace
 
