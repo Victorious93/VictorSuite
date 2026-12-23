@@ -1,7 +1,15 @@
 #!/data/data/com.termux/files/usr/bin/sh
+# VictorSuite: starts the X server from the separate X11 app (VictorX11 or upstream Termux:X11).
+# The loader is a class inside VictorSuite's own APK (com.termux.victor.x11.X11Loader); it checks the
+# X11 app's signing certificate before running its code.
 [ -z "${LD_LIBRARY_PATH+x}" ] || export XSTARTUP_LD_LIBRARY_PATH="$LD_LIBRARY_PATH"
 [ -z "${LD_PRELOAD+x}" ] || export XSTARTUP_LD_PRELOAD="$LD_PRELOAD"
 [ -z "${CLASSPATH+x}" ] || export XSTARTUP_CLASSPATH="$CLASSPATH"
-export CLASSPATH=/data/data/com.termux/files/usr/libexec/termux-x11/loader.apk
+VS_APK="$(/system/bin/pm path com.termux 2>/dev/null | sed -n '1s/^package://p')"
+if [ -z "$VS_APK" ]; then
+  echo "termux-x11: could not find VictorSuite's APK path (pm path com.termux)." >&2
+  exit 1
+fi
+export CLASSPATH="$VS_APK"
 unset LD_LIBRARY_PATH LD_PRELOAD
-exec /system/bin/app_process -Xnoimage-dex2oat / com.termux.x11.Loader "$@"
+exec /system/bin/app_process -Xnoimage-dex2oat / com.termux.victor.x11.X11Loader "$@"
