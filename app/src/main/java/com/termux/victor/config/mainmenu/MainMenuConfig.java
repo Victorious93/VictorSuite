@@ -10,6 +10,7 @@ import com.termux.victor.config.mainmenu.config.Hak5CompanionClickConfig;
 import com.termux.victor.config.mainmenu.config.AdbShellRunClickConfig;
 import com.termux.victor.config.mainmenu.config.AiAgentsPackClickConfig;
 import com.termux.victor.config.mainmenu.config.AiCliSetupClickConfig;
+import com.termux.victor.config.mainmenu.config.ExtensionKitClickConfig;
 import com.termux.victor.config.mainmenu.config.AndroidIdeClickConfig;
 import com.termux.victor.config.mainmenu.config.ApkAnalysisClickConfig;
 import com.termux.victor.config.mainmenu.config.BackupRestoreClickConfig;
@@ -189,6 +190,7 @@ public class MainMenuConfig implements BaseConfig {
         vsFeaturesClicks.add(new HeadscaleClickConfig());
         vsFeaturesClicks.add(new ApkAnalysisClickConfig());
         vsFeaturesClicks.add(new AndroidIdeClickConfig());
+        vsFeaturesClicks.add(new ExtensionKitClickConfig());
         vsFeaturesClicks.add(new AiCliSetupClickConfig());
         vsFeaturesClicks.add(new AiAgentsPackClickConfig());
         vsFeaturesClicks.add(new WebDataClickConfig());

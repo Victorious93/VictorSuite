@@ -253,6 +253,8 @@
             click="java:com.termux.victor.config.mainmenu.config.ApkAnalysisClickConfig" />
         <item tag="Android IDE"
             click="java:com.termux.victor.config.mainmenu.config.AndroidIdeClickConfig" />
+        <item tag="VictorExtensions"
+            click="java:com.termux.victor.config.mainmenu.config.ExtensionKitClickConfig" />
         <item tag="AI CLIs"
             click="java:com.termux.victor.config.mainmenu.config.AiCliSetupClickConfig" />
         <item tag="AI Coding Agents"
