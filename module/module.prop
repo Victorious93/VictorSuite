@@ -1,0 +1,6 @@
+id=victorsuite_sysapp
+name=VictorSuite System App
+version=v0.0.0
+versionCode=0
+author=Victorious
+description=Optional: installs VictorSuite (com.termux) as a privileged system app in /system/priv-app. VictorSuite works fully without this module.
