@@ -1,0 +1,39 @@
+#!/sbin/sh
+# shellcheck disable=SC2034,SC1091  # OUTFD/ZIPFILE are read by util_functions.sh
+
+# VictorSuite System App module installer entry point.
+# Standard Magisk module installer interface (Magisk module template, GPL-3.0).
+# KernelSU and APatch run their own installer and source customize.sh directly,
+# so this file is only used by Magisk (app install or recovery).
+
+#################
+# Initialization
+#################
+
+umask 022
+
+# echo before loading util_functions
+ui_print() { echo "$1"; }
+
+require_new_magisk() {
+  ui_print "*******************************"
+  ui_print " Please install Magisk v20.4+! "
+  ui_print "*******************************"
+  exit 1
+}
+
+########################
+# Load util_functions.sh
+########################
+
+OUTFD=$2
+ZIPFILE=$3
+
+mount /data 2>/dev/null
+
+[ -f /data/adb/magisk/util_functions.sh ] || require_new_magisk
+. /data/adb/magisk/util_functions.sh
+[ "${MAGISK_VER_CODE:-0}" -lt 20400 ] && require_new_magisk
+
+install_module
+exit 0
