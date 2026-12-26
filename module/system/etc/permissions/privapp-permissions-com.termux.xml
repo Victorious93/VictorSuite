@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  VictorSuite System App module (optional).
+  Privileged permissions that VictorSuite (package com.termux) requests and that Android
+  treats as privileged (protectionLevel includes "privileged", checked against the
+  android-36 platform manifest). Without this allowlist a priv-app requesting them is
+  denied, and on user builds the boot can fail with a privapp-permissions error.
+  CI checks the packaged APK and fails if it requests a privileged permission missing here.
+  SPDX-License-Identifier: GPL-3.0-only
+-->
+<permissions>
+    <privapp-permissions package="com.termux">
+        <permission name="android.permission.DUMP" />
+        <permission name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" />
+        <permission name="android.permission.PACKAGE_USAGE_STATS" />
+        <permission name="android.permission.READ_LOGS" />
+        <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+    </privapp-permissions>
+</permissions>

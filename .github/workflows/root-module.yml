@@ -1,0 +1,156 @@
+name: Root module
+
+# Builds the optional VictorSuite system-app root module (Magisk / KernelSU / APatch)
+# and uploads the flashable zip as a CI artifact. Never creates or publishes a release.
+# VictorSuite runs standalone without this module.
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "module/**"
+      - "scripts/build-root-module.sh"
+      - "scripts/ci/check_privapp_permissions.py"
+      - "tests/root-module/**"
+      - ".github/workflows/root-module.yml"
+  push:
+    branches: [ "main" ]
+    paths:
+      - "module/**"
+      - "scripts/build-root-module.sh"
+      - "scripts/ci/check_privapp_permissions.py"
+      - "tests/root-module/**"
+      - ".github/workflows/root-module.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  root-module:
+    runs-on: ubuntu-latest
+    env:
+      # Release signing comes only from repo secrets. When they are absent the
+      # module bundles the debug-signed APK and is labelled debug-signed.
+      HAS_SIGNING_SECRETS: ${{ secrets.SIGNING_KEYSTORE_BASE64 != '' && secrets.KEY_ALIAS != '' && secrets.KEY_PASSWORD != '' && secrets.STORE_PASSWORD != '' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate module sources
+        run: |
+          set -euo pipefail
+          sh -n module/customize.sh
+          sh -n module/META-INF/com/google/android/update-binary
+          bash -n scripts/build-root-module.sh
+          shellcheck -s sh module/customize.sh
+          shellcheck -s sh module/META-INF/com/google/android/update-binary
+          shellcheck -s bash scripts/build-root-module.sh
+          grep -qx '#MAGISK' module/META-INF/com/google/android/updater-script
+          for key in id name version versionCode author description; do
+            grep -q "^${key}=" module/module.prop || { echo "::error::module.prop missing $key"; exit 1; }
+          done
+          grep -qx 'id=victorsuite_sysapp' module/module.prop
+          grep -qx 'author=Victorious' module/module.prop
+          if grep -q '^SKIPUNZIP=1$' module/customize.sh; then
+            echo "::error::customize.sh must not set SKIPUNZIP=1"; exit 1
+          fi
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("module/system/etc/permissions/privapp-permissions-com.termux.xml").getroot()
+          assert root.tag == "permissions", root.tag
+          blocks = root.findall("privapp-permissions")
+          assert [b.get("package") for b in blocks] == ["com.termux"], "allowlist must target com.termux only"
+          names = [p.get("name") for b in blocks for p in b.findall("permission")]
+          assert names and all(n and n.startswith("android.permission.") for n in names), names
+          assert len(names) == len(set(names)), "duplicate permission"
+          print("privapp-permissions XML ok:", len(names), "permissions")
+          PY
+          if git ls-files module | grep -Ei '\.(apk|zip|jks|keystore)$'; then
+            echo "::error::binary APK/zip or keystore committed under module/"; exit 1
+          fi
+          bash tests/root-module/test_build_root_module.sh
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - name: Install required SDK components
+        run: |
+          sdkmanager --install \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;29.0.14206865"
+
+      - name: Build release-signed APK
+        if: env.HAS_SIGNING_SECRETS == 'true'
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew :app:downloadBootstraps
+          ./gradlew :app:assembleRelease --stacktrace
+          APK=$(ls app/build/outputs/apk/release/*universal*.apk | head -1)
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          echo "SIGNING=release-signed" >> "$GITHUB_ENV"
+
+      - name: Build debug-signed APK (release signing secrets not available)
+        if: env.HAS_SIGNING_SECRETS != 'true'
+        env:
+          # Debug builds are split per ABI by default; the module needs one universal APK.
+          TERMUX_SPLIT_APKS_FOR_DEBUG_BUILDS: "0"
+        run: |
+          set -euo pipefail
+          echo "::warning::Release signing secrets are not available; the module bundles the DEBUG-SIGNED APK. It will not upgrade a release-signed VictorSuite install."
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --stacktrace
+          APK=$(ls app/build/outputs/apk/debug/*universal*.apk | head -1)
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          echo "SIGNING=debug-signed" >> "$GITHUB_ENV"
+
+      - name: Remove signing material from the environment
+        if: always()
+        run: |
+          rm -f app/build/signing/release.jks
+
+      - name: Verify bundled APK
+        run: |
+          set -euo pipefail
+          echo "APK=$APK ($SIGNING)"
+          "$ANDROID_HOME"/build-tools/36.0.0/apksigner verify --print-certs "$APK" | grep -E 'Verifies|certificate SHA-256' || true
+          scripts/ci/verify_apk.sh "$APK"
+          python3 scripts/ci/check_privapp_permissions.py "$APK" module/system/etc/permissions/privapp-permissions-com.termux.xml
+
+      - name: Package root module zip
+        run: |
+          set -euo pipefail
+          VNAME=$(grep -oP '^\s*versionName "\K[^"]+' app/build.gradle | head -1)
+          OUT="out/VictorSuite-sysapp-v${VNAME}-${SIGNING}.zip"
+          scripts/build-root-module.sh --apk "$APK" --out "$OUT" --signing "$SIGNING"
+          unzip -l "$OUT"
+          ( cd out && sha256sum -c ./*.sha256 )
+          grep -qx "apk_signing=$SIGNING" <(unzip -p "$OUT" SIGNING.txt)
+          echo "MODULE_ZIP=$OUT" >> "$GITHUB_ENV"
+
+      - name: Upload root module zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: VictorSuite-system-app-module-${{ env.SIGNING }}
+          path: |
+            out/*.zip
+            out/*.sha256
+          retention-days: 14
+          if-no-files-found: error
