@@ -63,7 +63,7 @@ class SubnetScannerTest {
 
     @Test
     fun onlyPrivateLanAddressesAreEverScanned() {
-        for (address in listOf("8.8.8.8", "100.101.7.12", "127.0.0.1", "169.254.1.1", "don-ubuntu.local", "", "1.2.3")) {
+        for (address in listOf("8.8.8.8", "100.101.7.12", "127.0.0.1", "169.254.1.1", "alex-ubuntu.local", "", "1.2.3")) {
             assertEquals(address, emptyList<String>(), SubnetScanner.candidates(address, 24))
         }
         assertEquals(emptyList<String>(), SubnetScanner.candidates("192.168.1.42", -1))

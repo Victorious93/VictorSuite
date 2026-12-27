@@ -56,9 +56,9 @@ public class VsMotdTest {
     }
 
     @Test public void keepsUserEdited() throws Exception {
-        File f = motd("hello from Don\n");
+        File f = motd("hello from Alex\n");
         assertFalse(VsMotd.installIfStock(tmp.getRoot()));
-        assertEquals("hello from Don\n", read(f));
+        assertEquals("hello from Alex\n", read(f));
     }
 
     @Test public void leavesMissingAlone() throws Exception {

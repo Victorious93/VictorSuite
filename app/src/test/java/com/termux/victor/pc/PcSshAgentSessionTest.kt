@@ -16,7 +16,7 @@ class PcSshAgentSessionTest {
 
     private var signCalls = 0
     private val blob = byteArrayOf(1, 2, 3, 4)
-    private val protocol = PcSshAgentProtocol(blob, "victorpc", "don", { signCalls++; byteArrayOf(9) }, { byteArrayOf(9) })
+    private val protocol = PcSshAgentProtocol(blob, "victorpc", "alex", { signCalls++; byteArrayOf(9) }, { byteArrayOf(9) })
     private val failure = frame(byteArrayOf(5))
     private val identities = frame(byteArrayOf(12) + u32(1) + u32(blob.size) + blob + u32(8) + "victorpc".toByteArray())
 
@@ -82,7 +82,7 @@ class PcSshAgentSessionTest {
     }
 
     @Test fun failedWriteEndsConnection() {
-        val boom = PcSshAgentProtocol(blob, "c", "don", { throw IllegalStateException() }, { byteArrayOf() })
+        val boom = PcSshAgentProtocol(blob, "c", "alex", { throw IllegalStateException() }, { byteArrayOf() })
         val bad = object : java.io.OutputStream() { override fun write(b: Int) { throw java.io.IOException() } }
         val r = PcSshAgentSession(boom) { true }.serve(ByteArrayInputStream(frame(byteArrayOf(11))), bad)
         assertEquals(End.ERROR, r.end); assertEquals(0, r.answered)

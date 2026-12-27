@@ -21,7 +21,7 @@ class PairingCoreTest {
     private val dev = "K3VQ7M2XH9PDT4WA"
     private val pub = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHzRT5f/I7BO5T2aUM4EzzwPf1aiGZ7eCGEt4LMC1ffZH3lILMfzw26hCLv0IzCWc/694fdY2EKTG1ONGBrk7Hg="
     private val hk = "ssh-ed25519:SHA256:gHC80Ray5GnftiotQW/JWkdaUZrT2zhJoAgvVkpna9w"
-    private val qr = "victorpc://pair?v=1&id=7Q2M4KX9TB5N&n=don-ubuntu&u=don&h=192.168.1.42,don-ubuntu.local,100.101.7.12&p=22&hk=$hk&pp=47022&t=AAECAwQFBgcICQoLDA0ODw&x=1762755600&cap=sftp"
+    private val qr = "victorpc://pair?v=1&id=7Q2M4KX9TB5N&n=alex-ubuntu&u=alex&h=192.168.1.42,alex-ubuntu.local,100.101.7.12&p=22&hk=$hk&pp=47022&t=AAECAwQFBgcICQoLDA0ODw&x=1762755600&cap=sftp"
     private val now = 1762755000L
 
     private fun manual() = PairingTranscript.manualKey("h7kd-2mqx 9p")!!
@@ -40,9 +40,9 @@ class PairingCoreTest {
     fun parsesTheSpecExample() {
         val p = (parse(qr) as PairingPayload.Result.Ok).payload
         assertEquals(id, p.id)
-        assertEquals("don-ubuntu", p.name)
-        assertEquals("don", p.user)
-        assertEquals(listOf("192.168.1.42", "don-ubuntu.local", "100.101.7.12"), p.hosts)
+        assertEquals("alex-ubuntu", p.name)
+        assertEquals("alex", p.user)
+        assertEquals(listOf("192.168.1.42", "alex-ubuntu.local", "100.101.7.12"), p.hosts)
         assertEquals(22, p.sshPort)
         assertEquals(listOf(hk), p.hostKeys)
         assertEquals(47022, p.pairPort)
@@ -53,7 +53,7 @@ class PairingCoreTest {
 
     @Test
     fun plusStaysPlusAndPercentEncodingIsDecoded() {
-        val uri = qr.replace("n=don-ubuntu", "n=Victorious%27s+PC%20%C3%A9").replace("h=192.168.1.42", "h=[fd00::1]")
+        val uri = qr.replace("n=alex-ubuntu", "n=Victorious%27s+PC%20%C3%A9").replace("h=192.168.1.42", "h=[fd00::1]")
         val p = (parse("$uri&future=1") as PairingPayload.Result.Ok).payload
         assertEquals("Victorious's+PC é", p.name)
         assertEquals("[fd00::1]", p.hosts[0])
@@ -71,9 +71,9 @@ class PairingCoreTest {
     fun refusesBadFields() {
         val bad = listOf(
             "id" to qr.replace(id, "short"),
-            "n" to qr.replace("n=don-ubuntu", "n=a%0Ab"),
-            "n" to qr.replace("n=don-ubuntu", "n=%FF"),
-            "u" to qr.replace("u=don", "u=-oProxyCommand"),
+            "n" to qr.replace("n=alex-ubuntu", "n=a%0Ab"),
+            "n" to qr.replace("n=alex-ubuntu", "n=%FF"),
+            "u" to qr.replace("u=alex", "u=-oProxyCommand"),
             "h" to qr.replace("192.168.1.42", "999.1.1.1"),
             "h" to qr.replace("192.168.1.42", "-host"),
             "h" to qr.replace("192.168.1.42", "a b"),

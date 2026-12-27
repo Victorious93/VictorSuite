@@ -56,7 +56,7 @@ Unknown keys MUST be ignored. Duplicated keys → refuse.
 Example (throwaway values, same as the test vector in §4):
 
 ```
-victorpc://pair?v=1&id=7Q2M4KX9TB5N&n=don-ubuntu&u=don&h=192.168.1.42,don-ubuntu.local,100.101.7.12&p=22&hk=ssh-ed25519:SHA256:gHC80Ray5GnftiotQW/JWkdaUZrT2zhJoAgvVkpna9w&pp=47022&t=AAECAwQFBgcICQoLDA0ODw&x=1762755600&cap=sftp
+victorpc://pair?v=1&id=7Q2M4KX9TB5N&n=alex-ubuntu&u=alex&h=192.168.1.42,alex-ubuntu.local,100.101.7.12&p=22&hk=ssh-ed25519:SHA256:gHC80Ray5GnftiotQW/JWkdaUZrT2zhJoAgvVkpna9w&pp=47022&t=AAECAwQFBgcICQoLDA0ODw&x=1762755600&cap=sftp
 ```
 
 ### 2.1 Manual-code fallback (headless PC)
