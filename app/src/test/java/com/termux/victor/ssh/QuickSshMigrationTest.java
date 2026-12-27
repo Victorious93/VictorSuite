@@ -53,7 +53,7 @@ public class QuickSshMigrationTest {
 
     private static final String LEGACY = "[" +
         "{\"alias\":\"pc\",\"host\":\"10.0.0.2\",\"port\":22,\"username\":\"root\",\"password\":\"it's\",\"useKey\":false}," +
-        "{\"alias\":\"nas\",\"host\":\"nas.lan\",\"port\":2222,\"username\":\"don\",\"useKey\":true,\"keyPath\":\"/k\"}," +
+        "{\"alias\":\"nas\",\"host\":\"nas.lan\",\"port\":2222,\"username\":\"alex\",\"useKey\":true,\"keyPath\":\"/k\"}," +
         "{\"alias\":\"empty\",\"host\":\"h\",\"port\":22,\"username\":\"u\",\"password\":\"\",\"useKey\":false}" +
         "]";
 

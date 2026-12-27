@@ -21,7 +21,7 @@ class PcProfileStoreTest {
     private val profile = PcProfile(
         id = "7Q2M4KX9TB5N",
         name = "Desk \"PC\"",
-        user = "don",
+        user = "alex",
         hosts = listOf("192.168.1.10", "pc.local", "[fd7a::1]"),
         sshPort = 22,
         hostKeys = listOf(hk),
@@ -77,7 +77,7 @@ class PcProfileStoreTest {
         val store = PcProfileStore(file())
         val invalid = listOf(
             profile.copy(id = "short"),
-            profile.copy(user = "Don;rm"),
+            profile.copy(user = "Alex;rm"),
             profile.copy(hosts = emptyList()),
             profile.copy(hosts = listOf("a b")),
             profile.copy(sshPort = 0),
@@ -100,7 +100,7 @@ class PcProfileStoreTest {
             "",
             good.dropLast(5),
             good.replace("\"schema_version\":1", "\"schema_version\":2"),
-            good.replace("\"don\"", "\"Not Valid\""),
+            good.replace("\"alex\"", "\"Not Valid\""),
             good.replace("\"port\":22", "\"port\":\"x\""),
         )
         for (text in damaged) {

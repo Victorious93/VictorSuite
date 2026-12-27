@@ -12,7 +12,7 @@ public class QuickSshCommandBuilderTest {
     private static final String UKH = "/data/data/com.termux/files/home/.ssh/known_hosts";
 
     private static QuickSshCommandBuilder base() {
-        return new QuickSshCommandBuilder().host("192.168.1.5").port(22).username("don")
+        return new QuickSshCommandBuilder().host("192.168.1.5").port(22).username("alex")
             .knownHostsFile(KH).knownHostsFile(UKH);
     }
 
@@ -22,7 +22,7 @@ public class QuickSshCommandBuilderTest {
         assertEquals("sshpass -f '/data/data/com.termux/cache/victor-ssh-pass/p-1' ssh"
             + " -o StrictHostKeyChecking=accept-new"
             + " -o 'UserKnownHostsFile=" + KH + " " + UKH + "'"
-            + " -o NumberOfPasswordPrompts=1 -p 22 -- 'don@192.168.1.5'", cmd);
+            + " -o NumberOfPasswordPrompts=1 -p 22 -- 'alex@192.168.1.5'", cmd);
     }
 
     @Test
@@ -62,7 +62,7 @@ public class QuickSshCommandBuilderTest {
             .passwordFifo("/ignored").build();
         assertFalse(cmd.contains("sshpass"));
         assertTrue(cmd.contains(" -o IdentitiesOnly=yes -i '/data/data/com.termux/files/home/.ssh/my_pc.key'"));
-        assertTrue(cmd.endsWith(" -p 22 -- 'don@192.168.1.5'"));
+        assertTrue(cmd.endsWith(" -p 22 -- 'alex@192.168.1.5'"));
     }
 
     @Test
