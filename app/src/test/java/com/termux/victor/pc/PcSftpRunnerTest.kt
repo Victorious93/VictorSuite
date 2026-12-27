@@ -7,7 +7,9 @@ import com.termux.victor.pc.sftp.PcSftpOps.Plan
 import com.termux.victor.pc.sftp.PcSftpRunner
 import com.termux.victor.pc.sftp.PcSftpRunner.Outcome
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.io.OutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,6 +26,8 @@ class PcSftpRunnerTest {
         override fun rm(path: String) = rec("rm $path")
         override fun rmdir(path: String) = rec("rmdir $path")
         override fun put(data: InputStream, remotePath: String) = rec("put $remotePath")
+        var content = ByteArray(0)
+        override fun get(remotePath: String, out: OutputStream) { rec("get $remotePath"); out.write(content) }
     }
 
     private val data get() = ByteArrayInputStream(byteArrayOf(1))
@@ -90,5 +94,28 @@ class PcSftpRunnerTest {
         val f = Fake(failWith = IllegalStateException("secret /home/v/x\u0007"))
         val out = PcSftpRunner.run(f, Plan.Mkdir("/h/n"))
         assertEquals(Outcome.Failed("IllegalStateException"), out)
+    }
+
+    @Test
+    fun downloadWritesTheFileAndStopsAtTheLimit() {
+        val f = Fake()
+        f.content = ByteArray(10) { it.toByte() }
+        val ok = ByteArrayOutputStream()
+        assertEquals(Outcome.Done, PcSftpRunner.download(f, "/h/a.bin", ok, maxBytes = 10))
+        assertEquals(10, ok.size())
+        val cut = ByteArrayOutputStream()
+        assertEquals(Outcome.TooLarge, PcSftpRunner.download(f, "/h/a.bin", cut, maxBytes = 9))
+        assertTrue(cut.size() <= 9)
+    }
+
+    @Test
+    fun downloadRefusesRootAndNonCanonicalPathsAndReportsOnlyTheErrorClass() {
+        val f = Fake()
+        val out = ByteArrayOutputStream()
+        assertEquals(Outcome.Refused(PcSftpOps.Refusal.BAD_NAME), PcSftpRunner.download(f, "/", out))
+        assertEquals(Outcome.Refused(PcSftpOps.Refusal.BAD_NAME), PcSftpRunner.download(f, "/h/../x", out))
+        assertTrue(f.calls.isEmpty())
+        val bad = Fake(failWith = IllegalStateException("secret /path"))
+        assertEquals(Outcome.Failed("IllegalStateException"), PcSftpRunner.download(bad, "/h/a", out))
     }
 }
