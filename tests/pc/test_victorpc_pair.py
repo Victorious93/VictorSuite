@@ -179,17 +179,17 @@ class LoopbackServer(unittest.TestCase):
 
 class Offer(unittest.TestCase):
     def test_uri_reproduces_the_spec_2_example(self):
-        uri = vp.build_uri(ID, "don-ubuntu", "don",
-                           ["192.168.1.42", "don-ubuntu.local", "100.101.7.12"], 22, HK, 47022,
+        uri = vp.build_uri(ID, "alex-ubuntu", "alex",
+                           ["192.168.1.42", "alex-ubuntu.local", "100.101.7.12"], 22, HK, 47022,
                            TOKEN, 1762755600, ["sftp"])
         self.assertEqual(uri, (
-            "victorpc://pair?v=1&id=7Q2M4KX9TB5N&n=don-ubuntu&u=don"
-            "&h=192.168.1.42,don-ubuntu.local,100.101.7.12&p=22"
+            "victorpc://pair?v=1&id=7Q2M4KX9TB5N&n=alex-ubuntu&u=alex"
+            "&h=192.168.1.42,alex-ubuntu.local,100.101.7.12&p=22"
             "&hk=ssh-ed25519:SHA256:gHC80Ray5GnftiotQW/JWkdaUZrT2zhJoAgvVkpna9w"
             "&pp=47022&t=AAECAwQFBgcICQoLDA0ODw&x=1762755600&cap=sftp"))
 
     def test_uri_escapes_plus_ampersand_and_space(self):
-        uri = vp.build_uri(ID, "a b&c", "don", ["fd00::1"], 22, "ssh-ed25519:SHA256:a+b", 47022,
+        uri = vp.build_uri(ID, "a b&c", "alex", ["fd00::1"], 22, "ssh-ed25519:SHA256:a+b", 47022,
                            TOKEN, 1)
         self.assertIn("&n=a%20b%26c&", uri)
         self.assertIn("&hk=ssh-ed25519:SHA256:a%2Bb&", uri)
@@ -200,7 +200,7 @@ class Offer(unittest.TestCase):
         for ok in ("10.0.0.2", "172.31.1.1", "192.168.1.42", "100.101.7.12", "fd7a:115c::1"):
             vp.check_offer_host(ok)
         for bad in ("0.0.0.0", "::", "127.0.0.1", "8.8.8.8", "172.32.0.1", "100.128.0.1",
-                    "169.254.1.1", "don-ubuntu.local"):
+                    "169.254.1.1", "alex-ubuntu.local"):
             with self.assertRaises(ValueError, msg=bad):
                 vp.check_offer_host(bad)
 

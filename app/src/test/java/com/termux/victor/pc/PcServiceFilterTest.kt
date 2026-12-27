@@ -52,7 +52,7 @@ class PcServiceFilterTest {
     @Test
     fun targetsPreferThisPcsRecordsThenTheLastSeenHostAndSkipOtherProfiles() {
         val profile = PcProfile(
-            id, "PC", "don", listOf("192.168.1.10", "pc.example.ts.net"), 2200, listOf("unused"),
+            id, "PC", "alex", listOf("192.168.1.10", "pc.example.ts.net"), 2200, listOf("unused"),
             emptySet(), 1, lastSeenHost = "pc.example.ts.net", lastSeenAtMillis = 2,
         )
         val found = listOf(

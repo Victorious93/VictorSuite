@@ -33,7 +33,7 @@ class PcSshAgentServerTest {
     private fun u32(v: Int) = byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte())
     private fun frame(b: ByteArray) = u32(b.size) + b
 
-    private val protocol = PcSshAgentProtocol(byteArrayOf(1, 2, 3, 4), "victorpc", "don", { byteArrayOf(9) }, { byteArrayOf(9) })
+    private val protocol = PcSshAgentProtocol(byteArrayOf(1, 2, 3, 4), "victorpc", "alex", { byteArrayOf(9) }, { byteArrayOf(9) })
     private val session = PcSshAgentSession(protocol) { true }
     private val direct = Executor { it.run() }
 
