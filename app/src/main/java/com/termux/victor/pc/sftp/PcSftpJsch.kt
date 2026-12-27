@@ -3,6 +3,7 @@ package com.termux.victor.pc.sftp
 import com.jcraft.jsch.ChannelSftp
 import com.jcraft.jsch.SftpException
 import java.io.InputStream
+import java.io.OutputStream
 
 /**
  * [PcSftpChannel] over a connected JSch [ChannelSftp] (docs/REMOTE_PC_PLAN.md section 4, plan PR 7, fifth slice).
@@ -39,4 +40,6 @@ class PcSftpJsch(private val channel: ChannelSftp) : PcSftpChannel {
     override fun rmdir(path: String) = channel.rmdir(path)
 
     override fun put(data: InputStream, remotePath: String) = channel.put(data, remotePath, ChannelSftp.OVERWRITE)
+
+    override fun get(remotePath: String, out: OutputStream) = channel.get(remotePath, out)
 }
