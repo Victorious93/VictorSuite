@@ -51,6 +51,29 @@ Documented and present in the codebase (VictorSuite features, under the `com.ter
 
 Upstream Termux capabilities (terminal emulator, packages via bootstrap, `RUN_COMMAND`) remain the foundation.
 
+## Default terminal prompt
+
+Interactive bash sessions use a colorful prompt by default. Nothing needs to be turned on.
+
+```text
+ok V-Suite@user ~ $                      non-root, last command succeeded
+x1 V-Suite@user ~/.../src/app (main*) $  non-root, last command failed with status 1, inside a git repo with changes
+ok V-Suite@root ~ #                      root (su, tsu, or any shell whose user id is 0)
+```
+
+From left to right: the last exit status (`ok` in cyan, or `x` plus the status in magenta), `V-Suite@user` in cyan or `V-Suite@root` in magenta, the shortened current directory (`~` for home, at most the last two folders), the git branch in magenta with `*` when the repo has changes (left out when git is not installed or the folder is not a repo), and `$` for non-root or `#` for root.
+
+Colors use the dark neon palette (cyan `#00E5FF`, magenta `#FF2BD6`) with truecolor when the terminal reports it, 256 colors on `xterm-256color`, and plain bright colors otherwise.
+
+VictorSuite installs the prompt script to `$PREFIX/etc/victorsuite/prompt.bash` and adds a small `vs-prompt` block at the end of `$PREFIX/etc/bash.bashrc` when the app starts. `~/.bashrc` is read after that file, so your own `PS1` there still wins. A `PS1` exported before bash starts, or one already customized in `etc/bash.bashrc`, is also left alone.
+
+Turn the default prompt off in either of these ways:
+
+- `touch ~/.victorsuite/no-default-prompt` (undo with `rm ~/.victorsuite/no-default-prompt`)
+- add `export VICTORSUITE_PROMPT=off` to `~/.bashrc`
+
+Either way the previous Termux prompt (green directory, then `$` or `#`) comes back. Setting your own `PS1` in `~/.bashrc` replaces it instead. Only bash is covered; VictorSuite does not ship zsh or fish configs.
+
 ## Screenshots
 
 > Placeholders — add device captures when you publish or document a release.

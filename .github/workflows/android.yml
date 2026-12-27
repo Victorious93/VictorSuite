@@ -93,6 +93,12 @@ jobs:
           shellcheck -s sh app/src/main/assets/runcommand/vs-ask
           shellcheck -s bash app/src/main/assets/assistant/bashrc-hook.sh tests/assistant/test_vs_ask.sh
 
+      - name: Test the default colorful prompt
+        run: |
+          bash -n app/src/main/assets/prompt/vs-prompt.bash
+          bash tests/prompt/test_vs_prompt.sh
+          shellcheck -s bash app/src/main/assets/prompt/vs-prompt.bash tests/prompt/test_vs_prompt.sh
+
       - name: Verify debug APK matches source (id, version, targetSdk, native libs)
         run: |
           for apk in app/build/outputs/apk/debug/*.apk; do

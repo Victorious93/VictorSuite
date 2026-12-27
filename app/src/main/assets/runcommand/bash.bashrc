@@ -27,3 +27,10 @@ fi
 
 [ -r /data/data/com.termux/files/usr/share/bash-completion/bash_completion ] && . /data/data/com.termux/files/usr/share/bash-completion/bash_completion
 # vim: set noet ft=bash tw=4 sw=4 ff=unix
+
+# vs-prompt[start]
+# Default colorful prompt (V-Suite@user / V-Suite@root). Turn off: touch ~/.victorsuite/no-default-prompt
+if [ -r "${PREFIX:-/data/data/com.termux/files/usr}/etc/victorsuite/prompt.bash" ]; then
+    . "${PREFIX:-/data/data/com.termux/files/usr}/etc/victorsuite/prompt.bash"
+fi
+# vs-prompt[end]

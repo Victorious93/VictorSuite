@@ -22,3 +22,10 @@ if [ -x /data/data/com.termux/files/usr/libexec/termux/command-not-found ]; then
 		/data/data/com.termux/files/usr/libexec/termux/command-not-found "$1"
 	}
 fi
+
+# vs-prompt[start]
+# Default colorful prompt (V-Suite@user / V-Suite@root). Turn off: touch ~/.victorsuite/no-default-prompt
+if [ -r "${PREFIX:-/data/data/com.termux/files/usr}/etc/victorsuite/prompt.bash" ]; then
+    . "${PREFIX:-/data/data/com.termux/files/usr}/etc/victorsuite/prompt.bash"
+fi
+# vs-prompt[end]
