@@ -35,3 +35,9 @@ Concrete work an agent can pick up. Re-check the default branch, open pull reque
 - Merged, or still open and why
 - What was tested, and what was not tested
 - Claims labeled [Certain], [Likely], or [Guessing]
+
+## Changelog
+
+Newest first. One line per behavior change.
+
+- 2026-12-27: Default colorful bash prompt. Root shells show `V-Suite@root` and end with `#`; non-root shells show `V-Suite@user` and end with `$`. The prompt also shows the last exit status, the shortened directory, and the git branch with `*` when dirty, in cyan `#00E5FF` and magenta `#FF2BD6`. Installed to `$PREFIX/etc/victorsuite/prompt.bash` and sourced from the end of `$PREFIX/etc/bash.bashrc`, so `~/.bashrc` can override it. Turn it off with `touch ~/.victorsuite/no-default-prompt` or `export VICTORSUITE_PROMPT=off`. Tests: `tests/prompt/test_vs_prompt.sh` and `PromptBootstrapTest`. Not device-tested.

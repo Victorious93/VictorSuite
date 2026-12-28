@@ -1941,6 +1941,12 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             } catch (Exception ignored) {
             }
             // @}
+            // VictorSuite add {@ default colorful prompt (V-Suite@user / V-Suite@root)
+            try {
+                com.termux.victor.prompt.PromptInstaller.install(this);
+            } catch (Exception ignored) {
+            }
+            // @}
         }
         //写入主菜单信息
         writerMainMenuConfig(false);
