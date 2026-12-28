@@ -31,6 +31,8 @@ It is intended for personal learning, experimentation, and technical collaborati
 
 ## Features
 
+**Built-in Android IDE and voice tools.** Open Android IDE from the menu. Project browses VictorSuite home. Open a source file, edit, find, jump to a line and save in place. Gradle offers debug builds, tests, lint and task listing for trusted wrapper projects with a configured toolchain. Dictate or preview text with Android speech providers. [Setup, limits and checks](docs/VICTORSUITE_IDE.md).
+
 Documented and present in the codebase (VictorSuite features, under the `com.termux.victor` package):
 
 - **Linux containers** — install and switch between proot-based distributions (catalogue includes Ubuntu, Kali, Fedora, BlackArch, Kali NetHunter Rootless, and others via online-script / repository JSON).
