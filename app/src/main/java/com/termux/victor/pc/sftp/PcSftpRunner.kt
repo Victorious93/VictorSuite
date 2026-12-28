@@ -1,6 +1,8 @@
 package com.termux.victor.pc.sftp
 
+import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 
 /**
  * The seam between the SFTP browser and a real SFTP connection (docs/REMOTE_PC_PLAN.md section 4, plan PR 7,
@@ -16,6 +18,8 @@ interface PcSftpChannel {
     fun rmdir(path: String)
     /** Writes [data] to [remotePath]; the caller has already checked that the path is free. */
     fun put(data: InputStream, remotePath: String)
+    /** Streams the file at [remotePath] into [out]; the caller closes [out]. */
+    fun get(remotePath: String, out: OutputStream)
 }
 
 /**
@@ -38,6 +42,8 @@ object PcSftpRunner {
         data class Refused(val reason: PcSftpOps.Refusal) : Outcome()
         /** The target appeared since the listing; nothing was written. */
         object TargetExists : Outcome()
+        /** A download went past the byte limit and was stopped; the caller must delete what it wrote. */
+        object TooLarge : Outcome()
         data class Failed(val errorClass: String) : Outcome()
     }
 
@@ -78,6 +84,58 @@ object PcSftpRunner {
             }
         } catch (e: Exception) {
             Outcome.Failed(e.javaClass.simpleName)
+        }
+    }
+
+    /** Default cap for one download: 2 GiB. */
+    const val MAX_DOWNLOAD_BYTES: Long = 2L * 1024 * 1024 * 1024
+
+    /**
+     * Downloads [remotePath] into [out], stopping with [Outcome.TooLarge] once more than [maxBytes] would be
+     * written (the stream is cut off at the limit, so at most [maxBytes] reach [out]). The path must be canonical
+     * and not `/`. [out] is not closed here, and the caller picks the local file name (see [PcSftpTransfer]) and
+     * removes a partial file on any outcome other than [Outcome.Done].
+     */
+    fun download(
+        channel: PcSftpChannel,
+        remotePath: String,
+        out: OutputStream,
+        maxBytes: Long = MAX_DOWNLOAD_BYTES,
+    ): Outcome {
+        if (remotePath == "/" || !valid(remotePath) || maxBytes < 0) return Outcome.Refused(PcSftpOps.Refusal.BAD_NAME)
+        val limited = LimitedOutputStream(out, maxBytes)
+        return try {
+            channel.get(remotePath, limited)
+            Outcome.Done
+        } catch (e: Exception) {
+            if (limited.exceeded) Outcome.TooLarge else Outcome.Failed(e.javaClass.simpleName)
+        }
+    }
+
+    private class LimitedOutputStream(private val out: OutputStream, private val max: Long) : OutputStream() {
+        private var written = 0L
+        var exceeded = false
+            private set
+
+        override fun write(b: Int) {
+            check(1)
+            out.write(b)
+            written++
+        }
+
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            check(len.toLong())
+            out.write(b, off, len)
+            written += len
+        }
+
+        override fun flush() = out.flush()
+
+        private fun check(n: Long) {
+            if (written + n > max) {
+                exceeded = true
+                throw IOException("limit")
+            }
         }
     }
 
