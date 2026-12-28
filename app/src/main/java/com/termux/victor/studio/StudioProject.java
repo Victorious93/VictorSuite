@@ -27,6 +27,14 @@ final class StudioProject {
         return files;
     }
 
+    File create(File folder, String name) throws IOException {
+        if (!name.matches("[A-Za-z0-9_][A-Za-z0-9_.-]{0,126}"))
+            throw new IOException("Use a simple filename without a path");
+        File file = checked(new File(checked(folder), name));
+        if (!file.createNewFile()) throw new IOException("File already exists");
+        return file;
+    }
+
     String read(File file) throws IOException {
         if (!checked(file).isFile()) throw new IOException("Choose a regular file");
         try (InputStream in = new FileInputStream(file)) { return StudioText.read(in); }

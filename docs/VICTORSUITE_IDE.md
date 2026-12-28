@@ -10,8 +10,14 @@ Choose Android IDE in the menu. No second IDE, desktop or companion app is requi
 4. Choose assembleDebug, test, lint or tasks. Inspect the exit status and last 24,000 characters of output. Close requests termination of the wrapper process. Child processes may continue. Keep the activity open during builds. Rotation can interrupt work.
 5. Dictate inserts the recognition result at the selection. Android may use a network provider even when asked for offline recognition. Avoid sensitive text. Voice lists voices the installed TTS provider marks offline. Select text and tap Read, or read the full draft within the provider input limit. Stop ends playback. Speed adjusts the rate.
 
+## Editing code offline
+
+- In Project, browse to the destination folder and tap New file. Use up to 127 letters (ASCII), digits, underscores, dots or hyphens. Begin with a letter, digit or underscore. Creating an empty file never replaces an existing file.
+- Files opened from Project ending in .java, .kt, .kts or .gradle receive basic keyword, string and comment colors after typing pauses. To keep large files responsive, coloring stops at 1,200 spans. The saved text contains no styling.
+- Type a prefix such as `ret` and tap Complete in the top row. Scroll the row sideways if necessary. Selecting a suggestion replaces the identifier at the cursor. The editor offers up to 24 case-sensitive matches from common Java/Kotlin keywords and names in this document. These suggestions work offline and have no type or project awareness.
+
 ## Verification
 
 Run `bash tests/studio/test.sh` with JDK 17 and Bash on Linux. The wrapper fixture checks arguments, not a real Android build.
 
-Device checks pending. Test without a companion IDE installed, edit and reopen a Kotlin file, reject conflicting edits, cancel a picker, build a sample debug APK, inspect failed tests, rotate with edits, and try dictation and playback with available and missing providers. Track remaining work in ROADMAP.md.
+Device checks pending. Test without a companion IDE installed, create a Kotlin file, check colors and completion, save and reopen it, reject conflicting edits, cancel a picker, build a sample debug APK, inspect failed tests, rotate with edits, and try dictation and playback with available and missing providers. Track remaining work in ROADMAP.md.

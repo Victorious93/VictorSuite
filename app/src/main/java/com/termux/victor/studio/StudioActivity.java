@@ -72,6 +72,7 @@ public final class StudioActivity extends Activity {
             else source(active, true);
         });
         action(projects, "Gradle", v -> gradle());
+        action(projects, "Complete", v -> suggest());
         LinearLayout files = row();
         action(files, "Open", v -> confirm(() -> launch(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), OPEN)));
@@ -129,9 +130,10 @@ public final class StudioActivity extends Activity {
         editor.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            public void afterTextChanged(Editable s) { dirty = true; status(); }
+            public void afterTextChanged(Editable s) { dirty = true; status(); recolor(); }
         });
         status();
+        recolor();
     }
 
     private void status() {
@@ -220,6 +222,69 @@ public final class StudioActivity extends Activity {
         editor.getText().replace(Math.min(a,b), Math.max(a,b), text);
     }
 
+    private final Runnable highlight = () -> {
+        Editable buffer = editor.getText();
+        for (Tint old : buffer.getSpans(0, buffer.length(), Tint.class)) buffer.removeSpan(old);
+        if (active == null || !active.getName().matches(".*\\.(kt|kts|java|gradle)")) return;
+        StudioCode.scan(buffer.toString(), (a,b,color) -> buffer.setSpan(new Tint(color), a, b,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE), null);
+    };
+
+    private static final class Tint extends android.text.style.ForegroundColorSpan {
+        Tint(int color) { super(color); }
+    }
+
+    private void recolor() {
+        editor.removeCallbacks(highlight);
+        editor.postDelayed(highlight, 220);
+    }
+
+    private void suggest() {
+        String text = editor.getText().toString();
+        int cursor = editor.getSelectionEnd();
+        if (cursor < 0 || cursor != editor.getSelectionStart()) { message("Place the cursor after a prefix"); return; }
+        String[] words = StudioCode.suggest(text, cursor);
+        if (words.length == 0) { message("No matching keywords or names"); return; }
+        int from = StudioCode.start(text, cursor);
+        int end = cursor;
+        while (end < text.length() && Character.isJavaIdentifierPart(text.charAt(end))) end++;
+        final int to = end;
+        new AlertDialog.Builder(this).setTitle("Complete identifier").setItems(words, (d,i) -> {
+            if (text.length() - (to - from) + words[i].length() > StudioText.LIMIT) {
+                message("Editor limit reached");
+                return;
+            }
+            editor.getText().replace(from, to, words[i]);
+            editor.setSelection(from + words[i].length());
+        }).show();
+    }
+
+    private void newFile(File folder) {
+        EditText name = new EditText(this);
+        name.setSingleLine();
+        name.setHint("Example.kt");
+        new AlertDialog.Builder(this).setTitle("New file in " + folder.getName()).setView(name)
+                .setNegativeButton("Cancel", null).setPositiveButton("Create", (d,i) -> {
+                    String filename = name.getText().toString();
+                    confirm(() -> {
+                        busy = true;
+                        editor.setEnabled(false);
+                        worker.execute(() -> {
+                            try {
+                                File created = workspace.create(folder, filename);
+                                runOnUiThread(() -> {
+                                    active = created;
+                                    original = "";
+                                    complete("", true, created.getName());
+                                });
+                            } catch (IOException e) {
+                                runOnUiThread(() -> complete(null, false, e.getMessage()));
+                            }
+                        });
+                    });
+                }).show();
+    }
+
     private void browse(File folder) {
         busy = true;
         worker.execute(() -> {
@@ -239,7 +304,8 @@ public final class StudioActivity extends Activity {
                                 File file = files[index - (up ? 1 : 0)];
                                 if (file.isDirectory()) browse(file);
                                 else confirm(() -> source(file, false));
-                            }).setNegativeButton("Close", null).show();
+                            }).setNeutralButton("New file", (d,i) -> newFile(folder))
+                            .setNegativeButton("Close", null).show();
                 });
             } catch (IOException e) { runOnUiThread(() -> complete(null, false, e.getMessage())); }
         });
@@ -405,6 +471,7 @@ public final class StudioActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (speech != null) speech.shutdown();
+        if (editor != null) editor.removeCallbacks(highlight);
         closed = true;
         Process process = running;
         if (process != null) process.destroy();

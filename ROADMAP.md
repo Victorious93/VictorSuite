@@ -22,7 +22,7 @@ Agents pack (`vsphone`, `vstoken`); My PC guidance screen; Remote PC PRs 1–2 a
 | # | Item | Status | Notes |
 |---|---|---|---|
 | IDE1 | [Native IDE and voice](docs/VICTORSUITE_IDE.md) | in progress | Built-in project editor, Gradle runner, dictation and TTS. Verify Android builds and providers on device. |
-| IDE2 | Editor and toolchain | queued | Project creation, syntax highlighting, LSP completion, diagnostics, SDK/JDK setup, APK discovery and installation. |
+| IDE2 | Editor and toolchain | in progress | File creation, basic syntax colors and local suggestions implemented. Next steps include project creation, LSP completion, diagnostics, SDK/JDK setup, APK discovery and installation. |
 | VO1 | Voice production | queued | Audio export, long-form transcription, optional VoiceStudio engine integration for voice design, cloning and dubbing. |
 | S1 | Fix the File Browser LAN exposure and port clash (see `ARCHITECTURE.md` §6) | done | #151: loopback only, pinned HTTPS download, random login. Not tried on a device. |
 | U1 | Keep the Termux core in step with upstream fixes | done | 2026-12-15 sync to `termux/termux-app` `29e2f15`: 14 bug and security fixes ported (CLAUDE.md "Upstream Termux sync"). Bootstrap 2026.02.12 update left for its own PR with a device test. Package id stays `com.termux` (CLAUDE.md Gotchas). |
