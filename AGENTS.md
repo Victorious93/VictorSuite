@@ -40,6 +40,7 @@ Concrete work an agent can pick up. Re-check the default branch, open pull reque
 
 Newest first. One line per behavior change.
 
+- 2026-12-29: Fleet Guide update — no change you can see yet. Remote PC groundwork: `PcAgentSocketDir` plans how the ssh-agent socket folder is prepared (mode 0700, no symlinks, only a stale socket of this app is removed, anything else is refused). Nothing calls it; JVM tests only (13, run standalone with kotlinc, not through Gradle); not run on a phone. README: no user-visible change.
 - 2026-12-27: Fleet Guide update — Project → New file creates source files. Complete suggests local keywords and identifiers. Java, Kotlin and Gradle files receive syntax colors.
 - 2026-12-27: Fleet Guide update — Android IDE opens VictorSuite’s native editor, Gradle runner and voice tools. See docs/VICTORSUITE_IDE.md for prerequisites and device checks.
 
