@@ -15,7 +15,7 @@ table when an item moves.
 Shell broker with caller-aware capabilities and per-request approval; fleet envelope v1.1 over
 TERMUX_IPC; Companion Apps manager with signer pinning; built-in VictorBoot, VictorStyling,
 VictorWidget and embedded Termux:API; fleet theme client; Hak5 companion phases 1–2; AI Coding
-Agents pack (`vsphone`, `vstoken`); My PC guidance screen; Remote PC PRs 1–2 and most of PR 3.
+Agents pack (`vsphone`, `vstoken`); My PC guidance screen; Remote PC PRs 1–2 and most of PR 3. 2026-12-30: `NaturalOrderComparator` (shortcut name sorting) has JVM tests (`NaturalOrderComparatorTest`, 14 tests, no source change; run with a scratch JUnit harness, not Gradle).
 
 ## Queue
 
