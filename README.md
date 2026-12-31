@@ -31,7 +31,7 @@ It is intended for personal learning, experimentation, and technical collaborati
 
 ## Features
 
-**Built-in Android IDE and voice tools.** Open Android IDE from the menu. Project browses VictorSuite home. Create or open a source file, use offline keyword and identifier completion, edit with Java/Kotlin/Gradle syntax colors, find, jump to a line and save in place. Gradle offers debug builds, tests, lint and task listing for trusted wrapper projects with a configured toolchain. Dictate or preview text with Android speech providers. [Setup, limits and checks](docs/VICTORSUITE_IDE.md).
+**Built-in Android IDE and voice tools.** Open Android IDE from the menu. Project browses VictorSuite home. Create or open a source file, use offline keyword and identifier completion, edit with Java/Kotlin/Gradle syntax colors, find, jump to a line and save in place. Gradle offers debug builds, tests, lint and task listing for trusted wrapper projects with a configured toolchain. Dictate or preview text with Android speech providers. [Setup, limits and checks](docs/VICTORSUITE_IDE.md). Developer QA can generate and identify identical local WAV fixtures for future voice tests ([audio fixture workflow](docs/VICTORSUITE_IDE.md#isolated-audio-fixture-testing-developer-groundwork)); the Android audio-test view is not implemented yet.
 
 Documented and present in the codebase (VictorSuite features, under the `com.termux.victor` package):
 
