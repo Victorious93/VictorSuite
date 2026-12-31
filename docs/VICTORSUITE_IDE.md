@@ -21,3 +21,18 @@ Choose Android IDE in the menu. No second IDE, desktop or companion app is requi
 Run `bash tests/studio/test.sh` with JDK 17 and Bash on Linux. The wrapper fixture checks arguments, not a real Android build.
 
 Device checks pending. Test without a companion IDE installed, create a Kotlin file, check colors and completion, save and reopen it, reject conflicting edits, cancel a picker, build a sample debug APK, inspect failed tests, rotate with edits, and try dictation and playback with available and missing providers. Track remaining work in ROADMAP.md.
+
+## Isolated audio fixture testing (developer groundwork)
+
+VirtuMic ([upstream documentation](https://gitlab.com/IndiDevs/VirtuMic/-/raw/main/README.md), [MIT license](https://gitlab.com/IndiDevs/VirtuMic/-/raw/main/LICENSE)) is a design reference only. Its README warns that the service has not been security-hardened, and call support is planned. Do not install or embed its privileged audio routing. Voice Studio remains app-local; no microphone substitution, capture of other apps, call injection, elevated permissions or new service.
+
+First, standardize a repeatable QA input locally. The developer tool needs Python 3 only, creates one-second synthetic silence or a low-level test signal, and prints a SHA-256 identifier, frame count, sample format and duration (whole milliseconds, rounded down). It refuses noncanonical WAVs, empty or over-30-second inputs, truncated or trailing data and existing output files. It does not create speech or test recognition accuracy.
+
+```bash
+python3 tests/studio/audio_fixture.py generate silence /tmp/studio-silence.wav
+python3 tests/studio/audio_fixture.py generate tone /tmp/studio-tone.wav
+python3 tests/studio/audio_fixture.py inspect /tmp/studio-tone.wav
+python3 -m unittest discover -s tests/ci -p 'test_studio_audio_fixture.py' -v
+```
+
+Next, add an app-local **Audio test** view: import an explicitly selected bounded fixture, show its format and digest, preview only on tap, and stop/release on backgrounding or cancellation. For recognition tests, use a fixed set of owner-approved or suitably licensed speech samples and an explicitly selected offline recognizer (or a reviewed paired PC endpoint); compare transcript/rubric, latency and actual backend against the same digest. If an engine accepts only live microphone input, report unsupported rather than substitute the system microphone. Do not upload or train on personal recordings automatically. Test rejected/oversized inputs, no playback after cancel, no network fallback and exact repeatability before device verification. No Android preview or transcription path is implemented by this fixture tool.
