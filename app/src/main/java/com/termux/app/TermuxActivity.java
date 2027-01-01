@@ -1351,12 +1351,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         VsGitHubVersion.create().initVsVersionVisible(vs_new);
 
         mTerminalView.setDoubleClickListener(this);
-        String xieyi = OtherPrefs.getStringOther("xieyi");
-        if (xieyi == null || xieyi.isEmpty() || xieyi.equals("def")) {
-            ProtocolDialog protocolDialog = new ProtocolDialog(this);
-            protocolDialog.show();
-            protocolDialog.setCancelable(false);
-        }
         getServiceVs();
         main_card.setOnClickListener(
             v -> startActivity(new Intent(TermuxActivity.this, VsSettingsActivity.class)));
@@ -1674,14 +1668,31 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         }
     }
 
+    // Keep the guide out of the way until the first-run dialogs have finished.
+    private void startVictorSuiteOnboarding() {
+        mGuideLayout.setVisibility(View.GONE);
+        Runnable storageStep = () -> {
+            if (isFinishing() || isDestroyed()) return;
+            createFiles(() -> {
+                if (!isFinishing() && !isDestroyed() &&
+                    !UserSetManage.Companion.get().getVsUserBean().isHideGuideLayout()) {
+                    mGuideLayout.setVisibility(View.VISIBLE);
+                }
+            });
+        };
+        String xieyi = OtherPrefs.getStringOther("xieyi");
+        if (xieyi == null || xieyi.isEmpty() || xieyi.equals("def")) {
+            ProtocolDialog protocolDialog = new ProtocolDialog(this);
+            protocolDialog.setOnLayoutDismissed(storageStep);
+            protocolDialog.setCancelable(false);
+            protocolDialog.show();
+        } else {
+            storageStep.run();
+        }
+    }
+
     //创建目录
-    private void createFiles() {
-
-        // VictorSuite add {@
-        // Move the old /sdcard/xinhao folder to /sdcard/VictorSuite (keeps user data).
-        FileUrl.migrateLegacyHome();
-        // @}
-
+    private void createFiles(Runnable completed) {
         if (!FileUrl.INSTANCE.getVictorSuiteHome().exists()) {
             /**
              *
@@ -1692,7 +1703,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             String sdcard_victorsuite = OtherPrefs.getStringOther("sdcard_victorsuite");
             if (sdcard_victorsuite == null || sdcard_victorsuite.isEmpty() || sdcard_victorsuite.equals("def")) {
                 OtherPrefs.saveStringOther("sdcard_victorsuite", "true");
-                SwitchDialog switchDialog2 = switchDialogShow(UUtils.getString(R.string.vs_warning), UUtils.getString(R.string.vs_need_your_internal_storage_permissions_t));
+                SwitchDialog switchDialog2 = switchDialogShow(UUtils.getString(R.string.vs_storage_setup_title), UUtils.getString(R.string.vs_need_your_internal_storage_permissions_t));
                 switchDialog2.getCancel().setOnClickListener(v -> {
                     switchDialog2.dismiss();
                     finish();
@@ -1751,28 +1762,30 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
                                     if (!FileUrl.INSTANCE.getVictorSuiteWebConfig().exists()) {
                                         FileUrl.INSTANCE.getVictorSuiteWebConfig().mkdirs();
                                     }
-                                    UUtils.showMsg("ok");
+                                    UUtils.showMsg(UUtils.getString(R.string.vs_storage_setup_allowed));
                                 } else {
-
-                                    UUtils.showMsg("No permission");
+                                    UUtils.showMsg(UUtils.getString(R.string.vs_storage_setup_denied));
                                 }
+                                completed.run();
                             }
 
                             @Override
                             public void onDenied(List<String> permissions, boolean never) {
                                 if (never) {
-                                    UUtils.showMsg("No permission");
+                                    UUtils.showMsg(UUtils.getString(R.string.vs_storage_setup_denied));
                                     // 如果是被永久拒绝就跳转到应用权限系统设置页面
                                     XXPermissions.startPermissionActivity(TermuxActivity.this, permissions);
                                 } else {
-                                    UUtils.showMsg("No permission");
+                                    UUtils.showMsg(UUtils.getString(R.string.vs_storage_setup_denied));
                                 }
+                                completed.run();
                             }
                         });
                 });
-            } else {
+                return;
             }
         }
+        completed.run();
     }
 
 
@@ -2325,8 +2338,10 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         WindowUtils.setImmersionBar(TermuxActivity.this, 0.1f);
         TermuxUtils.sendTermuxOpenedBroadcast(this);
         VsEngineManage.initEngineManage();
-        createFiles();
+        // Preserve the existing legacy-home migration before any views read shared paths.
+        FileUrl.migrateLegacyHome();
         initVsView();
+        startVictorSuiteOnboarding();
         initColorConfig();
         initStatue();
         initListener();

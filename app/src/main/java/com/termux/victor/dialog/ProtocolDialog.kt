@@ -24,6 +24,7 @@ class ProtocolDialog : BaseDialogCentre, View.OnFocusChangeListener {
     public var custom_scroll: CustomScrollView? = null
 
     public var isYD = false
+    var onLayoutDismissed: java.lang.Runnable? = null
     constructor(context: Context) : super(context)
     constructor(context: Context, themeResId: Int) : super(context, themeResId)
 
@@ -42,9 +43,9 @@ class ProtocolDialog : BaseDialogCentre, View.OnFocusChangeListener {
         }
         ok?.setOnClickListener {
             if (isYD){
-                usageHabits()
                 OtherPrefs.saveStringOther("xieyi","true")
                 dismiss()
+                usageHabits()
             }else{
                 UUtils.showMsg(UUtils.getString(R.string.vs_please_read_the_license_agreement_and_th))
             }
@@ -82,6 +83,7 @@ class ProtocolDialog : BaseDialogCentre, View.OnFocusChangeListener {
             switchDialog.dismiss()
         }
         switchDialog.other?.visibility = View.GONE
+        switchDialog.setOnDismissListener { onLayoutDismissed?.run() }
         switchDialog.show()
     }
     private fun focusManagement() {

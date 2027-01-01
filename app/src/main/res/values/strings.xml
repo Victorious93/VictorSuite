@@ -361,23 +361,10 @@ error</string>
     <string name="vs_the_installation_is_complete_please_ente">The installation is complete, please enter (SMS: smsread, address book: readcontacts) to use</string>
     <string name="vs_you_have_installed_tools_1">You have installed tools</string>
     <string name="vs_the_plug_in_installation_is_about_to_sta">The plug-in installation is about to start, do you want to continue?</string>
-    <string name="vs_need_your_internal_storage_permissions_t">
-       Need your internal storage permissions!\n
-        The following directory needs to be created on your phone:\n
-        [Internal storage/VictorSuite/data/] backup package \n
-        [Internal Storage/VictorSuite/apk/] Temporary APK \n
-        [Internal storage/VictorSuite/windows/]qemu directory \n
-        [Internal storage/VictorSuite/command/] command directory \n
-        [Internal storage/VictorSuite/font/] font directory \n
-        [Internal storage/VictorSuite/iso/] Mirror directory \n
-        [Internal storage/VictorSuite/mysql/] MySQL temporary files \n
-        [Internal storage/VictorSuite/online_system/] offline termux package \n
-        [Internal storage/VictorSuite/qemu/]qemu directory \n
-        [Internal storage/VictorSuite/server/]server directory \n
-        [Internal storage/VictorSuite/share/] share directory \n
-        [Internal storage/VictorSuite/web_config/] web temporary directory \n
-
-    </string>
+    <string name="vs_need_your_internal_storage_permissions_t">VictorSuite needs storage access for shared backups, imports, downloads and exported files. Android will ask for permission next. Your existing files are kept.</string>
+    <string name="vs_storage_setup_title">Set up shared storage</string>
+    <string name="vs_storage_setup_allowed">Storage access granted.</string>
+    <string name="vs_storage_setup_denied">Storage access was not granted.</string>
     <string name="vs_version">version</string>
     <string name="vs_tip_the_session_window_is_on_the_right_s">Tip: The session window is on the right side\nDouble-click the command window to open the shortcut command\nLicense: Learn to communicate</string>
     <string name="vs_source_code_credits">Source code &amp; credits</string>
@@ -1294,15 +1281,11 @@ cd ~ &amp;&amp; pkg update -y \n
     <string name="vs_xml_settings_title">Disable Using Configuration File for Left Menu Settings</string>
     <string name="vs_xml_settings_summary">(Requires APP restart) Enabling this option will prevent loading the XML configuration file as the data source for the left menu.</string>
 
-    <string name="vs_usage_habits_title">Usage Habits</string>
-    <string name="vs_usage_habits_content">Note (Usage habit related options can be re-customized in VictorSuite settings)\n
-        Choose a usage habit\n
-        termux (Buttons follow the native layout completely)\n
-        VictorSuite (Buttons follow the VictorSuite layout completely)\n
-        Please select a usage habit</string>
-    <string name="vs_usage_habits_termux">Termux usage habit set successfully. Please go to settings to change the configuration.</string>
-    <string name="vs_usage_habits_victorsuite">VictorSuite usage habit set successfully. Please go to settings to change the configuration.</string>
-    <string name="vs_guide">Double-tap the edge of the screen to bring up the left/right menu bar\nIf you have set the VictorSuite usage habit, use the Volume +\- keys\nIf the left/right sidebar cannot close this window\nLong press here to force close</string>
+    <string name="vs_usage_habits_title">Choose your terminal layout</string>
+    <string name="vs_usage_habits_content">Termux: traditional terminal controls.\n\nVictorSuite: VictorSuite shortcuts and controls.\n\nChange your layout anytime in Settings.</string>
+    <string name="vs_usage_habits_termux">Termux layout selected.</string>
+    <string name="vs_usage_habits_victorsuite">VictorSuite layout selected.</string>
+    <string name="vs_guide">Double-tap either screen edge to open a drawer. VictorSuite shortcuts also use the volume keys. Long-press this tip to dismiss it.</string>
 
     <!-- Plugin manager (com.termux.victor.plugin) -->
     <string name="plugin_manager_title">Plugin Manager</string>

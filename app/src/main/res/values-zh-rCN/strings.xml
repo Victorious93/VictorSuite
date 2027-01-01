@@ -350,23 +350,10 @@
     <string name="vs_the_installation_is_complete_please_ente">安装完成,请输入(短信:smsread、通讯录:readcontacts)使用</string>
     <string name="vs_you_have_installed_tools_1">您已安装工具</string>
     <string name="vs_the_plug_in_installation_is_about_to_sta">即将开始安装插件,是否继续?</string>
-    <string name="vs_need_your_internal_storage_permissions_t">
-        需要您的内部存储权限!\n
-        需要在您的手机创建以下目录:\n
-        [内部存储/VictorSuite/data/]备份包 \n
-        [内部存储/VictorSuite/apk/]临时APK \n
-        [内部存储/VictorSuite/windows/]qemu目录 \n
-        [内部存储/VictorSuite/command/]命令目录 \n
-        [内部存储/VictorSuite/font/]字体目录 \n
-        [内部存储/VictorSuite/iso/]镜像目录 \n
-        [内部存储/VictorSuite/mysql/]mysql临时文件 \n
-        [内部存储/VictorSuite/online_system/]离线termux包 \n
-        [内部存储/VictorSuite/qemu/]qemu目录 \n
-        [内部存储/VictorSuite/server/]server目录 \n
-        [内部存储/VictorSuite/share/]分享目录 \n
-        [内部存储/VictorSuite/web_config/]web临时目录 \n
-
-    </string>
+    <string name="vs_need_your_internal_storage_permissions_t">VictorSuite 需要存储权限来共享备份、导入、下载和导出文件。Android 接下来会请求权限。现有文件将保留。</string>
+    <string name="vs_storage_setup_title">设置共享存储</string>
+    <string name="vs_storage_setup_allowed">已授予存储权限。</string>
+    <string name="vs_storage_setup_denied">未授予存储权限。</string>
     <string name="vs_version">版本</string>
     <string name="vs_tip_the_session_window_is_on_the_right_s">提示:会话窗口在右侧\n双击命令窗口打开快捷命令\n使用许可:学习交流</string>
     <string name="vs_source_code_credits">源代码与鸣谢</string>
@@ -1279,16 +1266,12 @@
     <string name="vs_xml_settings_title">禁用使用配置文件来设置左菜单</string>
     <string name="vs_xml_settings_summary">(需重启APP)打开此选项将不在载入xml配置文件作为左侧菜单数据源</string>
 
-    <string name="vs_usage_habits_title">使用习惯</string>
-    <string name="vs_usage_habits_content">注意(使用习惯相关选项可以在VictorSuite设置重新自定义)\n
-        选择一个使用习惯\n
-        termux(按键完全使用原生)\n
-        VictorSuite(按键完全使用VictorSuite布局)\n
-        请选择一个使用习惯</string>
-    <string name="vs_usage_habits_termux">设置成功Termux使用习惯,更改配置请到设置</string>
-    <string name="vs_usage_habits_victorsuite">设置成功VictorSuite使用习惯,更改配置请到设置</string>
+    <string name="vs_usage_habits_title">选择终端布局</string>
+    <string name="vs_usage_habits_content">Termux：传统终端控件。\n\nVictorSuite：VictorSuite 快捷键和控件。\n\n可随时在设置中更改布局。</string>
+    <string name="vs_usage_habits_termux">已选择 Termux 布局。</string>
+    <string name="vs_usage_habits_victorsuite">已选择 VictorSuite 布局。</string>
 
-    <string name="vs_guide">双击屏幕边缘弹出左/右菜单栏\n如果你设置了VictorSuite使用习惯,则为音量+-键\n如果打开左/右侧栏无法关闭此窗口\n长按此处强制关闭</string>
+    <string name="vs_guide">双击屏幕边缘打开侧栏。VictorSuite 快捷键也可使用音量键。长按此提示关闭。</string>
 
     <!-- 插件管理器 (com.termux.victor.plugin) -->
     <string name="plugin_manager_title">插件管理</string>
